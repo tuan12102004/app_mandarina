@@ -1,0 +1,1 @@
+enum InputFieldStyle { outline, underline }
