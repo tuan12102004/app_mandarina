@@ -10,34 +10,34 @@ class AppMandarinaStaff extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-        textScaler: TextScaler.linear(1.0),
-      ), // MediaQuery để khóa phóng to chữ
-      child: ScreenUtilInit(
-        // responsive UI
-        minTextAdapt: true, // đảm bảo text vẫn hiển thị rõ ngay cả khi co nhỏ
-        splitScreenMode: true, //  hỗ trợ chế độ chia đôi màn hình
-        designSize: Size(393, 852), // kích thước IP 15pro
-        builder: (_, child) {
-          return MaterialApp.router(
-            // Cấu hình điều hướng
-            routerConfig: AppRouters.routers,
-            debugShowCheckedModeBanner: false,
-            title: 'App Mandarina Staff',
-            theme: AppTheme.lightTheme,
-            // Hỗ trợ đa ngôn ngữ (localization) - anh/việt
-            supportedLocales: [Locale('vi'), Locale('en')],
-            locale: Locale('vi'),
-            localizationsDelegates: [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-          );
-        },
-      ),
+    return ScreenUtilInit(
+      // responsive UI
+      minTextAdapt: true, // đảm bảo text vẫn hiển thị rõ ngay cả khi co nhỏ
+      splitScreenMode: true, //  hỗ trợ chế độ chia đôi màn hình
+      designSize: Size(393, 852), // kích thước IP 15pro
+      builder: (_, child) {
+        return MaterialApp.router(
+          // Cấu hình điều hướng
+          routerConfig: AppRouters.routers,
+          debugShowCheckedModeBanner: false,
+          title: 'App Mandarina Staff',
+          theme: AppTheme.lightTheme,
+          // Hỗ trợ đa ngôn ngữ (localization) - anh/việt
+          supportedLocales: [Locale('vi'), Locale('en')],
+          locale: Locale('vi'),
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(1.0),
+              ),
+              child: child!),
+        );
+      },
     );
   }
 }

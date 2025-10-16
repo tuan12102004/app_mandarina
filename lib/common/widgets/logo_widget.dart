@@ -1,4 +1,5 @@
 import 'package:app_madarin_3081_staff/core/core_module.dart';
+import 'package:app_madarin_3081_staff/gen/assets.gen.dart';
 import 'package:flutter/material.dart';
 
 class CircleLogoWidget extends StatelessWidget {
@@ -14,7 +15,7 @@ class CircleLogoWidget extends StatelessWidget {
         color: AppColors.brandsPrimaryCoralRed,
       ),
       child: Image.asset(
-        AppImages.logo,
+        Assets.images.logo.path,
         width: width,
         height: height,
         fit: BoxFit.contain,

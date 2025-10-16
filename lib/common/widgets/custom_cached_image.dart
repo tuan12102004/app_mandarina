@@ -1,4 +1,4 @@
-import 'package:app_madarin_3081_staff/core/core_module.dart';
+import 'package:app_madarin_3081_staff/gen/assets.gen.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
@@ -24,7 +24,7 @@ class CustomCachedImage extends StatelessWidget {
   Widget build(BuildContext context) {
     if (imagePath == null || imagePath!.isEmpty) {
       return Image.asset(
-        AppImages.logo,
+        Assets.images.logo.path,
         width: width,
         height: height,
         fit: fit ?? BoxFit.contain,
@@ -37,12 +37,12 @@ class CustomCachedImage extends StatelessWidget {
       height: height,
       fit: fit ?? BoxFit.contain,
       progressIndicatorBuilder: (context, url, progress) => CustomRiveAnimation(
-        riveAnimationPath: AppRiveAnimations.simpleLoading,
+        riveAnimationPath: Assets.riveAnimations.simpleLoading,
       ),
       errorWidget: (context, url, error) => Image.asset(
         width: width,
         height: height,
-        AppImages.logo,
+        Assets.images.logo.path,
         fit: fit ?? BoxFit.contain,
       ),
     );

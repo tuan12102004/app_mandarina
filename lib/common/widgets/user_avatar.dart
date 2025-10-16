@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
+import 'package:app_madarin_3081_staff/gen/assets.gen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -25,7 +26,9 @@ class UserAvatar extends StatelessWidget {
       child: ClipOval(
         child: hasImage
             ? _buildImage(imageURL!)
-            : Image.asset(AppImages.logo),
+            : Image.asset(
+                Assets.images.logo.path,
+              ),
       ),
     );
   }

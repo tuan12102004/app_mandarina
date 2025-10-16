@@ -1,4 +1,5 @@
 import 'package:app_madarin_3081_staff/core/core_module.dart';
+import 'package:app_madarin_3081_staff/gen/assets.gen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -50,7 +51,7 @@ class BackgroundAuth extends StatelessWidget {
                     left: 0,
                     right: 0,
                     child: Image.asset(
-                      AppImages.logo,
+                      Assets.images.logo.path,
                       width: 132.w,
                       height: 132.h,
                       fit: BoxFit.contain,
