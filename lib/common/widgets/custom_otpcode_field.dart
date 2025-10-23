@@ -20,7 +20,7 @@ class CustomOtpcodeField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Pinput.builder(
       length: 6,
-      separatorBuilder: (_) => SizedBox(width: 12.w), // khoảng cách giữa các ô
+      separatorBuilder: (_) => SizedBox(width: 16.w), // khoảng cách giữa các ô
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
       hapticFeedbackType: HapticFeedbackType.vibrate,
@@ -33,10 +33,9 @@ class CustomOtpcodeField extends StatelessWidget {
       inputFormatters: [FormatterService.pinCodeFormatter],
       builder: (context, pinItemBuilderState) => Container(
         width: 44.w,
-        height: 52.h,
-        padding: EdgeInsets.symmetric(horizontal: 10.w),
+        padding: EdgeInsets.all(12.r),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(6.r),
+          borderRadius: BorderRadius.circular(4.r),
           color: AppColors.backgroundsPrimary,
           border: Border.all(
               width: 1.w,

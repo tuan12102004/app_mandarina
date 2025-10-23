@@ -93,69 +93,72 @@ class _StudentListState extends State<StudentList> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-        appBar: AppBar(
-          title: const Text('Chi tiết lớp phụ trách'),
-        ),
-        body: SafeArea(
-            child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 32.h),
-            child: Column(
-              spacing: 32.h,
-              children: [
-                Column(
-                  spacing: 16.h,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      spacing: 8.w,
-                      children: [
-                        Icon(
-                          Icons.access_time,
-                          size: 24.sp,
-                        ),
-                        Text(
-                          "${formatDate(widget.schedule.sessionDate)} - ${formatTime(widget.schedule.startTime)} - ${formatTime(widget.schedule.endTime)}",
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w600),
-                        )
-                      ],
-                    ),
-                    Text(
-                        'Mã lớp: ${widget.schedule.classCode} - ${widget.schedule.studentCount} học sinh',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            )),
-                  ],
-                ),
-                Column(
-                  spacing: 16.h,
-                  children: [
-                    CustomSearchBar(
-                      controller: _searchController,
-                      hintText: 'Tìm kiếm học sinh',
-                      onChanged: _onSearchChanged,
-                    ),
-                    AttendanceTable(
-                      students: _filteredStudents,
-                      onAttendanceChanged: toggleAttendance,
-                    )
-                  ],
-                )
-              ],
+    return UnfocusWidget(
+      child: Scaffold(
+          appBar: const CustomAppbar(
+            title: Text('Chi tiết lớp phụ trách'),
+          ),
+          body: SafeArea(
+              child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 32.h),
+              child: Column(
+                spacing: 32.h,
+                children: [
+                  Column(
+                    spacing: 16.h,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        spacing: 8.w,
+                        children: [
+                          Icon(
+                            Icons.access_time,
+                            size: 24.sp,
+                          ),
+                          Text(
+                            "${formatDate(widget.schedule.sessionDate)} - ${formatTime(widget.schedule.startTime)} - ${formatTime(widget.schedule.endTime)}",
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w600),
+                          )
+                        ],
+                      ),
+                      Text(
+                          'Mã lớp: ${widget.schedule.classCode} - ${widget.schedule.studentCount} học sinh',
+                          style:
+                              Theme.of(context).textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  )),
+                    ],
+                  ),
+                  Column(
+                    spacing: 16.h,
+                    children: [
+                      CustomSearchBar(
+                        controller: _searchController,
+                        hintText: 'Tìm kiếm học sinh',
+                        onChanged: _onSearchChanged,
+                      ),
+                      AttendanceTable(
+                        students: _filteredStudents,
+                        onAttendanceChanged: toggleAttendance,
+                      )
+                    ],
+                  )
+                ],
+              ),
             ),
-          ),
-        )),
-        bottomNavigationBar: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
-          child: CustomAdaptiveButton(
-            onPressed: _onSaveAttendance,
-            width: double.infinity,
-            text: "Lưu điểm danh",
-          ),
-        ));
+          )),
+          bottomNavigationBar: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+            child: CustomAdaptiveButton(
+              onPressed: _onSaveAttendance,
+              width: double.infinity,
+              text: "Lưu điểm danh",
+            ),
+          )),
+    );
   }
 }

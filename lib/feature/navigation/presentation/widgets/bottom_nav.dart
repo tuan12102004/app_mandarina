@@ -39,70 +39,72 @@ class BottomNav extends StatelessWidget {
         minimum: EdgeInsets.symmetric(horizontal: 16.w, vertical: 7.h),
         child: SizedBox(
           width: double.infinity,
-          height: kBottomNavigationBarHeight,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: List<Widget>.generate(buttonItems.length, (index) {
-              return index != 3
-                  ? BottomNavButton(
-                      onPressed: () => index != selectedPageIndex
-                          ? onNavItemPressed(context, index)
-                          : {},
-                      isPressed: index == selectedPageIndex,
-                      icon: buttonItems[index]['icon'],
-                      label: buttonItems[index]['label'],
-                    )
-                  : Stack(
-                      alignment: Alignment.topRight,
-                      children: [
-                        BottomNavButton(
-                          onPressed: () => index != selectedPageIndex
-                              ? onNavItemPressed(context, index)
-                              : {},
-                          isPressed: index == selectedPageIndex,
-                          icon: buttonItems[index]['icon'],
-                          label: buttonItems[index]['label'],
-                        ),
-                        // Số thông báo
-                        // BlocBuilder<NotificationBloc, NotificationState>(
-                        //     bloc: sl<NotificationBloc>(),
-                        //     builder: (context, state) {
-                        //       if (state.isSuccess) {
-                        //         final unreadCount = state.notifications
-                        //             .where((noti) => noti.status == "Chưa đọc")
-                        //             .length;
-                        //         if (unreadCount == 0) return SizedBox();
-                        //         return Transform.translate(
-                        //           offset: Offset(-8, 3),
-                        //           child: Container(
-                        //             padding: EdgeInsets.symmetric(
-                        //                 horizontal: 2.w, vertical: 1.h),
-                        //             decoration: BoxDecoration(
-                        //                 borderRadius:
-                        //                     BorderRadius.circular(100.sp),
-                        //                 color: BackgroundColors
-                        //                     .backgroundBadgeDefault),
-                        //             child: Text(
-                        //               "${unreadCount < 9 ? unreadCount : 9}+",
-                        //               style: Theme.of(context)
-                        //                   .textTheme
-                        //                   .labelSmall!
-                        //                   .copyWith(
-                        //                     color: TextColors.textBadgeDefault,
-                        //                     fontSize: 11.sp,
-                        //                     fontWeight: FontWeight.w600,
-                        //                     height: 13.sp / 11.sp,
-                        //                     letterSpacing: 0.06.sp,
-                        //                   ),
-                        //             ),
-                        //           ),
-                        //         );
-                        //       }
-                        //       return SizedBox();
-                        //     })
-                      ],
-                    );
-            }),
+          // height: kBottomNavigationBarHeight,
+          child: IntrinsicHeight(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: List<Widget>.generate(buttonItems.length, (index) {
+                return index != 3
+                    ? BottomNavButton(
+                        onPressed: () => index != selectedPageIndex
+                            ? onNavItemPressed(context, index)
+                            : {},
+                        isPressed: index == selectedPageIndex,
+                        icon: buttonItems[index]['icon'],
+                        label: buttonItems[index]['label'],
+                      )
+                    : Stack(
+                        alignment: Alignment.topRight,
+                        children: [
+                          BottomNavButton(
+                            onPressed: () => index != selectedPageIndex
+                                ? onNavItemPressed(context, index)
+                                : {},
+                            isPressed: index == selectedPageIndex,
+                            icon: buttonItems[index]['icon'],
+                            label: buttonItems[index]['label'],
+                          ),
+                          // Số thông báo
+                          // BlocBuilder<NotificationBloc, NotificationState>(
+                          //     bloc: sl<NotificationBloc>(),
+                          //     builder: (context, state) {
+                          //       if (state.isSuccess) {
+                          //         final unreadCount = state.notifications
+                          //             .where((noti) => noti.status == "Chưa đọc")
+                          //             .length;
+                          //         if (unreadCount == 0) return SizedBox();
+                          //         return Transform.translate(
+                          //           offset: Offset(-8, 3),
+                          //           child: Container(
+                          //             padding: EdgeInsets.symmetric(
+                          //                 horizontal: 2.w, vertical: 1.h),
+                          //             decoration: BoxDecoration(
+                          //                 borderRadius:
+                          //                     BorderRadius.circular(100.sp),
+                          //                 color: BackgroundColors
+                          //                     .backgroundBadgeDefault),
+                          //             child: Text(
+                          //               "${unreadCount < 9 ? unreadCount : 9}+",
+                          //               style: Theme.of(context)
+                          //                   .textTheme
+                          //                   .labelSmall!
+                          //                   .copyWith(
+                          //                     color: TextColors.textBadgeDefault,
+                          //                     fontSize: 11.sp,
+                          //                     fontWeight: FontWeight.w600,
+                          //                     height: 13.sp / 11.sp,
+                          //                     letterSpacing: 0.06.sp,
+                          //                   ),
+                          //             ),
+                          //           ),
+                          //         );
+                          //       }
+                          //       return SizedBox();
+                          //     })
+                        ],
+                      );
+              }),
+            ),
           ),
         ),
       ),

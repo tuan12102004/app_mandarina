@@ -15,25 +15,28 @@ class UserAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasImage = imageURL != null && imageURL!.isNotEmpty;
 
-    return Container(
+    return SizedBox(
       width: type.getSizeByType.width,
-      height: type.getSizeByType.height,
-      padding: EdgeInsets.all(hasImage ? 0.r : type.getPaddingByType),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Backgrounds.backgroundsTertiary,
-      ),
-      child: ClipOval(
-        child: hasImage
-            ? _buildImage(imageURL!)
-            : Image.asset(
-                Assets.images.defaultAvatar.path,
-              ),
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Backgrounds.backgroundsTertiary,
+          ),
+          child: ClipOval(
+            child: hasImage
+                ? _buildImage(imageURL!)
+                : Image.asset(
+                    Assets.images.defaultAvatar.path,
+                  ),
+          ),
+        ),
       ),
     );
   }
 
-   Widget _buildImage(String path) {
+  Widget _buildImage(String path) {
     final isNetworkImage = path.startsWith('http');
 
     if (isNetworkImage) {

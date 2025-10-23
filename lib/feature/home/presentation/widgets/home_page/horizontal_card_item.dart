@@ -18,15 +18,19 @@ class HorizontalCardItem extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 16.w,
         children: [
-          Container(
+          SizedBox(
             width: 80.w,
-            height: 80.h,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              image: DecorationImage(
-                  image: AssetImage(todayClassItem.imageUrl),
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.high),
+            child: AspectRatio(
+              aspectRatio: 1 / 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  image: DecorationImage(
+                      image: AssetImage(todayClassItem.imageUrl),
+                      fit: BoxFit.cover,
+                      filterQuality: FilterQuality.high),
+                ),
+              ),
             ),
           ),
           Expanded(

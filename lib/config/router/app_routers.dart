@@ -8,9 +8,9 @@ class AppRouters {
   static final GoRouter routers = GoRouter(
     navigatorKey: navigatorKey,
 
-    // initialLocation: '/auth/login',
+    initialLocation: '/auth/login',
     // Dành cho đi thẳng vô home
-    initialLocation: '/',
+    // initialLocation: '/',
     // danh sách các route
     routes: [
       // Router của auth

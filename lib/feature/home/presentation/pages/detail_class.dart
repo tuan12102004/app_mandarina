@@ -84,191 +84,192 @@ class _DetailClassState extends State<DetailClass> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppbar(
-        title: Text(
-          "Chi tiết lớp phụ trách",
-          style: Theme.of(context).appBarTheme.titleTextStyle,
+    return UnfocusWidget(
+      child: Scaffold(
+        appBar: CustomAppbar(
+          title: Text(
+            "Chi tiết lớp phụ trách",
+          ),
         ),
-      ),
-      body: SafeArea(
-          child: SingleChildScrollView(
-        child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 32.h),
-            child: Column(
-              spacing: 32.h,
-              children: [
-                Column(
-                  spacing: 16.h,
-                  children: [
-                    // img
-                    Container(
-                      height: 211.h,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
+        body: SafeArea(
+            child: SingleChildScrollView(
+          child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 32.h),
+              child: Column(
+                spacing: 32.h,
+                children: [
+                  Column(
+                    spacing: 16.h,
+                    children: [
+                      // img
+                      ClipRRect(
                         borderRadius: BorderRadius.circular(12.r),
-                        image: DecorationImage(
-                          image: AssetImage(Assets.images.detailImg.path),
+                        child: Image.asset(
+                          Assets.images.detailImg.path,
+                          width: double.infinity,
                           fit: BoxFit.cover,
                         ),
                       ),
-                    ),
-                    CustomListTile(
-                      verticalTitleGap: 6.h,
-                      title: Text('Mã lớp: ${widget.detailClass.classCode}',
-                          style:
-                              Theme.of(context).textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  )),
-                      subtitle: Row(
-                        spacing: 8.w,
-                        children: [
-                          Icon(
-                            Icons.people_alt_outlined,
-                            size: 20,
-                          ),
-                          Text('${widget.detailClass.studentCount} học sinh',
-                              style: Theme.of(context).textTheme.bodyLarge),
-                        ],
-                      ),
-                      trailing: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.detailClass.status.status,
+                      CustomListTile(
+                        verticalTitleGap: 6.h,
+                        title: Text('Mã lớp: ${widget.detailClass.classCode}',
                             style: Theme.of(context)
                                 .textTheme
-                                .titleMedium
+                                .titleLarge
                                 ?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: StateColors.stateColorsInfo),
+                                  fontWeight: FontWeight.w600,
+                                )),
+                        subtitle: Row(
+                          spacing: 8.w,
+                          children: [
+                            Icon(
+                              Icons.people_alt_outlined,
+                              size: 20,
+                            ),
+                            Text('${widget.detailClass.studentCount} học sinh',
+                                style: Theme.of(context).textTheme.bodyLarge),
+                          ],
+                        ),
+                        trailing: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.detailClass.status.status,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      color: StateColors.stateColorsInfo),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  ScheduleCard(scheduleCard: widget.detailClass),
+                  Column(
+                    spacing: 16.h,
+                    children: [
+                      SectionHeader(
+                        title: 'Điểm danh học sinh',
+                      ),
+                      CustomAdaptiveButton(
+                        spaceBetween: true,
+                        width: double.infinity,
+                        onPressed: () {
+                          context
+                              .push('/home/detail-class/student-list', extra: {
+                            'detailClass': widget.detailClass,
+                          });
+                        },
+                        text: "Danh sách học sinh",
+                        textColor: Texts.textsPrimary,
+                        backgroundColor: Backgrounds.backgroundsBrand,
+                        suffixWidget: Icon(
+                          Icons.arrow_forward_ios,
+                          size: 24.sp,
+                          color: Texts.textsPrimary,
+                        ),
+                      )
+                    ],
+                  ),
+                  Column(
+                    spacing: 16.h,
+                    children: [
+                      Column(
+                        spacing: 16.h,
+                        children: [
+                          SectionHeader(
+                            title: 'Danh sách bài học',
+                          ),
+                          LessonList(
+                            lessons: _lessons,
+                            onLessonTapped: _navigateAndEditLesson,
+                            onAddLesson: _navigateAndAddLesson,
                           ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-                ScheduleCard(scheduleCard: widget.detailClass),
-                Column(
-                  spacing: 16.h,
-                  children: [
-                    SectionHeader(
-                      title: 'Điểm danh học sinh',
-                    ),
-                    CustomAdaptiveButton(
-                      spaceBetween: true,
-                      width: double.infinity,
-                      onPressed: () {
-                        context.push('/home/detail-class/student-list', extra: {
-                          'detailClass': widget.detailClass,
-                        });
-                      },
-                      text: "Danh sách học sinh",
-                      textColor: Texts.textsPrimary,
-                      backgroundColor: Backgrounds.backgroundsBrand,
-                      suffixWidget: Icon(
-                        Icons.arrow_forward_ios,
-                        size: 24.sp,
-                        color: Texts.textsPrimary,
+                      Column(
+                        spacing: 12.h,
+                        children: [
+                          SectionHeader(
+                            title: 'Nội dung buổi học',
+                          ),
+                          CustomAdaptiveButton(
+                            onPressed: () {},
+                            text: 'doc123456.doc',
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge!
+                                .copyWith(
+                                    color: Texts.textsPrimary,
+                                    decoration: TextDecoration.underline,
+                                    fontWeight: FontWeight.w600),
+                            suffixWidget: Icon(
+                              Icons.link,
+                              color: Texts.textsBrand,
+                              size: 24.sp,
+                            ),
+                            spaceBetween: true,
+                            borderColor: Buttons.buttonsSecondaryFill,
+                            backgroundColor: AppColors.transparent,
+                          )
+                        ],
                       ),
-                    )
-                  ],
-                ),
-                Column(
-                  spacing: 16.h,
-                  children: [
-                    Column(
-                      spacing: 16.h,
-                      children: [
-                        SectionHeader(
-                          title: 'Danh sách bài học',
-                        ),
-                        LessonList(
-                          lessons: _lessons,
-                          onLessonTapped: _navigateAndEditLesson,
-                          onAddLesson: _navigateAndAddLesson,
-                        ),
-                      ],
-                    ),
-                    Column(
-                      spacing: 12.h,
-                      children: [
-                        SectionHeader(
-                          title: 'Nội dung buổi học',
-                        ),
-                        CustomAdaptiveButton(
-                          onPressed: () {},
-                          text: 'doc123456.doc',
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelLarge!
-                              .copyWith(
-                                  color: Texts.textsPrimary,
-                                  decoration: TextDecoration.underline,
-                                  fontWeight: FontWeight.w600),
-                          suffixWidget: Icon(
-                            Icons.link,
-                            color: Texts.textsBrand,
-                            size: 24.sp,
+                      Column(
+                        spacing: 12.h,
+                        children: [
+                          SectionHeader(
+                            title: 'Video',
                           ),
-                          spaceBetween: true,
-                          borderColor: Buttons.buttonsSecondaryFill,
-                          backgroundColor: AppColors.transparent,
-                        )
-                      ],
-                    ),
-                    Column(
-                      spacing: 12.h,
-                      children: [
-                        SectionHeader(
-                          title: 'Video',
-                        ),
-                        CustomAdaptiveButton(
-                          onPressed: () {},
-                          text: 'doc123456.doc',
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelLarge!
-                              .copyWith(
-                                  color: Texts.textsPrimary,
-                                  decoration: TextDecoration.underline,
-                                  fontWeight: FontWeight.w600),
-                          suffixWidget: Icon(
-                            Icons.link,
-                            color: Texts.textsBrand,
-                            size: 24.sp,
+                          CustomAdaptiveButton(
+                            onPressed: () {},
+                            text: 'doc123456.doc',
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge!
+                                .copyWith(
+                                    color: Texts.textsPrimary,
+                                    decoration: TextDecoration.underline,
+                                    fontWeight: FontWeight.w600),
+                            suffixWidget: Icon(
+                              Icons.link,
+                              color: Texts.textsBrand,
+                              size: 24.sp,
+                            ),
+                            spaceBetween: true,
+                            borderColor: Buttons.buttonsSecondaryFill,
+                            backgroundColor: AppColors.transparent,
+                          )
+                        ],
+                      ),
+                      Column(
+                        spacing: 12.h,
+                        children: [
+                          SectionHeader(
+                            title: 'Ghi chú',
                           ),
-                          spaceBetween: true,
-                          borderColor: Buttons.buttonsSecondaryFill,
-                          backgroundColor: AppColors.transparent,
-                        )
-                      ],
-                    ),
-                    Column(
-                      spacing: 12.h,
-                      children: [
-                        SectionHeader(
-                          title: 'Ghi chú',
-                        ),
-                        CustomInputField(
-                          focusNode: _noteNode,
-                          controller: _noteCon,
-                          textInputAction: TextInputAction.next,
-                          keyboardType: TextInputType.text,
-                          onEditingComplete: () =>
-                              FocusScope.of(context).requestFocus(_noteNode),
-                          hintText: 'Ghi chú ở đây',
-                          hintStyle: Theme.of(context).textTheme.labelLarge,
-                          maxLines: null,
-                          minLines: 3,
-                        ),
-                      ],
-                    )
-                  ],
-                )
-              ],
-            )),
-      )),
+                          CustomInputField(
+                            focusNode: _noteNode,
+                            controller: _noteCon,
+                            textInputAction: TextInputAction.next,
+                            keyboardType: TextInputType.text,
+                            onEditingComplete: () =>
+                                FocusScope.of(context).requestFocus(_noteNode),
+                            hintText: 'Ghi chú ở đây',
+                            hintStyle: Theme.of(context).textTheme.labelLarge,
+                            maxLines: null,
+                            minLines: 3,
+                          ),
+                        ],
+                      )
+                    ],
+                  )
+                ],
+              )),
+        )),
+      ),
     );
   }
 }

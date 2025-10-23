@@ -16,15 +16,19 @@ class VocabCardItem extends StatelessWidget {
         spacing: 20.w,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            height: 112.h,
+          SizedBox(
             width: 112.w,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12.r),
-              image: DecorationImage(
-                  image: getImage(vocabItem.characterImageUrl!),
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.high),
+            child: AspectRatio(
+              aspectRatio: 1 / 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12.r),
+                  image: DecorationImage(
+                      image: getImage(vocabItem.characterImageUrl??''),
+                      fit: BoxFit.cover,
+                      filterQuality: FilterQuality.high),
+                ),
+              ),
             ),
           ),
           Column(

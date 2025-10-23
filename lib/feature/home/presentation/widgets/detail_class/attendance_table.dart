@@ -1,6 +1,6 @@
-import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
 import 'package:app_madarin_3081_staff/feature/home/domain/entities/student_entity.dart';
+import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/detail_class/attendance_table_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -44,7 +44,10 @@ class AttendanceTable extends StatelessWidget {
               physics: const NeverScrollableScrollPhysics(),
               itemCount: students.length,
               itemBuilder: (context, index) {
-                return _buildStudentRow(context, students[index]);
+                return AttendanceTableItem(
+                  student: students[index],
+                  onAttendanceChanged: onAttendanceChanged,
+                );
               },
             ),
           ],
@@ -56,62 +59,41 @@ class AttendanceTable extends StatelessWidget {
   Widget _buildHeader(BuildContext context) {
     final headerTextStyle = Theme.of(context).textTheme.bodyMedium;
 
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Grayscale.grayscaleBlack, width: 1.5.w),
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-              flex: 3,
-              child: Padding(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 40.w, vertical: 8.h),
-                  child: Text(
-                    'Tên',
-                    style: headerTextStyle,
-                    textAlign: TextAlign.center,
-                  ))),
-          Container(
-              // Đường kẻ dọc
-              width: 1.5.w,
-              height: 36.h,
-              color: Grayscale.grayscaleBlack),
-          Expanded(
-            flex: 1,
-            child: Center(
-              child: Text('Điểm danh',
-                  style: headerTextStyle, textAlign: TextAlign.center),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStudentRow(BuildContext context, StudentEntity student) {
-    return Row(
-      children: [
-        Expanded(
-          flex: 3,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-            child: Text(
-              student.name ?? 'Không có tên',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
+    return IntrinsicHeight(
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: Grayscale.grayscaleBlack, width: 1.5.w),
           ),
         ),
-        Expanded(
-            flex: 1,
-            child: CustomAdaptiveCheckbox(
-              value: student.isPresent,
-              onChanged: (newValue) =>
-                  onAttendanceChanged(student.id, newValue),
-            )),
-      ],
+        child: Row(
+          children: [
+            Expanded(
+                flex: 3,
+                child: Padding(
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 40.w, vertical: 8.h),
+                    child: Center(
+                      child: Text(
+                        'Tên',
+                        style: headerTextStyle,
+                      ),
+                    ))),
+            // Đường kẻ dọc
+            VerticalDivider(
+              color: Grayscale.grayscaleBlack,
+              thickness: 1.5.w,
+              width: 1.5.w, // Chiếm không gian ngang là 1.5
+            ),
+            Expanded(
+              flex: 1,
+              child: Center(
+                child: Text('Điểm danh', style: headerTextStyle),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

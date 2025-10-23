@@ -129,20 +129,25 @@ class _VocabAdjustmentState extends State<VocabAdjustment> {
                         });
                       }
                     },
-                    child: Container(
-                      height: 190.h,
+                    child: SizedBox(
                       width: 190.w,
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                            color: Miscellaneous.miscellaneousGeneralsBorder,
-                            width: .5.w),
-                        borderRadius: BorderRadius.circular(12.r),
-                        image: DecorationImage(
-                          image: getImage(
-                            _selectedImage?.path ??
-                                widget.vocab.characterImageUrl,
+                      child: AspectRatio(
+                        aspectRatio: 1 / 1,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                                color:
+                                    Miscellaneous.miscellaneousGeneralsBorder,
+                                width: .5.w),
+                            borderRadius: BorderRadius.circular(12.r),
+                            image: DecorationImage(
+                              image: getImage(
+                                _selectedImage?.path ??
+                                    widget.vocab.characterImageUrl,
+                              ),
+                              fit: BoxFit.cover,
+                            ),
                           ),
-                          fit: BoxFit.cover,
                         ),
                       ),
                     ),

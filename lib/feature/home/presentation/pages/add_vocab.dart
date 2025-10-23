@@ -71,7 +71,7 @@ class _AddVocabState extends State<AddVocab> {
         characterImageUrl: _selectedImage?.path,
       );
       context.pop(newVocab);
-      showAppSnackbar(  
+      showAppSnackbar(
         context,
         content: "Thêm từ vựng thành công!",
         snackbarType: SnackbarType.success,
@@ -83,7 +83,7 @@ class _AddVocabState extends State<AddVocab> {
   Widget build(BuildContext context) {
     return UnfocusWidget(
       child: Scaffold(
-          appBar: CustomAppbar(
+          appBar: const CustomAppbar(
             title: Text('Thêm từ vựng'),
           ),
           body: SafeArea(
@@ -103,21 +103,26 @@ class _AddVocabState extends State<AddVocab> {
                         });
                       }
                     },
-                    child: Container(
-                      height: 200.h,
+                    child: SizedBox(
                       width: 190.w,
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                            color: Miscellaneous.miscellaneousGeneralsBorder,
-                            width: .5.w),
-                        borderRadius: BorderRadius.circular(12.r),
-                        image: DecorationImage(
-                          image: _selectedImage == null
-                              ? AssetImage(Assets.images.camera.path)
-                              : FileImage(_selectedImage!) as ImageProvider,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
+                      child: AspectRatio(
+                          aspectRatio: 1 / 1,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                  color:
+                                      Miscellaneous.miscellaneousGeneralsBorder,
+                                  width: .5.w),
+                              borderRadius: BorderRadius.circular(12.r),
+                              image: DecorationImage(
+                                image: _selectedImage == null
+                                    ? AssetImage(Assets.images.camera.path)
+                                    : FileImage(_selectedImage!)
+                                        as ImageProvider,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                          )),
                     ),
                   ),
                   InputWithLabel(

@@ -71,8 +71,8 @@ class _LessonPageState extends State<LessonPage> {
   Widget build(BuildContext context) {
     return UnfocusWidget(
       child: Scaffold(
-          appBar: CustomAppbar(
-            title: const Text('Bài học'),
+          appBar: const CustomAppbar(
+            title:  Text('Bài học'),
           ),
           body: SafeArea(
               child: SingleChildScrollView(

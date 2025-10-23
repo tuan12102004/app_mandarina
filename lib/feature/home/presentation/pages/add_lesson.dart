@@ -76,7 +76,7 @@ class _AddLessonState extends State<AddLesson> {
   Widget build(BuildContext context) {
     return UnfocusWidget(
       child: Scaffold(
-          appBar: CustomAppbar(
+          appBar: const CustomAppbar(
             title: Text('Thêm bài học'),
           ),
           body: SafeArea(
