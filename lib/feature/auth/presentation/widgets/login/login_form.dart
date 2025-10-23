@@ -50,13 +50,12 @@ class LoginForm extends StatelessWidget {
           ),
           SizedBox(height: 40.h),
           CustomAdaptiveTapEffect(
-            onPressed: onForgotPass,
-            child: Text("Quên mật khẩu",
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyLarge
-                    ?.copyWith(color: Texts.textsBrand)),
-          ),
+              onPressed: onForgotPass,
+              text: "Quên mật khẩu",
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyLarge!
+                  .copyWith(color: Texts.textsBrand)),
           SizedBox(height: 16.h),
           CustomAdaptiveButton(
             width: double.infinity,

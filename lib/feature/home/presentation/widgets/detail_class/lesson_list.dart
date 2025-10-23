@@ -1,0 +1,59 @@
+import 'package:app_madarin_3081_staff/common/common_module.dart';
+import 'package:app_madarin_3081_staff/core/core_module.dart';
+import 'package:app_madarin_3081_staff/feature/home/domain/entities/lesson_entity.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+class LessonList extends StatelessWidget {
+  final List<LessonEntity> lessons;
+  final VoidCallback onAddLesson;
+  final Function(LessonEntity lesson, int index) onLessonTapped;
+  const LessonList(
+      {super.key,
+      required this.lessons,
+      required this.onAddLesson,
+      required this.onLessonTapped});
+
+  @override
+  Widget build(BuildContext context) {
+    return lessons.isEmpty
+        ? buildBtnAdd(context)
+        : Column(
+            spacing: 16,
+            children: [
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: lessons.length,
+                itemBuilder: (context, index) {
+                  final lesson = lessons[index];
+                  return CustomAdaptiveButton(
+                    spaceBetween: true,
+                    width: double.infinity,
+                    onPressed: () {
+                      onLessonTapped(lesson, index);
+                    },
+                    text: lesson.name,
+                    textColor: Texts.textsPrimary,
+                    backgroundColor: Backgrounds.backgroundsBrand,
+                    suffixWidget: Icon(
+                      Icons.arrow_forward_ios,
+                      size: 24.sp,
+                      color: Texts.textsPrimary,
+                    ),
+                  );
+                },
+                separatorBuilder: (context, index) => SizedBox(height: 16.h),
+              ),
+              buildBtnAdd(context),
+            ],
+          );
+  }
+
+  Widget buildBtnAdd(BuildContext context) {
+    return CustomAdaptiveTapEffect(
+        onPressed: onAddLesson,
+        text: "Thêm bài học",
+        preffixWidget: Icon(Icons.add, color: Buttons.buttonsPlainLabel));
+  }
+}

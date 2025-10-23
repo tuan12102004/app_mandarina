@@ -26,7 +26,7 @@ class CustomOkDialog extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
       titleTextStyle: Theme.of(
         context,
-      ).textTheme.titleLarge!.copyWith(fontWeight: FontWeight.w500),
+      ).textTheme.headlineSmall!.copyWith(fontWeight: FontWeight.w500),
       titlePadding: EdgeInsets.fromLTRB(24.w, 24.h, 24.w, 12.h),
       title: Text(title),
       content: Text(content),
@@ -46,9 +46,9 @@ class CustomOkDialog extends StatelessWidget {
             child: Text(
               confirmText ?? "Xác nhận",
               style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                fontWeight: FontWeight.w600,
-                color: confirmColor ?? AppColors.brandsPrimaryCoralRed,
-              ),
+                    fontWeight: FontWeight.w600,
+                    color: confirmColor ?? AppColors.brandsPrimaryCoralRed,
+                  ),
             ),
           ),
         ),

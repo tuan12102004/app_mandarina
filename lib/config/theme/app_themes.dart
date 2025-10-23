@@ -31,8 +31,8 @@ class AppTheme {
     hintStyle: _textStyle(
       fontSize: 17.sp,
       fontWeight: FontWeight.w400,
-      letterSpacing: -.43,
-      height: 22 / 14,
+      letterSpacing: -.43.sp,
+      height: 1.29,
       textColor: Texts.textsTertiary,
     ),
     labelStyle: const TextStyle(color: Texts.textsPrimary),
@@ -51,7 +51,7 @@ class AppTheme {
     errorStyle: _textStyle(
       fontSize: 12.sp,
       fontWeight: FontWeight.w400,
-      letterSpacing: 0.4,
+      letterSpacing: 0.4.sp,
       textColor: Texts.textsBrand,
     ),
   );
@@ -64,6 +64,7 @@ class AppTheme {
     double? letterSpacing,
   }) =>
       TextStyle(
+        fontFamily: "Inter",
         color: textColor,
         fontSize: fontSize,
         fontWeight: fontWeight,
@@ -76,23 +77,57 @@ class AppTheme {
     displayLarge: TextStyle(fontSize: 57.sp, fontWeight: FontWeight.w400),
     displayMedium: TextStyle(fontSize: 45.sp, fontWeight: FontWeight.w400),
     displaySmall: TextStyle(fontSize: 36.sp, fontWeight: FontWeight.w400),
-    headlineLarge: TextStyle(fontSize: 32.sp, fontWeight: FontWeight.w400),
-    headlineMedium: TextStyle(fontSize: 28.sp, fontWeight: FontWeight.w400),
+    headlineLarge: TextStyle(
+        fontSize: 34.sp,
+        fontWeight: FontWeight.w400,
+        letterSpacing: .4.sp,
+        height: 1.21),
+    headlineMedium: TextStyle(
+        fontSize: 28.sp,
+        fontWeight: FontWeight.w400,
+        letterSpacing: .38.sp,
+        height: 1.21),
     headlineSmall: TextStyle(
-        fontSize: 24.sp, fontWeight: FontWeight.w400, letterSpacing: -.26.sp),
+      fontSize: 22.sp,
+      fontWeight: FontWeight.w400,
+      letterSpacing: -.26.sp,
+      height: 1.27,
+    ),
     titleLarge: TextStyle(
-        fontSize: 22.sp, fontWeight: FontWeight.w400, letterSpacing: -.45.sp),
+      fontSize: 20.sp,
+      fontWeight: FontWeight.w400,
+      letterSpacing: -.45.sp,
+      height: 1.25,
+    ),
     titleMedium: TextStyle(
-        fontSize: 17.sp, fontWeight: FontWeight.w400, letterSpacing: -.43.sp),
+        fontSize: 17.sp,
+        fontWeight: FontWeight.w400,
+        letterSpacing: -.43.sp,
+        height: 1.29),
     titleSmall: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w400),
     bodyLarge: TextStyle(
-        fontSize: 16.sp, fontWeight: FontWeight.w400, letterSpacing: -.31.sp),
+        fontSize: 16.sp,
+        fontWeight: FontWeight.w400,
+        letterSpacing: -.31.sp,
+        height: 1.31),
     bodyMedium: TextStyle(
-        fontSize: 15.sp, fontWeight: FontWeight.w400, letterSpacing: -.23.sp),
+        fontSize: 15.sp,
+        fontWeight: FontWeight.w400,
+        letterSpacing: -.23.sp,
+        height: 1.33),
     bodySmall: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w400),
-    labelLarge: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w400),
-    labelMedium: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w400),
-    labelSmall: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.w400),
+    labelLarge: TextStyle(
+        fontSize: 13.sp,
+        fontWeight: FontWeight.w400,
+        height: 1.38,
+        letterSpacing: 0.08.sp),
+    labelMedium:
+        TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w400, height: 1.33),
+    labelSmall: TextStyle(
+        fontSize: 11.sp,
+        fontWeight: FontWeight.w400,
+        height: 1.18,
+        letterSpacing: 0.06.sp),
   ).apply(bodyColor: Texts.textsPrimary, fontFamily: "Inter");
 
   // Date picker theme data
@@ -195,8 +230,8 @@ class AppTheme {
     titleTextStyle: _textStyle(
       fontSize: 17.sp,
       fontWeight: FontWeight.w600,
-      height: 22 / 14,
-      letterSpacing: -0.43,
+      height: 1.29,
+      letterSpacing: -0.43.sp,
       textColor: Texts.textsPrimary,
     ),
     centerTitle: true,

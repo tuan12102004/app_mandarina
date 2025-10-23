@@ -12,14 +12,12 @@ class BackgroundAuth extends StatelessWidget {
   final Widget child;
   final PreferredSizeWidget? appBar;
   final LogoAlignment logoAlignment;
-  final Color? backgroundColor;
 
   const BackgroundAuth({
     super.key,
     required this.child,
     this.appBar,
     this.logoAlignment = LogoAlignment.top,
-    this.backgroundColor,
   });
 
   @override
@@ -28,7 +26,6 @@ class BackgroundAuth extends StatelessWidget {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: backgroundColor ?? Backgrounds.backgroundsPrimary,
       appBar: appBar,
       body: SingleChildScrollView(
         child: SizedBox(

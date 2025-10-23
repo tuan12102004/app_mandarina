@@ -17,6 +17,7 @@ class CustomInputField extends StatelessWidget {
   final void Function()? onEditingComplete;
   final bool readOnly;
   final int? maxLines;
+  final int? minLines;
   final EdgeInsetsGeometry? contentPadding;
   final Widget? prefixIcon;
   final Color? fillColor;
@@ -28,6 +29,7 @@ class CustomInputField extends StatelessWidget {
   final int? maxLength;
   final String? suffixText;
   final TextStyle? style;
+  final TextStyle? hintStyle;
   final VoidCallback? onTap;
   final InputFieldStyle fieldStyle;
 
@@ -45,6 +47,7 @@ class CustomInputField extends StatelessWidget {
     this.onEditingComplete,
     this.readOnly = false,
     this.maxLines = 1,
+    this.minLines,
     this.contentPadding,
     this.prefixIcon,
     this.fillColor,
@@ -56,6 +59,7 @@ class CustomInputField extends StatelessWidget {
     this.maxLength,
     this.suffixText,
     this.style,
+    this.hintStyle,
     this.onTap,
     this.fieldStyle = InputFieldStyle.outline,
   });
@@ -65,6 +69,7 @@ class CustomInputField extends StatelessWidget {
     return TextFormField(
       enabled: enabled,
       maxLines: maxLines,
+      minLines: minLines,
       readOnly: readOnly,
       obscureText: obscureText,
       focusNode: focusNode,
@@ -86,6 +91,7 @@ class CustomInputField extends StatelessWidget {
               color: Texts.textsTertiary.withValues(alpha: 0.1),
             ),
         hintText: hintText,
+        hintStyle: hintStyle,
         suffixIcon: suffixIcon,
         prefixIcon: prefixIcon,
         fillColor: fillColor,

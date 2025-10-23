@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 class CustomListTile extends StatelessWidget {
   final double? horizontalTitleGap;
+  final double? verticalTitleGap;
   final Widget? leading;
   final Widget? title;
   final Widget? subtitle;
@@ -10,6 +11,7 @@ class CustomListTile extends StatelessWidget {
   const CustomListTile({
     super.key,
     this.horizontalTitleGap,
+    this.verticalTitleGap,
     this.leading,
     this.title,
     this.subtitle,
@@ -18,6 +20,20 @@ class CustomListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Widget? titleSection;
+    if (title != null && subtitle != null) {
+      titleSection = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          title!,
+          if (verticalTitleGap! > 0) SizedBox(height: verticalTitleGap),
+          subtitle!,
+        ],
+      );
+    } else {
+      titleSection = title;
+    }
     return ListTile(
       minVerticalPadding: 0,
       minTileHeight: 0,
@@ -28,8 +44,8 @@ class CustomListTile extends StatelessWidget {
       dense: true,
       splashColor: Colors.transparent,
       leading: leading,
-      title: title,
-      subtitle: subtitle,
+      title: titleSection,
+      subtitle: (title != null && subtitle != null) ? null : subtitle,
       trailing: trailing,
     );
   }

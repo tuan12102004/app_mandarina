@@ -1,6 +1,13 @@
-
 import 'package:app_madarin_3081_staff/core/navigation/app_navigations.dart';
-import 'package:flutter/material.dart';
+import 'package:app_madarin_3081_staff/feature/home/domain/entities/lesson_entity.dart';
+import 'package:app_madarin_3081_staff/feature/home/domain/entities/today_class_entity.dart';
+import 'package:app_madarin_3081_staff/feature/home/domain/entities/vocab_entity.dart';
+import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
+import 'package:app_madarin_3081_staff/feature/home/presentation/pages/add_lesson.dart';
+import 'package:app_madarin_3081_staff/feature/home/presentation/pages/add_vocab.dart';
+import 'package:app_madarin_3081_staff/feature/home/presentation/pages/lesson_page.dart';
+import 'package:app_madarin_3081_staff/feature/home/presentation/pages/student_list.dart';
+import 'package:app_madarin_3081_staff/feature/home/presentation/pages/vocab_adjustment.dart';
 import 'package:go_router/go_router.dart';
 
 class HomeRouters {
@@ -8,9 +15,61 @@ class HomeRouters {
 
   static final GoRoute routers = GoRoute(
     path: '/home',
-    pageBuilder:
-        (context, state) => buildPageWithSlideTransition(SizedBox(), state),
+    pageBuilder: (context, state) =>
+        buildPageWithSlideTransition(HomePage(), state),
     routes: [
+      GoRoute(
+          path: 'detail-class',
+          pageBuilder: (context, state) {
+            final data = state.extra as Map<String, dynamic>;
+            final detailClass = data['detailClass'] as TodayClassEntity;
+            return buildPageWithSlideTransition(
+                DetailClass(detailClass: detailClass), state);
+          },
+          routes: [
+            GoRoute(
+              path: 'student-list',
+              pageBuilder: (context, state) {
+                final data = state.extra as Map<String, dynamic>;
+
+                final student = data['detailClass'] as TodayClassEntity;
+                // final student = state.extra as StudentEntity;
+                return buildPageWithSlideTransition(
+                    StudentList(
+                      schedule: student,
+                    ),
+                    state);
+              },
+            ),
+            GoRoute(
+              path: 'lesson',
+              pageBuilder: (context, state) {
+                final lesson = state.extra as LessonEntity;
+                return buildPageWithSlideTransition(
+                    LessonPage(lesson: lesson), state);
+              },
+            ),
+            GoRoute(
+              path: 'add-lesson',
+              pageBuilder: (context, state) {
+                return buildPageWithSlideTransition(AddLesson(), state);
+              },
+            ),
+            GoRoute(
+              path: 'add-vocab',
+              pageBuilder: (context, state) {
+                return buildPageWithSlideTransition(AddVocab(), state);
+              },
+            ),
+            GoRoute(
+              path: 'vocab',
+              pageBuilder: (context, state) {
+                final vocab = state.extra as VocabEntity;
+                return buildPageWithSlideTransition(
+                    VocabAdjustment(vocab: vocab), state);
+              },
+            )
+          ]),
     ],
   );
 }

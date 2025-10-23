@@ -62,27 +62,6 @@ class _CustomizeDropdownState<T> extends State<CustomDropdown<T>> {
   }
 
   @override
-  void didUpdateWidget(covariant CustomDropdown<T> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-
-    final bool itemsChanged =
-        widget.items.toString() != oldWidget.items.toString();
-
-    if (itemsChanged && _overlayEntry != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _rebuildDropdown();
-      });
-    }
-  }
-
-  void _rebuildDropdown() {
-    if (mounted) {
-      _removeDropdown();
-      _showDropdown(context);
-    }
-  }
-
-  @override
   void dispose() {
     _overlayEntry?.remove();
     _overlayEntry = null;
@@ -124,34 +103,27 @@ class _CustomizeDropdownState<T> extends State<CustomDropdown<T>> {
                   child: BlocBuilder<SelectBloc<bool>, SelectState<bool>>(
                     builder: (context, state) {
                       return AnimatedContainer(
+                        padding: EdgeInsets.all(5.r),
                         duration: Duration(milliseconds: 400),
                         height: widget.maxHeightDropdown,
                         decoration: BoxDecoration(
-                          color: Backgrounds.backgroundsPrimary,
+                          color: Grayscale.grayscaleGray4,
                           borderRadius: widget.borderRadiusButton ??
                               BorderRadius.circular(12.r),
                           border: Border.all(
                             width: 1.w,
                             color: AppColors.separatorsOpaque,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                                color: widget.shadowColor, blurRadius: 12.r),
-                          ],
                         ),
                         child: ClipRRect(
                           borderRadius: widget.borderRadiusButton ??
                               BorderRadius.circular(12.r),
                           clipBehavior: Clip.antiAliasWithSaveLayer,
                           child: Scrollbar(
-                            child: ListView.separated(
+                            child: ListView.builder(
                               padding: EdgeInsets.zero,
                               shrinkWrap: true,
                               physics: BouncingScrollPhysics(),
-                              separatorBuilder: (_, index) => Divider(
-                                height: 1.h,
-                                color: AppColors.separatorsOpaque,
-                              ),
                               itemBuilder: (_, index) {
                                 final bool isSelected =
                                     convertItems[index].key == widget.value;
@@ -159,9 +131,11 @@ class _CustomizeDropdownState<T> extends State<CustomDropdown<T>> {
                                   color: isSelected
                                       ? Miscellaneous
                                           .miscellaneousComboBoxesMenuItemSelected
-                                      : Texts.textsPrimary,
+                                      : Grayscale.grayscaleGray4,
                                   minSize: 0,
-                                  borderRadius: BorderRadius.zero,
+                                  borderRadius: isSelected
+                                      ? BorderRadius.circular(12.r)
+                                      : BorderRadius.zero,
                                   padding: widget.paddingDropdownItems ??
                                       EdgeInsets.symmetric(
                                         horizontal: 16.w,
@@ -278,7 +252,8 @@ class _CustomizeDropdownState<T> extends State<CustomDropdown<T>> {
                         width: 1.w,
                         color: currentState == true
                             ? AppColors.brandsPrimaryCoralRed
-                            : AppColors.miscellaneousGeneralsBorder,
+                            : AppColors.miscellaneousGeneralsBorder
+                                .withValues(alpha: 0.15),
                       ),
                 ),
                 child: Row(

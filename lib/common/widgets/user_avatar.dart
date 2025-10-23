@@ -27,22 +27,23 @@ class UserAvatar extends StatelessWidget {
         child: hasImage
             ? _buildImage(imageURL!)
             : Image.asset(
-                Assets.images.logo.path,
+                Assets.images.defaultAvatar.path,
               ),
       ),
     );
   }
 
-  Widget _buildImage(String path) {
-    if (isImageUrl(path)) {
+   Widget _buildImage(String path) {
+    final isNetworkImage = path.startsWith('http');
+
+    if (isNetworkImage) {
       return CustomCachedImage(
         imagePath: path,
         fit: BoxFit.cover,
       );
-    }
-    else if (path.startsWith('/')) {
+    } else if (path.startsWith('/')) {
       return Image.file(
-        File(path), 
+        File(path),
         fit: BoxFit.cover,
       );
     } else {

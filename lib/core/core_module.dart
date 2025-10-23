@@ -41,7 +41,7 @@ export 'utils/format_hidden_phone_and_email.dart';
 export 'utils/get_adaptive_back_icon.dart';
 export 'utils/get_display_text.dart';
 export 'utils/input_validators.dart';
-export 'utils/is_image_url.dart';
+export 'utils/img_helper.dart';
 export 'utils/on_logout.dart';
 export 'utils/pick_file.dart';
 export 'utils/show_app_dialog.dart';

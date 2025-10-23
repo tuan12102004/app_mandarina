@@ -53,21 +53,20 @@ class $AssetsFontsGen {
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
-  /// File path: assets/images/banner.png
-  AssetGenImage get banner => const AssetGenImage('assets/images/banner.png');
-
-  /// File path: assets/images/banner1.png
-  AssetGenImage get banner1 => const AssetGenImage('assets/images/banner1.png');
-
   /// File path: assets/images/camera.png
   AssetGenImage get camera => const AssetGenImage('assets/images/camera.png');
 
-  /// File path: assets/images/clipper.png
-  AssetGenImage get clipper => const AssetGenImage('assets/images/clipper.png');
+  /// File path: assets/images/circle_img.png
+  AssetGenImage get circleImg =>
+      const AssetGenImage('assets/images/circle_img.png');
 
-  /// File path: assets/images/default_avatar.png
+  /// File path: assets/images/default_avatar.jpg
   AssetGenImage get defaultAvatar =>
-      const AssetGenImage('assets/images/default_avatar.png');
+      const AssetGenImage('assets/images/default_avatar.jpg');
+
+  /// File path: assets/images/detail_img.png
+  AssetGenImage get detailImg =>
+      const AssetGenImage('assets/images/detail_img.png');
 
   /// Directory path: assets/images/home
   $AssetsImagesHomeGen get home => const $AssetsImagesHomeGen();
@@ -75,10 +74,6 @@ class $AssetsImagesGen {
   /// File path: assets/images/icon_logo.png
   AssetGenImage get iconLogo =>
       const AssetGenImage('assets/images/icon_logo.png');
-
-  /// File path: assets/images/img_detail.png
-  AssetGenImage get imgDetail =>
-      const AssetGenImage('assets/images/img_detail.png');
 
   /// File path: assets/images/logo.png
   AssetGenImage get logo => const AssetGenImage('assets/images/logo.png');
@@ -91,40 +86,24 @@ class $AssetsImagesGen {
   $AssetsImagesNotificationGen get notification =>
       const $AssetsImagesNotificationGen();
 
-  /// File path: assets/images/pinyin.png
-  AssetGenImage get pinyin => const AssetGenImage('assets/images/pinyin.png');
-
-  /// File path: assets/images/pinyin1.png
-  AssetGenImage get pinyin1 => const AssetGenImage('assets/images/pinyin1.png');
+  /// File path: assets/images/pinyin.jpg
+  AssetGenImage get pinyin => const AssetGenImage('assets/images/pinyin.jpg');
 
   /// File path: assets/images/splash_logo.png
   AssetGenImage get splashLogo =>
       const AssetGenImage('assets/images/splash_logo.png');
 
-  /// File path: assets/images/teacher_avatar.png
-  AssetGenImage get teacherAvatar =>
-      const AssetGenImage('assets/images/teacher_avatar.png');
-
-  /// File path: assets/images/teacher_avatar1.png
-  AssetGenImage get teacherAvatar1 =>
-      const AssetGenImage('assets/images/teacher_avatar1.png');
-
   /// List of all assets
   List<AssetGenImage> get values => [
-        banner,
-        banner1,
         camera,
-        clipper,
+        circleImg,
         defaultAvatar,
+        detailImg,
         iconLogo,
-        imgDetail,
         logo,
         mandarina,
         pinyin,
-        pinyin1,
-        splashLogo,
-        teacherAvatar,
-        teacherAvatar1
+        splashLogo
       ];
 }
 

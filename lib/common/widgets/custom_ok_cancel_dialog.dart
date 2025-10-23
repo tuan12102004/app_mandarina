@@ -32,11 +32,11 @@ class CustomOkCancelDialog extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
       titleTextStyle: Theme.of(
         context,
-      ).textTheme.titleLarge!.copyWith(fontWeight: FontWeight.w500),
+      ).textTheme.headlineSmall!.copyWith(fontWeight: FontWeight.w500),
       titlePadding: EdgeInsets.fromLTRB(24.w, 24.h, 24.w, 12.h),
       title: Text(title),
       content: Text(content),
-      contentTextStyle: Theme.of(context).textTheme.bodyLarge,
+      contentTextStyle: Theme.of(context).textTheme.bodyMedium,
       contentPadding: EdgeInsets.symmetric(horizontal: 24.w),
       actions: [
         // Cancel
@@ -50,11 +50,10 @@ class CustomOkCancelDialog extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
             child: Text(
-              // cancelText ?? AppLocalizations.of(context)!.cancel,
               cancelText ?? 'Hủy',
               style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                color: cancelColor ?? AppColors.stateColorsError,
-              ),
+                    color: cancelColor ?? AppColors.stateColorsError,
+                  ),
             ),
           ),
         ),
@@ -73,9 +72,9 @@ class CustomOkCancelDialog extends StatelessWidget {
               // confirmText ?? AppLocalizations.of(context)!.confirm,
               confirmText ?? 'Xác nhận',
               style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                fontWeight: FontWeight.w700,
-                color: confirmColor ?? AppColors.brandsPrimaryCoralRed,
-              ),
+                    fontWeight: FontWeight.w600,
+                    color: confirmColor ?? AppColors.brandsPrimaryCoralRed,
+                  ),
             ),
           ),
         ),
@@ -83,7 +82,7 @@ class CustomOkCancelDialog extends StatelessWidget {
       actionsAlignment: MainAxisAlignment.end,
       elevation: 0,
       alignment: Alignment.center,
-      actionsPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+      actionsPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
     );
   }
 }
