@@ -18,7 +18,7 @@ class HomeHeader extends StatelessWidget {
       children: [
         // Avatar
         UserAvatar(
-          imageURL: imageURL,
+          imageUrl: imageURL,
           type: AvatarType.medium,
         ),
         // Label

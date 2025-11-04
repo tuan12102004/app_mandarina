@@ -4,7 +4,6 @@ import 'package:app_madarin_3081_staff/feature/home/domain/entities/vocab_entity
 import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/detail_class/vocab_card_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 
 class VocabCardList extends StatelessWidget {
   final List<VocabEntity> vocabs;
@@ -55,6 +54,7 @@ class VocabCardList extends StatelessWidget {
     return CustomAdaptiveTapEffect(
         onPressed: onAddVocab,
         text: "Thêm từ vựng",
-        preffixWidget: Icon(Icons.add, color: Buttons.buttonsPlainLabel));
+        preffixWidget:
+            Icon(Icons.add, color: Buttons.buttonsPlainLabel, size: 20.sp));
   }
 }

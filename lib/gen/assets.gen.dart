@@ -60,6 +60,12 @@ class $AssetsImagesGen {
   AssetGenImage get circleImg =>
       const AssetGenImage('assets/images/circle_img.png');
 
+  /// File path: assets/images/clipper_auth.svg
+  String get clipperAuth => 'assets/images/clipper_auth.svg';
+
+  /// File path: assets/images/clipper_profile.svg
+  String get clipperProfile => 'assets/images/clipper_profile.svg';
+
   /// File path: assets/images/default_avatar.jpg
   AssetGenImage get defaultAvatar =>
       const AssetGenImage('assets/images/default_avatar.jpg');
@@ -94,9 +100,11 @@ class $AssetsImagesGen {
       const AssetGenImage('assets/images/splash_logo.png');
 
   /// List of all assets
-  List<AssetGenImage> get values => [
+  List<dynamic> get values => [
         camera,
         circleImg,
+        clipperAuth,
+        clipperProfile,
         defaultAvatar,
         detailImg,
         iconLogo,

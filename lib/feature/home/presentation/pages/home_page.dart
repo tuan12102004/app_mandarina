@@ -1,11 +1,9 @@
 import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
 import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/home_page/complete_class_card.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/home_page/session_per_week_card.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/home_page/total_session_card.dart';
 import 'package:app_madarin_3081_staff/gen/assets.gen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -16,9 +14,9 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final ScrollController _scrollController = ScrollController();
-  List<TodayClassEntity> todayClass = List.generate(
+  List<ClassEntity> todayClass = List.generate(
     10,
-    (index) => TodayClassEntity(
+    (index) => ClassEntity(
       id: index,
       imageUrl: Assets.images.circleImg.path,
       status: ClassStatus.upcoming,
@@ -29,19 +27,23 @@ class _HomePageState extends State<HomePage> {
       endTime: DateTime.now().copyWith(hour: 18, minute: 0),
       studentCount: 10,
       sessionDate: DateTime.now().copyWith(day: 25, month: 04, year: 2025),
+      className: 'Lớp 12A2',
     ),
   );
-  List<CompleteClassEntity> completeClass = List.generate(
+  List<ClassEntity> completeClass = List.generate(
     10,
-    (index) => CompleteClassEntity(
+    (index) => ClassEntity(
       id: index,
       status: ClassStatus.finished,
-      className: '01234',
+      className: 'Lớp 12A2',
       courseName: 'HSK 1',
       meetingLink: 'Zoom666',
       startTime: DateTime.now().copyWith(hour: 16, minute: 0),
       endTime: DateTime.now().copyWith(hour: 18, minute: 0),
       sessionDate: DateTime.now().copyWith(day: 25, month: 04, year: 2025),
+      imageUrl: '',
+      classCode: '01234',
+      studentCount: 32,
     ),
   );
   @override
@@ -74,10 +76,22 @@ class _HomePageState extends State<HomePage> {
                       SectionHeader(
                           title: "Lớp học hôm nay",
                           action: true,
-                          onPressed: () {}),
-                      HorizontalCard(
-                        todayClasses: todayClass,
+                          onPressed: () {
+                            context.push('/home/detail-class/today-class',
+                                extra: todayClass);
+                          }),
+                      HorizontalCardList(
+                        scrollDirection: Axis.horizontal,
                         maxLength: 10,
+                        todayClassesList: todayClass,
+                        onPressed: (classEntity) {
+                          context.push(
+                            '/home/detail-class',
+                            extra: {
+                              'detailClass': classEntity,
+                            },
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -101,11 +115,21 @@ class _HomePageState extends State<HomePage> {
                       SectionHeader(
                         title: "Các buổi đã dạy",
                         action: true,
-                        onPressed: () {}, 
+                        onPressed: () {
+                          context.push('/home/detail-class/complete-class',
+                              extra: completeClass);
+                        },
                       ),
-                      CompleteClassCard(
-                        completeClasses: completeClass,
-                        maxLength: 10,
+                      CompleteClassCardList(
+                        scroll: const NeverScrollableScrollPhysics(),
+                        completeClassesList: completeClass,
+                        maxLength: 3,
+                        onPressed: (classEntity) {
+                          context.push(
+                            '/home/detail-class',
+                            extra: {'detailClass': classEntity},
+                          );
+                        },
                       ),
                     ],
                   ),

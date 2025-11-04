@@ -34,7 +34,7 @@ class AttendanceTable extends StatelessWidget {
           children: [
             _buildHeader(context),
             ListView.separated(
-              separatorBuilder: (BuildContext context, int index) {
+              separatorBuilder: (context, index) {
                 return Divider(
                   color: Grayscale.grayscaleBlack,
                   thickness: 1.5.w,

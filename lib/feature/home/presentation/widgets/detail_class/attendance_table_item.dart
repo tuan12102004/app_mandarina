@@ -26,7 +26,7 @@ class AttendanceTableItem extends StatelessWidget {
         Expanded(
             flex: 1,
             child: CustomAdaptiveCheckbox(
-              value: student.isPresent,
+              value: student.isPresent!,
               onChanged: (newValue) =>
                   onAttendanceChanged(student.id, newValue),
             )),

@@ -2,8 +2,8 @@ import 'package:app_madarin_3081_staff/feature/home/domain/entities/vocab_entity
 
 class LessonEntity {
   final int id;
-  final String name;
-  final List<VocabEntity> vocabs;
+  final String? name;
+  final List<VocabEntity>? vocabs;
   LessonEntity({
     required this.id,
     required this.name,

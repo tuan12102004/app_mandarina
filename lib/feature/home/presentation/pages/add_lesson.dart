@@ -1,10 +1,7 @@
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/lesson_entity.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/vocab_entity.dart';
+import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
 import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/detail_class/vocab_card_list.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/shared/input_with_label.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -65,11 +62,12 @@ class _AddLessonState extends State<AddLesson> {
       setState(() {
         _vocabs.removeAt(index);
       });
-    } else if (result is VocabEntity) {
+    } else {
       setState(() {
-        _vocabs[index] = result;
-      });
+      _vocabs[index] = result;
+    });
     }
+  
   }
 
   @override

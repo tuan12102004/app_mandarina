@@ -4,13 +4,9 @@ import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
 import 'package:app_madarin_3081_staff/feature/home/domain/entities/vocab_entity.dart';
 import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/enums/luc_thu.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/shared/input_with_label.dart';
-import 'package:app_madarin_3081_staff/gen/assets.gen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 
 class VocabAdjustment extends StatefulWidget {
   final VocabEntity vocab;
@@ -38,7 +34,6 @@ class _VocabAdjustmentState extends State<VocabAdjustment> {
   bool _isRadicalEditing = false;
   bool _isStrokeCountEditing = false;
   bool _isMeaningEditing = false;
-  final bool _isImgEditing = false;
 
   File? _selectedImage;
 
@@ -102,7 +97,8 @@ class _VocabAdjustmentState extends State<VocabAdjustment> {
             actions: [
               IconButton(
                 icon: Icon(Icons.delete,
-                    color: Miscellaneous.miscellaneousNavBarsIconFill),
+                    color: Miscellaneous.miscellaneousNavBarsIconFill,
+                    size: 22.sp),
                 onPressed: () {
                   setState(() {
                     _onDeleteVocab(context);

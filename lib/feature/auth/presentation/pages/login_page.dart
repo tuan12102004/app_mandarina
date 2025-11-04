@@ -44,46 +44,29 @@ class _LoginPageState extends State<LoginPage> {
       child: UnfocusWidget(
         child: BackgroundAuth(
           appBar: null,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return SingleChildScrollView(
-                physics: deviceHeight <= 670
-                    ? const AlwaysScrollableScrollPhysics()
-                    : const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.only(bottom: 16.h),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight,
-                  ),
-                  child: IntrinsicHeight(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      spacing: 40.h,
-                      children: [
-                        Text(
-                          'Đăng nhập',
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineMedium!
-                              .copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                spacing: 40.h,
+                children: [
+                  Text(
+                    'Đăng nhập',
+                    style: Theme.of(context)
+                        .textTheme
+                        .headlineMedium!
+                        .copyWith(
+                          fontWeight: FontWeight.w700,
                         ),
-                        LoginForm(
-                            formKey: _formKey,
-                            usernameCon: _usernameCon,
-                            usernameNode: _usernameNode,
-                            passwordNode: _passwordNode,
-                            passwordCon: _passwordCon,
-                            onLogin: () => _onLogin(context),
-                            onForgotPass: () => _onForgot(context)),
-                      ],
-                    ),
                   ),
-                ),
-              );
-            },
-          ),
+                  LoginForm(
+                      formKey: _formKey,
+                      usernameCon: _usernameCon,
+                      usernameNode: _usernameNode,
+                      passwordNode: _passwordNode,
+                      passwordCon: _passwordCon,
+                      onLogin: () => _onLogin(context),
+                      onForgotPass: () => _onForgot(context)),
+                ],
+              )
         ),
       ),
     );

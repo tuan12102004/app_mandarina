@@ -1,13 +1,6 @@
 import 'package:app_madarin_3081_staff/core/navigation/app_navigations.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/lesson_entity.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/today_class_entity.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/vocab_entity.dart';
+import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
 import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/pages/add_lesson.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/pages/add_vocab.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/pages/lesson_page.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/pages/student_list.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/pages/vocab_adjustment.dart';
 import 'package:go_router/go_router.dart';
 
 class HomeRouters {
@@ -22,17 +15,33 @@ class HomeRouters {
           path: 'detail-class',
           pageBuilder: (context, state) {
             final data = state.extra as Map<String, dynamic>;
-            final detailClass = data['detailClass'] as TodayClassEntity;
+            final detailClass = data['detailClass'] as ClassEntity;
             return buildPageWithSlideTransition(
                 DetailClass(detailClass: detailClass), state);
           },
           routes: [
             GoRoute(
+              path: 'today-class',
+              pageBuilder: (context, state) {
+                final todayClass = state.extra as List<ClassEntity>;
+                return buildPageWithSlideTransition(
+                    TodayClass(todayClasses: todayClass), state);
+              },
+            ),
+            GoRoute(
+              path: 'complete-class',
+              pageBuilder: (context, state) {
+                final completeClass = state.extra as List<ClassEntity>;
+                return buildPageWithSlideTransition(
+                    CompleteClass(completeClasses: completeClass), state);
+              },
+            ),
+            GoRoute(
               path: 'student-list',
               pageBuilder: (context, state) {
                 final data = state.extra as Map<String, dynamic>;
 
-                final student = data['detailClass'] as TodayClassEntity;
+                final student = data['detailClass'] as ClassEntity;
                 // final student = state.extra as StudentEntity;
                 return buildPageWithSlideTransition(
                     StudentList(

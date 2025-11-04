@@ -23,6 +23,7 @@ class CustomAdaptiveButton extends StatelessWidget {
   final TextStyle? style;
   final List<BoxShadow>? boxShadow;
   final bool? spaceBetween;
+  final double? spacing;
 
   const CustomAdaptiveButton({
     super.key,
@@ -45,6 +46,7 @@ class CustomAdaptiveButton extends StatelessWidget {
     this.boxShadow,
     this.spaceBetween = false,
     this.style,
+    this.spacing,
   });
 
   @override
@@ -52,11 +54,12 @@ class CustomAdaptiveButton extends StatelessWidget {
     Widget buildContent(BuildContext context) {
       final textWidget = Text(
         text ?? '',
-        style: style ?? Theme.of(context).textTheme.titleMedium!.copyWith(
-              color: textColor ?? Buttons.buttonsPrimaryLabel,
-              fontSize: fontSize,
-              fontWeight: fontWeight,
-            ),
+        style: style ??
+            Theme.of(context).textTheme.titleMedium!.copyWith(
+                  color: textColor ?? Buttons.buttonsPrimaryLabel,
+                  fontSize: fontSize,
+                  fontWeight: fontWeight,
+                ),
       );
 
       if (spaceBetween!) {
@@ -64,7 +67,7 @@ class CustomAdaptiveButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Row(
-              spacing: 3.w,
+              spacing: spacing ?? 3.w,
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (preffixWidget != null) ...[
@@ -78,7 +81,7 @@ class CustomAdaptiveButton extends StatelessWidget {
         );
       } else {
         return Row(
-          spacing: 3.w,
+          spacing: spacing ?? 3.w,
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

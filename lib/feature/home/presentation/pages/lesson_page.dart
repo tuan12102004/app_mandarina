@@ -1,10 +1,7 @@
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/lesson_entity.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/vocab_entity.dart';
+import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
 import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/detail_class/vocab_card_list.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/shared/input_with_label.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -28,7 +25,7 @@ class _LessonPageState extends State<LessonPage> {
     super.initState();
     _lessonNameController =
         TextEditingController(text: widget.lesson.name ?? '');
-    _vocabs = List.from(widget.lesson.vocabs);
+    _vocabs = List.from(widget.lesson.vocabs ?? []);
   }
 
   @override
@@ -50,17 +47,17 @@ class _LessonPageState extends State<LessonPage> {
 
   void _navigateAndAdjustVocab(VocabEntity vocabToAdjust, int index) async {
     final result = await context.push<VocabEntity?>(
-      '/home/detail-class/vocab', 
+      '/home/detail-class/vocab',
       extra: vocabToAdjust,
     );
 
-    if (!mounted) return; 
+    if (!mounted) return;
 
     if (result == null) {
       setState(() {
         _vocabs.removeAt(index);
       });
-    } else if (result is VocabEntity) {
+    } else {
       setState(() {
         _vocabs[index] = result;
       });
@@ -72,7 +69,7 @@ class _LessonPageState extends State<LessonPage> {
     return UnfocusWidget(
       child: Scaffold(
           appBar: const CustomAppbar(
-            title:  Text('Bài học'),
+            title: Text('Bài học'),
           ),
           body: SafeArea(
               child: SingleChildScrollView(

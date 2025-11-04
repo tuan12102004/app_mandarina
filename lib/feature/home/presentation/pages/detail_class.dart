@@ -1,19 +1,14 @@
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/lesson_entity.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/today_class_entity.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/vocab_entity.dart';
+import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
 import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/detail_class/lesson_list.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/detail_class/schedule_card.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/enums/luc_thu.dart';
 import 'package:app_madarin_3081_staff/gen/assets.gen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 class DetailClass extends StatefulWidget {
-  final TodayClassEntity detailClass;
+  final ClassEntity detailClass;
   const DetailClass({super.key, required this.detailClass});
 
   @override
@@ -110,41 +105,44 @@ class _DetailClassState extends State<DetailClass> {
                           fit: BoxFit.cover,
                         ),
                       ),
-                      CustomListTile(
-                        verticalTitleGap: 6.h,
-                        title: Text('Mã lớp: ${widget.detailClass.classCode}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleLarge
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                )),
-                        subtitle: Row(
-                          spacing: 8.w,
-                          children: [
-                            Icon(
-                              Icons.people_alt_outlined,
-                              size: 20,
-                            ),
-                            Text('${widget.detailClass.studentCount} học sinh',
-                                style: Theme.of(context).textTheme.bodyLarge),
-                          ],
-                        ),
-                        trailing: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              widget.detailClass.status.status,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                      color: StateColors.stateColorsInfo),
-                            ),
-                          ],
-                        ),
-                      ),
+                      Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('Mã lớp: ${widget.detailClass.classCode}',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleLarge
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                      )),
+                              Text(
+                                widget.detailClass.status!.status,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: widget
+                                            .detailClass.status!.statusColor),
+                              ),
+                            ],
+                          ),
+                          Row(
+                            spacing: 8.w,
+                            children: [
+                              Icon(
+                                Icons.people_alt_outlined,
+                                size: 20.sp,
+                              ),
+                              Text(
+                                  '${widget.detailClass.studentCount} học sinh',
+                                  style: Theme.of(context).textTheme.bodyLarge),
+                            ],
+                          ),
+                        ],
+                      )
                     ],
                   ),
                   ScheduleCard(scheduleCard: widget.detailClass),

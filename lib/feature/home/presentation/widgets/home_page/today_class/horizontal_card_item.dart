@@ -1,14 +1,16 @@
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
 import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/enums/class_status.dart';
+import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 class HorizontalCardItem extends StatelessWidget {
-  final TodayClassEntity todayClassItem;
-  const HorizontalCardItem({super.key, required this.todayClassItem});
+  final ClassEntity todayClassItem;
+  final VoidCallback onPressed;
+  const HorizontalCardItem(
+      {super.key, required this.todayClassItem, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +28,7 @@ class HorizontalCardItem extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   image: DecorationImage(
-                      image: AssetImage(todayClassItem.imageUrl),
+                      image: AssetImage(todayClassItem.imageUrl ?? ''),
                       fit: BoxFit.cover,
                       filterQuality: FilterQuality.high),
                 ),
@@ -39,11 +41,10 @@ class HorizontalCardItem extends StatelessWidget {
                 spacing: 8.h,
                 children: [
                   Text(
-                    todayClassItem.status.status,
+                    todayClassItem.status!.status,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: StateColors.stateColorsInfo,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        fontWeight: FontWeight.w600,
+                        color: todayClassItem.status!.statusColor),
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -53,7 +54,10 @@ class HorizontalCardItem extends StatelessWidget {
                         style: Theme.of(context).textTheme.labelMedium,
                       ),
                       Text(
-                        "${formatTime(todayClassItem.startTime)} - ${formatTime(todayClassItem.endTime)}",
+                        (todayClassItem.startTime != null &&
+                                todayClassItem.endTime != null)
+                            ? "${formatTime(todayClassItem.startTime!)} - ${formatTime(todayClassItem.endTime!)}"
+                            : "N/A",
                         style: Theme.of(context)
                             .textTheme
                             .labelLarge
@@ -64,36 +68,27 @@ class HorizontalCardItem extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(todayClassItem.courseName,
+                      Text(todayClassItem.courseName ?? '',
                           style: Theme.of(context).textTheme.labelMedium),
                       Text("${todayClassItem.studentCount} học viên",
                           style: Theme.of(context).textTheme.labelMedium),
                     ],
                   ),
-                  Text("Link: ${todayClassItem.meetingLink}",
+                  Text("Link: ${todayClassItem.meetingLink ?? ''}",
                       style: Theme.of(context).textTheme.labelMedium),
                   SizedBox(
                     height: 4.h,
                   ),
                   CustomAdaptiveTapEffect(
                     isPositionTitle: true,
-                    onPressed: () {
-                      context.push(
-                        '/home/detail-class',
-                        extra: {
-                          'detailClass': todayClassItem,
-                        },
-                      );
-                    },
+                    onPressed: onPressed,
                     text: "Xem chi tiết",
                     style: Theme.of(context)
                         .textTheme
                         .labelMedium
                         ?.copyWith(color: Texts.textsBrand),
-                    suffixWidget: Icon(
-                      Icons.arrow_forward,
-                      color: Texts.textsBrand,
-                    ),
+                    suffixWidget: Icon(Icons.arrow_forward,
+                        color: Texts.textsBrand, size: 16.sp),
                   ),
                 ]),
           ),

@@ -1,14 +1,13 @@
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/student_entity.dart';
 import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/detail_class/attendance_table.dart';
+import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 class StudentList extends StatefulWidget {
-  final TodayClassEntity schedule;
+  final ClassEntity schedule;
   const StudentList({super.key, required this.schedule});
 
   @override
@@ -83,7 +82,7 @@ class _StudentListState extends State<StudentList> {
   }
 
   void _onSaveAttendance() {
-    context.pop();
+    context.pop(allStudents);
     showAppSnackbar(
       context,
       content: "Lưu điểm danh thành công!",
@@ -117,7 +116,11 @@ class _StudentListState extends State<StudentList> {
                             size: 24.sp,
                           ),
                           Text(
-                            "${formatDate(widget.schedule.sessionDate)} - ${formatTime(widget.schedule.startTime)} - ${formatTime(widget.schedule.endTime)}",
+                            (widget.schedule.sessionDate != null &&
+                                    widget.schedule.startTime != null &&
+                                    widget.schedule.endTime != null)
+                                ? "${formatDate(widget.schedule.sessionDate!)} - ${formatTime(widget.schedule.startTime!)} - ${formatTime(widget.schedule.endTime!)}"
+                                : "N/A",
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium

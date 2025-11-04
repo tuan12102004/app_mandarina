@@ -54,6 +54,7 @@ class LessonList extends StatelessWidget {
     return CustomAdaptiveTapEffect(
         onPressed: onAddLesson,
         text: "Thêm bài học",
-        preffixWidget: Icon(Icons.add, color: Buttons.buttonsPlainLabel));
+        preffixWidget:
+            Icon(Icons.add, color: Buttons.buttonsPlainLabel, size: 20.sp));
   }
 }

@@ -1,7 +1,7 @@
 class StudentEntity {
   final int id;
   final String? name;
-  final bool isPresent;
+  final bool? isPresent;
 
   const StudentEntity({
     required this.id,

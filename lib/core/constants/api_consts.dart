@@ -1,5 +1,8 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 class ApiConsts {
   ApiConsts._();
+  static final String imageUrl = dotenv.get('IMAGE_URL');
 
   // Authen
   static const String login = '/auth/login';
@@ -11,12 +14,9 @@ class ApiConsts {
 
   // Home
 
-
   // Calendar
 
-
   // Notification
-
 
   // Profile
 }

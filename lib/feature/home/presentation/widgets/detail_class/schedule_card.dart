@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ScheduleCard extends StatelessWidget {
-  final TodayClassEntity scheduleCard;
+  final ClassEntity scheduleCard;
   const ScheduleCard({super.key, required this.scheduleCard});
 
   @override
@@ -36,7 +36,11 @@ class ScheduleCard extends StatelessWidget {
               ],
             ),
             Text(
-                "${formatDate(scheduleCard.sessionDate)} - ${formatTime(scheduleCard.startTime)} - ${formatTime(scheduleCard.endTime)}",
+                (scheduleCard.sessionDate != null &&
+                        scheduleCard.startTime != null &&
+                        scheduleCard.endTime != null)
+                    ? "${formatDate(scheduleCard.sessionDate!)} - ${formatTime(scheduleCard.startTime!)} - ${formatTime(scheduleCard.endTime!)}"
+                    : "N/A",
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium

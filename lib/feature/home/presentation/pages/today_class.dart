@@ -1,15 +1,28 @@
+import 'package:app_madarin_3081_staff/common/common_module.dart';
+import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
+import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
-class TodayClass extends StatefulWidget {
-  const TodayClass({super.key});
+class TodayClass extends StatelessWidget {
+  final List<ClassEntity> todayClasses;
+  const TodayClass({super.key, required this.todayClasses});
 
-  @override
-  State<TodayClass> createState() => _TodayClassState();
-}
-
-class _TodayClassState extends State<TodayClass> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold();
+    return Scaffold(
+      appBar: const CustomAppbar(
+        title: Text('Lớp học hôm nay'),
+      ),
+      body: SafeArea(
+          child: HorizontalCardList(
+        todayClassesList: todayClasses,
+        maxLength: null,
+        onPressed: (classEntity) {
+          context
+              .push('/home/detail-class', extra: {'detailClass': classEntity});
+        },
+      )),
+    );
   }
 }
