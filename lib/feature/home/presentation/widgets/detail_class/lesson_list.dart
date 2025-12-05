@@ -1,18 +1,22 @@
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/lesson_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../lesson/domain/entities/lesson_entity.dart';
 
 class LessonList extends StatelessWidget {
   final List<LessonEntity> lessons;
-  final VoidCallback onAddLesson;
-  final Function(LessonEntity lesson, int index) onLessonTapped;
-  const LessonList(
-      {super.key,
-      required this.lessons,
-      required this.onAddLesson,
-      required this.onLessonTapped});
+  final VoidCallback? onAddLesson;
+  final Function(LessonEntity lesson, int index)? onLessonTapped;
+
+  const LessonList({
+    super.key,
+    required this.lessons,
+    this.onAddLesson,
+    this.onLessonTapped,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -29,11 +33,21 @@ class LessonList extends StatelessWidget {
                   final lesson = lessons[index];
                   return CustomAdaptiveButton(
                     spaceBetween: true,
+                    height: 48.h,
                     width: double.infinity,
                     onPressed: () {
-                      onLessonTapped(lesson, index);
+                      if (onLessonTapped != null) {
+                        onLessonTapped!(lesson, index);
+                      }
+                      context.push(
+                        '/home/detail-class/detail-lesson',
+                        extra: {
+                          'lesson': lesson,
+                          'showSaveButton': false,
+                        },
+                      );
                     },
-                    text: lesson.name,
+                    text: lesson.title,
                     textColor: Texts.textsPrimary,
                     backgroundColor: Backgrounds.backgroundsBrand,
                     suffixWidget: Icon(
@@ -51,10 +65,15 @@ class LessonList extends StatelessWidget {
   }
 
   Widget buildBtnAdd(BuildContext context) {
+    if (onAddLesson == null) return const SizedBox.shrink();
     return CustomAdaptiveTapEffect(
-        onPressed: onAddLesson,
-        text: "Thêm bài học",
-        preffixWidget:
-            Icon(Icons.add, color: Buttons.buttonsPlainLabel, size: 20.sp));
+      onPressed: onAddLesson!,
+      text: "Thêm bài học",
+      preffixWidget: Icon(
+        Icons.add,
+        color: Buttons.buttonsPlainLabel,
+        size: 20.sp,
+      ),
+    );
   }
 }

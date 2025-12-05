@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../lesson/domain/entities/lesson_entity.dart';
+import '../../../vocabulary/domain/entities/hanzi_entity.dart';
+
 class AddLesson extends StatefulWidget {
   const AddLesson({super.key});
 
@@ -16,7 +19,7 @@ class AddLesson extends StatefulWidget {
 class _AddLessonState extends State<AddLesson> {
   final _lessonNameNode = FocusNode();
   final _lessonNameCon = TextEditingController();
-  final List<VocabEntity> _vocabs = [];
+  final List<HanziEntity> _vocabs = [];
   @override
   void dispose() {
     _lessonNameNode.dispose();
@@ -28,8 +31,7 @@ class _AddLessonState extends State<AddLesson> {
     if (_lessonNameCon.text.isNotEmpty) {
       final newLesson = LessonEntity(
         id: DateTime.now().millisecondsSinceEpoch,
-        name: _lessonNameCon.text,
-        vocabs: _vocabs,
+        title: _lessonNameCon.text,
       );
       context.pop(newLesson);
       showAppSnackbar(  
@@ -43,15 +45,15 @@ class _AddLessonState extends State<AddLesson> {
   void _navigateAndAddVocab() async {
     final newVocab = await context.push('/home/detail-class/add-vocab');
 
-    if (newVocab != null && newVocab is VocabEntity) {
+    if (newVocab != null && newVocab is HanziEntity) {
       setState(() {
         _vocabs.add(newVocab);
       });
     }
   }
 
-  void _navigateAndAdjustVocab(VocabEntity vocabToAdjust, int index) async {
-    final result = await context.push<VocabEntity?>(
+  void _navigateAndAdjustVocab(HanziEntity vocabToAdjust, int index) async {
+    final result = await context.push<HanziEntity?>(
       '/home/detail-class/vocab',
       extra: vocabToAdjust,
     );

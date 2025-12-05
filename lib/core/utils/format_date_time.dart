@@ -19,3 +19,16 @@ String formatTime(DateTime time) {
   final localTime = time.toLocal();
   return DateFormat('HH:mm').format(localTime);
 }
+String formatLessonTime(String timeStr) {
+  final parts = timeStr.split(':');
+  if (parts.length < 2) return "N/A";
+
+  final now = DateTime.now();
+  return formatTime(DateTime(
+    now.year,
+    now.month,
+    now.day,
+    int.parse(parts[0]),
+    int.parse(parts[1]),
+  ));
+}

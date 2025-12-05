@@ -14,6 +14,7 @@ class AppInterceptor extends Interceptor {
     ApiConsts.forgotPassword,
     ApiConsts.resendOtp,
     ApiConsts.verifyOtp,
+    ApiConsts.updatePassword,
   };
 
   @override

@@ -1,15 +1,16 @@
 import 'dart:math';
 
 import 'package:app_madarin_3081_staff/common/common_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
 import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../../lesson/domain/entities/lesson_session_entity.dart';
+
 class HorizontalCardList extends StatelessWidget {
-  final List<ClassEntity> todayClassesList;
+  final List<LessonSessionEntity> todayClassesList;
   final int? maxLength;
-  final Function(ClassEntity) onPressed;
+  final Function(LessonSessionEntity) onPressed;
   final Axis scrollDirection;
   const HorizontalCardList(
       {super.key,

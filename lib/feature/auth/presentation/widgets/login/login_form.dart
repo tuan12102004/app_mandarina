@@ -22,6 +22,7 @@ class LoginForm extends StatelessWidget {
     required this.onLogin,
     required this.onForgotPass,
   });
+
   @override
   Widget build(BuildContext context) {
     return Form(
@@ -31,6 +32,11 @@ class LoginForm extends StatelessWidget {
           CustomInputField(
             fieldStyle: InputFieldStyle.underline,
             hintText: "Email",
+            suffixIcon: Icon(
+              Icons.edit,
+              color: Texts.textsSecondary.withValues(alpha: .5),
+              size: 22.sp,
+            ),
             controller: usernameCon,
             focusNode: usernameNode,
             textInputAction: TextInputAction.done,

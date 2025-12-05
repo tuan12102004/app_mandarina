@@ -4,8 +4,10 @@ import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/detail_
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../lesson/domain/entities/attendance_student_entity.dart';
+
 class AttendanceTable extends StatelessWidget {
-  final List<StudentEntity> students;
+  final List<AttendanceStudentEntity> students;
   final Function(int, bool?) onAttendanceChanged;
   const AttendanceTable(
       {super.key, required this.students, required this.onAttendanceChanged});
@@ -32,28 +34,30 @@ class AttendanceTable extends StatelessWidget {
         ),
         child: Column(
           children: [
-            _buildHeader(context),
-            ListView.separated(
-              separatorBuilder: (context, index) {
-                return Divider(
-                  color: Grayscale.grayscaleBlack,
-                  thickness: 1.5.w,
-                );
-              },
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: students.length,
-              itemBuilder: (context, index) {
-                return AttendanceTableItem(
-                  student: students[index],
-                  onAttendanceChanged: onAttendanceChanged,
-                );
-              },
-            ),
-          ],
+          _buildHeader(context), // header cố định
+      ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: 500.h),
+        child: ListView.separated(
+          itemCount: students.length, // chỉ students thôi
+          separatorBuilder: (_, __) => Divider(
+            color: Grayscale.grayscaleBlack,
+            thickness: 1.5.w,
+          ),
+          itemBuilder: (context, index) {
+            final student = students[index];
+            return AttendanceTableItem(
+              student: student,
+              onAttendanceChanged: onAttendanceChanged,
+            );
+          },
         ),
       ),
+      ],
+    ),
+
+    ),
     );
+
   }
 
   Widget _buildHeader(BuildContext context) {

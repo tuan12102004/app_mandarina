@@ -54,6 +54,8 @@ class DioClient {
           return await _dio.post(endpoint, queryParameters: param, data: data);
         case DioMethod.put:
           return await _dio.put(endpoint, queryParameters: param, data: data);
+        case DioMethod.patch:
+          return await _dio.patch(endpoint, queryParameters: param, data: data);
         case DioMethod.delete:
           return await _dio.delete(
             endpoint,

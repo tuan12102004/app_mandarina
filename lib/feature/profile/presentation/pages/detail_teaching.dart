@@ -1,15 +1,17 @@
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
 import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
+import 'package:app_madarin_3081_staff/feature/lesson/domain/entities/lesson_session_entity.dart';
 import 'package:app_madarin_3081_staff/feature/profile/presentation/widgets/detail/attendance_dropdown.dart';
 import 'package:app_madarin_3081_staff/gen/assets.gen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
+
+import '../../../home/domain/entities/student_entity.dart';
+
 
 class DetailTeaching extends StatefulWidget {
-  final ClassEntity detailTeaching;
+  final LessonSessionEntity detailTeaching;
 
   const DetailTeaching({super.key, required this.detailTeaching});
 
@@ -101,7 +103,7 @@ class _DetailTeachingState extends State<DetailTeaching> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('Mã lớp: ${widget.detailTeaching.classCode}',
+                            Text('Mã lớp: ${widget.detailTeaching}',
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleLarge
@@ -109,14 +111,13 @@ class _DetailTeachingState extends State<DetailTeaching> {
                                       fontWeight: FontWeight.w600,
                                     )),
                             Text(
-                              widget.detailTeaching.status!.status,
+                              widget.detailTeaching.status.toString(),
                               style: Theme.of(context)
                                   .textTheme
                                   .titleMedium
                                   ?.copyWith(
                                       fontWeight: FontWeight.w600,
-                                      color: widget
-                                          .detailTeaching.status!.statusColor),
+                                      color: Colors.red),
                             ),
                           ],
                         ),
@@ -128,7 +129,7 @@ class _DetailTeachingState extends State<DetailTeaching> {
                               size: 20.sp,
                             ),
                             Text(
-                                '${widget.detailTeaching.studentCount} học sinh',
+                                '${widget.detailTeaching} học sinh',
                                 style: Theme.of(context).textTheme.bodyLarge),
                           ],
                         ),
@@ -160,12 +161,12 @@ class _DetailTeachingState extends State<DetailTeaching> {
                         ),
                       ),
                     ),
-                    AttendanceDropdown(
-                      allStudents: _attendanceList,
-                      isPresent: false,
-                      color: StateColors.stateColorsError,
-                      onAttendanceChanged: _updateStudentAttendance,
-                    ),
+                   // AttendanceDropdownWidget(
+                    //                       allStudents: _attendanceList,
+                    //                       isPresent: false,
+                    //                       color: StateColors.stateColorsError,
+                    //                       onAttendanceChanged: _updateStudentAttendance,
+                    //                     ),
                   ],
                 ),
               ],

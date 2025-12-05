@@ -4,10 +4,10 @@ import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.da
 import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
+import '../../../lesson/domain/entities/lesson_session_entity.dart';
 
 class HistoryTeaches extends StatefulWidget {
-  final List<ClassEntity> classroomHistory;
+  final List<LessonSessionEntity> classroomHistory;
   const HistoryTeaches({super.key, required this.classroomHistory});
 
   @override
@@ -20,26 +20,26 @@ class _HistoryTeachesState extends State<HistoryTeaches> {
   @override
   void initState() {
     super.initState();
-    _groupClassesByDate();
+    //_groupClassesByDate();
   }
 
   // logic để nhóm các lớp học theo ngày
-  void _groupClassesByDate() {
-    for (var classItem in widget.classroomHistory) {
-      if (classItem.sessionDate != null) {
-        // Chuẩn hóa ngày về 0 giờ 0 phút để nhóm chính xác
-        final date = DateTime(classItem.sessionDate!.year,
-            classItem.sessionDate!.month, classItem.sessionDate!.day);
-
-        // Nếu ngày này chưa có trong map, tạo một list mới
-        if (groupedClasses[date] == null) {
-          groupedClasses[date] = [];
-        }
-        // Thêm lớp học vào danh sách của ngày tương ứng
-        groupedClasses[date]!.add(classItem);
-      }
-    }
-  }
+ // void _groupClassesByDate() {
+  //     for (var classItem in widget.classroomHistory) {
+  //       if (classItem.sessionDate != null) {
+  //         // Chuẩn hóa ngày về 0 giờ 0 phút để nhóm chính xác
+  //         final date = DateTime(classItem.sessionDate!.year,
+  //             classItem.sessionDate!.month, classItem.sessionDate!.day);
+  //
+  //         // Nếu ngày này chưa có trong map, tạo một list mới
+  //         if (groupedClasses[date] == null) {
+  //           groupedClasses[date] = [];
+  //         }
+  //         // Thêm lớp học vào danh sách của ngày tương ứng
+  //         groupedClasses[date]!.add(classItem);
+  //       }
+  //     }
+  //   }
 
   @override
   Widget build(BuildContext context) {
@@ -66,15 +66,15 @@ class _HistoryTeachesState extends State<HistoryTeaches> {
                   title: 'Ngày ${formatDate(date)}',
                   action: false,
                 ),
-                CompleteClassCardList(
-                  completeClassesList: classesOnThisDate,
-                  maxLength: classesOnThisDate.length,
-                  onPressed: (classEntity) {
-                    context.push('/profile/history-teaches/detail-teaching',
-                        extra: classEntity);
-                  },
-                  scroll: const NeverScrollableScrollPhysics(),
-                ),
+                //CompleteClassCardList(
+                //                   completeClassesList: classesOnThisDate,
+                //                   maxLength: classesOnThisDate.length,
+                //                   onPressed: (classEntity) {
+                //                     context.push('/profile/history-teaches/detail-teaching',
+                //                         extra: classEntity);
+                //                   },
+                //                   scroll: const NeverScrollableScrollPhysics(),
+                //                 ),
               ],
             );
           },

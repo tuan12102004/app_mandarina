@@ -1,14 +1,16 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
+import 'package:app_madarin_3081_staff/feature/lesson/domain/entities/attendance_student_entity.dart';
+import 'package:app_madarin_3081_staff/feature/lesson/presentation/blocs/lesson_bloc.dart';
+import '../widgets/detail_class/attendance_table.dart';
 
 class StudentList extends StatefulWidget {
-  final ClassEntity schedule;
-  const StudentList({super.key, required this.schedule});
+  final int classId;
+  const StudentList({super.key, required this.classId});
 
   @override
   State<StudentList> createState() => _StudentListState();
@@ -16,152 +18,131 @@ class StudentList extends StatefulWidget {
 
 class _StudentListState extends State<StudentList> {
   final _searchController = TextEditingController();
-  final _debouncer = Debouncer(seconds: 2);
+  Timer? _debounce;
+  late LessonBloc _lessonBloc;
+  List<AttendanceStudentEntity> _filteredStudents = [];
 
-  //fake data
-  final List<StudentEntity> allStudents = [
-    StudentEntity(id: 1, name: 'quyên', isPresent: false),
-    StudentEntity(id: 2, name: 'quân', isPresent: true),
-    StudentEntity(id: 3, name: 'nam', isPresent: false),
-    StudentEntity(id: 4, name: 'thư', isPresent: true),
-    StudentEntity(id: 5, name: 'ngọc', isPresent: false),
-    StudentEntity(id: 6, name: 'minh', isPresent: true),
-  ];
-
-  List<StudentEntity> _filteredStudents = [];
   @override
   void initState() {
     super.initState();
-    _filteredStudents = allStudents;
+    _lessonBloc = sl<LessonBloc>();
+
+    // Lấy chi tiết lớp + danh sách học sinh
+    _lessonBloc.add(LessonEvent.getDetailLesson(id: widget.classId));
+    _lessonBloc.add(LessonEvent.getAllStudent(
+      id: widget.classId,
+      status: null,
+      search: null,
+    ));
+
+    _searchController.addListener(_onSearchChanged);
   }
 
-  @override
-  void dispose() {
-    _debouncer.dispose();
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  void _onSearchChanged(String query) {
-    _debouncer.run(() {
-      if (query.isEmpty) {
-        setState(() {
-          _filteredStudents = allStudents;
-        });
-        return;
-      }
-
-      final filteredList = allStudents.where((studentName) {
-        final nameLower = studentName.name?.toLowerCase();
-        final queryLower = query.toLowerCase();
-        return nameLower!.contains(queryLower);
-      }).toList();
-
+  void _onSearchChanged() {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      final keyword = _searchController.text.trim().toLowerCase();
       setState(() {
-        _filteredStudents = filteredList;
+        _filteredStudents = _filteredStudents
+            .where((s) => s.fullname.toLowerCase().contains(keyword))
+            .toList();
       });
     });
   }
 
   void toggleAttendance(int studentId, bool? newStatus) {
-    setState(() {
-      // Cập nhật cả 2 danh sách để đảm bảo dữ liệu luôn đồng bộ
-      final indexInAll = allStudents.indexWhere((s) => s.id == studentId);
-      if (indexInAll != -1) {
-        allStudents[indexInAll] =
-            allStudents[indexInAll].copyWith(isPresent: newStatus ?? false);
-      }
-
-      final indexInFiltered =
-          _filteredStudents.indexWhere((s) => s.id == studentId);
-      if (indexInFiltered != -1) {
-        _filteredStudents[indexInFiltered] = _filteredStudents[indexInFiltered]
-            .copyWith(isPresent: newStatus ?? false);
-      }
-    });
+    final index = _filteredStudents.indexWhere((s) => s.id == studentId);
+    if (index != -1) {
+      setState(() {
+        _filteredStudents[index].isChecked =
+            newStatus ?? !_filteredStudents[index].isChecked;
+      });
+    }
   }
 
   void _onSaveAttendance() {
-    context.pop(allStudents);
-    showAppSnackbar(
-      context,
-      content: "Lưu điểm danh thành công!",
-      snackbarType: SnackbarType.success,
-    );
+    _lessonBloc.add(LessonEvent.saveAttendance(
+      classId: widget.classId,
+      students: _filteredStudents,
+    ));
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return UnfocusWidget(
-      child: Scaffold(
-          appBar: const CustomAppbar(
-            title: Text('Chi tiết lớp phụ trách'),
-          ),
-          body: SafeArea(
+    return BlocProvider.value(
+      value: _lessonBloc,
+      child: BlocBuilder<LessonBloc, LessonState>(
+        builder: (context, state) {
+          if (state.student.isNotEmpty && _filteredStudents.isEmpty) {
+            _filteredStudents = List.from(state.student);
+          }
+
+          final lesson = state.lessonSessionEntity;
+
+          return Scaffold(
+            appBar: const CustomAppbar(title: Text('Chi tiết lớp phụ trách')),
+            body: SafeArea(
               child: SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 32.h),
-              child: Column(
-                spacing: 32.h,
-                children: [
-                  Column(
-                    spacing: 16.h,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Thời gian lớp
+                    if (lesson != null &&
+                        lesson.date != null &&
+                        lesson.start != null &&
+                        lesson.end != null)
                       Row(
-                        spacing: 8.w,
                         children: [
-                          Icon(
-                            Icons.access_time,
-                            size: 24.sp,
-                          ),
+                          Icon(Icons.access_time, size: 20.sp),
+                          SizedBox(width: 8.w),
                           Text(
-                            (widget.schedule.sessionDate != null &&
-                                    widget.schedule.startTime != null &&
-                                    widget.schedule.endTime != null)
-                                ? "${formatDate(widget.schedule.sessionDate!)} - ${formatTime(widget.schedule.startTime!)} - ${formatTime(widget.schedule.endTime!)}"
-                                : "N/A",
+                            "${formatDate(lesson.date!)} - ${lesson.start} đến ${lesson.end}",
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium
                                 ?.copyWith(fontWeight: FontWeight.w600),
-                          )
+                          ),
                         ],
                       ),
-                      Text(
-                          'Mã lớp: ${widget.schedule.classCode} - ${widget.schedule.studentCount} học sinh',
-                          style:
-                              Theme.of(context).textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  )),
-                    ],
-                  ),
-                  Column(
-                    spacing: 16.h,
-                    children: [
-                      CustomSearchBar(
-                        controller: _searchController,
-                        hintText: 'Tìm kiếm học sinh',
-                        onChanged: _onSearchChanged,
-                      ),
-                      AttendanceTable(
-                        students: _filteredStudents,
-                        onAttendanceChanged: toggleAttendance,
-                      )
-                    ],
-                  )
-                ],
+                    SizedBox(height: 16.h),
+
+                    // Search bar
+                    CustomSearchBar(
+                      controller: _searchController,
+                      hintText: 'Tìm kiếm học sinh',
+                    ),
+                    SizedBox(height: 16.h),
+
+                    // Bảng điểm danh
+                    _filteredStudents.isEmpty
+                        ? const Center(child: Text("Chưa có học sinh"))
+                        : AttendanceTable(
+                          students: _filteredStudents,
+                          onAttendanceChanged: toggleAttendance,
+                        )
+                  ],
+                ),
               ),
             ),
-          )),
-          bottomNavigationBar: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
-            child: CustomAdaptiveButton(
-              onPressed: _onSaveAttendance,
-              width: double.infinity,
-              text: "Lưu điểm danh",
+            bottomNavigationBar: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+              child: CustomAdaptiveButton(
+                onPressed: _onSaveAttendance,
+                width: double.infinity,
+                text: "Lưu điểm danh",
+              ),
             ),
-          )),
+          );
+        },
+      ),
     );
   }
 }

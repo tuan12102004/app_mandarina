@@ -2,6 +2,8 @@ import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.da
 import 'package:app_madarin_3081_staff/feature/profile/presentation/ui_models/option_item.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/utils/on_logout.dart';
+import '../../../../core/utils/show_app_dialog.dart';
 
 List<OptionItem> getProfileOptions(BuildContext context, List<ClassEntity> classroomHistory) {
   void navigate(String path) {
@@ -9,8 +11,12 @@ List<OptionItem> getProfileOptions(BuildContext context, List<ClassEntity> class
   }
 
   void handleLogout() {
-    // onLogout(context);
-  }
+    showAppDialog(
+      context,
+      title: 'Đăng xuất',
+      content: 'Bạn muốn đăng xuất?',
+      onConfirm: () => onLogout(context),
+    );  }
 
   return [
     OptionItem(

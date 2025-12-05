@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SessionPerWeekCard extends StatelessWidget {
-  const SessionPerWeekCard({super.key});
+  const SessionPerWeekCard({super.key, required this.pendingThisWeek});
+  final int pendingThisWeek;
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -41,13 +42,13 @@ class SessionPerWeekCard extends StatelessWidget {
             RichText(
                 text: TextSpan(children: [
               TextSpan(
-                  text: "4 ",
+                  text: pendingThisWeek.toString(),
                   style: Theme.of(context)
                       .textTheme
                       .headlineLarge
                       ?.copyWith(fontWeight: FontWeight.w700)),
               TextSpan(
-                  text: "Buổi",
+                  text: " Buổi",
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium

@@ -36,32 +36,127 @@ Future<void> _common() async {
 
   // Profile
   _profile();
+  // Class
+  _lesson();
+
+  //CourseLesson
+  _courseLesson();
+}
+
+//Lesson
+void _lesson() {
+  sl
+    ..registerFactory<LessonRemoteDatasource>(
+      () => LessonRemoteDatasourceImpl(dioClient: sl<DioClient>()),
+    )
+    ..registerFactory<LessonRepository>(
+      () => LessonRepositoryImpl(
+          lessonRemoteDatasource: sl<LessonRemoteDatasource>()),
+    )
+    ..registerFactory(
+      () => GetDetailLessonUsecase(lessonRepository: sl<LessonRepository>()),
+    )
+    ..registerFactory(
+      () => UpdateClassLessonUsecase(lessonRepository: sl<LessonRepository>()),
+    )
+    ..registerFactory(
+      () => GetAllClassMyDateUsecase(lessonRepository: sl<LessonRepository>()),
+    )
+    ..registerFactory(
+      () => GetWeeklyClassroomStatsUsecase(
+          lessonRepository: sl<LessonRepository>()),
+    )
+    ..registerFactory(
+      () => GetAllStudentUsecase(lessonRepository: sl<LessonRepository>()),
+    )
+    ..registerFactory(
+      () => SaveStudentAttendanceUsecase(
+          lessonRepository: sl<LessonRepository>()),
+    )
+    ..registerFactory(
+      () => UpdateClassStatusUsecase(lessonRepository: sl<LessonRepository>()),
+    )
+
+  ..registerFactory(
+      () => LessonBloc(
+        saveStudentAttendanceUsecase: sl<SaveStudentAttendanceUsecase>(),
+        updateLessonUsecase: sl<UpdateClassLessonUsecase>(),
+        getAllStudentUsecase: sl<GetAllStudentUsecase>(),
+        getWeeklyClassroomStatsUsecase: sl<GetWeeklyClassroomStatsUsecase>(),
+        getDetailLessonUsecase: sl<GetDetailLessonUsecase>(),
+        getAllClassMyDateUsecase: sl<GetAllClassMyDateUsecase>(),
+        updateClassStatusUsecase: sl<UpdateClassStatusUsecase>(),
+      ),
+    );
+}
+
+//Course_lesson
+void _courseLesson() {
+  sl
+    ..registerFactory<CourseLessonRemoteDatasource>(
+      () => CourseLessonRemoteDatasourceIml(dioClient: sl<DioClient>()),
+    )
+    ..registerFactory<CourseLessonsRepository>(
+      () => CourseLessonsRepositoryImpl(
+          courseLessonRemoteDatasource: sl<CourseLessonRemoteDatasource>()),
+    )
+    ..registerFactory(
+      () => GetDetailCourseLessonUsecase(
+          courseLessonsRepository: sl<CourseLessonsRepository>()),
+    )
+    ..registerFactory(
+      () => GetAllCourseLessonUsecase(
+          courseLessonsRepository: sl<CourseLessonsRepository>()),
+    )
+    ..registerFactory(
+      () => AddNewCourseLessonUsecase(
+          courseLessonsRepository: sl<CourseLessonsRepository>()),
+    )
+    ..registerFactory(
+      () => UpdateCourseLessonUsecase(
+          courseLessonsRepository: sl<CourseLessonsRepository>()),
+    )
+    ..registerFactory(
+      () => CourseLessonBloc(
+        updateCourseLessonUsecase: sl<UpdateCourseLessonUsecase>(),
+        getDetailCourseLessonUsecase: sl<GetDetailCourseLessonUsecase>(),
+        addNewCourseLessonUsecase: sl<AddNewCourseLessonUsecase>(),
+        getAllCourseLessonUsecase: sl<GetAllCourseLessonUsecase>(),
+      ),
+    );
 }
 
 // Auth
 void _auth() {
-  // sl
-  //   ..registerFactory<AuthRemoteDatasource>(
-  //       () => AuthRemoteDatasourceImpl(dioClient: sl()))
-  //   ..registerFactory<AuthRepo>(() => AuthRepoImpl(authRemoteDatasource: sl()))
-  //   ..registerFactory(() => LoginUsecase(authRepo: sl()))
-  //   ..registerFactory(() => SignupUsecase(authRepo: sl()))
-  //   ..registerFactory(() => ForgotPassUsecase(authRepo: sl()))
-  //   ..registerFactory(() => LogoutUsecase(authRepo: sl()))
-  //   ..registerFactory(() => ProfileUsecase(authRepo: sl()))
-  //   ..registerFactory(() => ResendOtpUsecase(authRepo: sl()))
-  //   ..registerFactory(() => SendOtpUsecase(authRepo: sl()))
-  //   ..registerFactory(() => VerificationOtpUsecase(authRepo: sl()))
-  //   ..registerLazySingleton(() => AuthBloc(
-  //         login: sl<LoginUsecase>(),
-  //         signup: sl<SignupUsecase>(),
-  //         forgotPass: sl<ForgotPassUsecase>(),
-  //         logout: sl<LogoutUsecase>(),
-  //         profile: sl<ProfileUsecase>(),
-  //         sendOtp: sl<SendOtpUsecase>(),
-  //         resendOtp: sl<ResendOtpUsecase>(),
-  //         verificationOtp: sl<VerificationOtpUsecase>(),
-  //       ));
+  sl
+    ..registerFactory<AuthRemoteDatasource>(
+      () => AuthRemoteDatasourceIml(dioClient: sl<DioClient>()),
+    )
+    ..registerFactory<AuthRepository>(
+      () => AuthRepositoryIml(authRemoteDatasource: sl<AuthRemoteDatasource>()),
+    )
+    ..registerFactory(() => LoginUsecase(authRepository: sl<AuthRepository>()))
+    ..registerFactory(
+      () => SendOtpUsecase(authRepository: sl<AuthRepository>()),
+    )
+    ..registerFactory(
+      () => VerifyOtpUsecase(authRepository: sl<AuthRepository>()),
+    )
+    ..registerFactory(
+      () => ForgotPassUsecase(authRepository: sl<AuthRepository>()),
+    )
+    ..registerFactory(
+      () => ResendOtpUsecase(authRepository: sl<AuthRepository>()),
+    )
+    ..registerFactory(
+      () => AuthBloc(
+        loginUsecase: sl<LoginUsecase>(),
+        sendOtpUsecase: sl<SendOtpUsecase>(),
+        verifyOtpUsecase: sl<VerifyOtpUsecase>(),
+        forgotPassUsecase: sl<ForgotPassUsecase>(),
+        reSendOtpUsecase: sl<ResendOtpUsecase>(),
+      ),
+    );
 }
 
 // home
@@ -74,7 +169,21 @@ void _calendar() {}
 void _notification() {}
 
 // Profile
-void _profile() {}
+void _profile() {
+  sl
+    ..registerFactory<ProfileRemoteSource>(
+      () => ProfileRemoteSourceIml(dioClient: sl<DioClient>()),
+    )
+    ..registerFactory<ProfileRepository>(
+      () =>
+          ProfileRepositoryIml(profileRemoteSource: sl<ProfileRemoteSource>()),
+    )
+    ..registerFactory(
+        () => GetProfileUsecase(profileRepository: sl<ProfileRepository>()))
+    ..registerFactory(
+      () => ProfileBloc(getProfileUsecase: sl<GetProfileUsecase>()),
+    );
+}
 
 // Reset singleton
 Future<void> resetSl() async {

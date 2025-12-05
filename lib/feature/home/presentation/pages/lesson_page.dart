@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../lesson/domain/entities/lesson_entity.dart';
+import '../../../vocabulary/domain/entities/hanzi_entity.dart';
+
 class LessonPage extends StatefulWidget {
   final LessonEntity lesson;
   const LessonPage({super.key, required this.lesson});
@@ -18,14 +21,15 @@ class _LessonPageState extends State<LessonPage> {
   late final TextEditingController _lessonNameController;
   final _lessonNameNode = FocusNode();
   bool _isEditing = false;
-  late List<VocabEntity> _vocabs;
+  late List<HanziEntity> _vocabs;
 
   @override
   void initState() {
     super.initState();
     _lessonNameController =
-        TextEditingController(text: widget.lesson.name ?? '');
-    _vocabs = List.from(widget.lesson.vocabs ?? []);
+        TextEditingController(text: widget.lesson.title ?? '');
+    _vocabs = [];
+
   }
 
   @override
@@ -38,15 +42,15 @@ class _LessonPageState extends State<LessonPage> {
   void _navigateAndAddVocab() async {
     final newVocab = await context.push('/home/detail-class/add-vocab');
 
-    if (newVocab != null && newVocab is VocabEntity) {
+    if (newVocab != null && newVocab is HanziEntity) {
       setState(() {
         _vocabs.add(newVocab);
       });
     }
   }
 
-  void _navigateAndAdjustVocab(VocabEntity vocabToAdjust, int index) async {
-    final result = await context.push<VocabEntity?>(
+  void _navigateAndAdjustVocab(HanziEntity vocabToAdjust, int index) async {
+    final result = await context.push<HanziEntity?>(
       '/home/detail-class/vocab',
       extra: vocabToAdjust,
     );
@@ -85,7 +89,7 @@ class _LessonPageState extends State<LessonPage> {
                         label: "Tên bài học",
                         focusNode: _lessonNameNode,
                         controller: _lessonNameController,
-                        hintText: widget.lesson.name,
+                        hintText: widget.lesson.title,
                         readOnly: !_isEditing,
                         suffixIcon: CustomAdaptiveTapEffect(
                             onPressed: () {
@@ -136,7 +140,7 @@ class _LessonPageState extends State<LessonPage> {
     if (_lessonNameController.text.isNotEmpty) {
       final updatedLesson = LessonEntity(
         id: widget.lesson.id,
-        name: _lessonNameController.text,
+        title: _lessonNameController.text,
       );
       context.pop(updatedLesson);
     }

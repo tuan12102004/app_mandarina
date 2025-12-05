@@ -1,7 +1,5 @@
 import 'dart:convert';
-
 import 'package:app_madarin_3081_staff/common/common_module.dart';
-import 'package:app_madarin_3081_staff/feature/auth/domain/entities/user_entity.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SharedPrefsService {
@@ -75,13 +73,13 @@ class SharedPrefsService {
     return _prefs.getDouble(key.getVal);
   }
 
-  Future<void> saveUserEntity(SharedPrefsKey key, UserEntity user) async {
-    await saveJson(key, user.toMap());
-  }
-
-  UserEntity? getUserEntity(SharedPrefsKey key) {
-    final jsonMap = getJson(key);
-    if (jsonMap == null) return null;
-    return UserEntity.fromMap(jsonMap);
-  }
+ // Future<void> saveUserEntity(SharedPrefsKey key, UserEntity user) async {
+//     await saveJson(key, user.toMap());
+//   }
+//
+//   UserEntity? getUserEntity(SharedPrefsKey key) {
+//     final jsonMap = getJson(key);
+//     if (jsonMap == null) return null;
+//     return UserEntity.fromMap(jsonMap);
+//   }
 }

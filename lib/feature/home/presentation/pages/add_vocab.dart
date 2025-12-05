@@ -4,6 +4,7 @@ import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
 import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
 import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
+import 'package:app_madarin_3081_staff/feature/vocabulary/domain/entities/hanzi_entity.dart';
 import 'package:app_madarin_3081_staff/gen/assets.gen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -31,7 +32,7 @@ class _AddVocabState extends State<AddVocab> {
 
   File? _selectedImage;
 
-  LucThu? _selectedLucThu;
+  String? _selectedLucThu;
 
   final Map<LucThu, String> lucThuItems = {
     for (var value in LucThu.values) value: value.displayName
@@ -58,14 +59,14 @@ class _AddVocabState extends State<AddVocab> {
         _radicalCon.text.isNotEmpty &&
         _strokeCountCon.text.isNotEmpty &&
         _selectedLucThu != null) {
-      final newVocab = VocabEntity(
+      final newVocab = HanziEntity(
         id: DateTime.now().millisecondsSinceEpoch,
         pinyin: _pinyinCon.text,
         meaning: _meaningCon.text,
         radical: _radicalCon.text,
         strokeCount: int.tryParse(_strokeCountCon.text),
-        formationMethod: _selectedLucThu,
-        characterImageUrl: _selectedImage?.path,
+        liushuCategory: _selectedLucThu,
+        image: _selectedImage?.path,
       );
       context.pop(newVocab);
       showAppSnackbar(
@@ -136,10 +137,10 @@ class _AddVocabState extends State<AddVocab> {
                       CustomDropdown<LucThu>(
                         hintText: "Chọn lục thư",
                         items: lucThuItems,
-                        value: _selectedLucThu,
+                        value: _selectedLucThu as LucThu,
                         onChanged: (newValue) {
                           setState(() {
-                            _selectedLucThu = newValue;
+                            _selectedLucThu = newValue as String?;
                           });
                         },
                       )

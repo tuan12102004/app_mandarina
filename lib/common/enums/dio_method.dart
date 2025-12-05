@@ -1,1 +1,1 @@
-enum DioMethod { get, post, put, delete }
+enum DioMethod { get, post, put, delete, patch}

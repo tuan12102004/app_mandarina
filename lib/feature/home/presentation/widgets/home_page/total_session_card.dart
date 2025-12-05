@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class TotalSessionCard extends StatelessWidget {
-  const TotalSessionCard({super.key});
-
+  const TotalSessionCard({super.key, required this.texTotalPending});
+  final int texTotalPending;
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -41,13 +41,13 @@ class TotalSessionCard extends StatelessWidget {
             RichText(
                 text: TextSpan(children: [
               TextSpan(
-                  text: "190 ",
+                  text: texTotalPending.toString(),
                   style: Theme.of(context)
                       .textTheme
                       .headlineLarge
                       ?.copyWith(fontWeight: FontWeight.w700)),
               TextSpan(
-                  text: "Buổi",
+                  text: " Buổi",
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium

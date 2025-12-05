@@ -3,6 +3,8 @@ import 'package:app_madarin_3081_staff/core/core_module.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../profile_avatar/profile_avatar.dart';
+
 class HomeHeader extends StatelessWidget {
   final String imageURL;
   final String userName;
@@ -17,7 +19,7 @@ class HomeHeader extends StatelessWidget {
     return Row(
       children: [
         // Avatar
-        UserAvatar(
+        SimpleProfileAvatar(
           imageUrl: imageURL,
           type: AvatarType.medium,
         ),

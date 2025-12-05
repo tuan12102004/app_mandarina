@@ -1,59 +1,78 @@
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../../lesson/domain/entities/lesson_session_entity.dart';
+import '../../enums/class_status.dart';
+
 class CompleteClassCardItem extends StatelessWidget {
-  final ClassEntity completeClassItem;
+  final LessonSessionEntity completeClassItem;
   final VoidCallback onPressed;
-  const CompleteClassCardItem(
-      {super.key, required this.completeClassItem, required this.onPressed});
+
+  const CompleteClassCardItem({
+    super.key,
+    required this.completeClassItem,
+    required this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final classStatus = ClassStatusExt.fromApi(
+      completeClassItem.status ?? "",
+    );
+    final className = completeClassItem.classroom?.name ?? '';
+    final courseLevel = completeClassItem.classroom?.level ?? '';
+    final meetingLink = completeClassItem.classroom?.linkMeet ?? '';
+    final startTime = completeClassItem.start ?? '';
+    final endTime = completeClassItem.end ?? '';
+    final sessionDateText =
+    completeClassItem.date != null ? formatDateEEEE(completeClassItem.date!) : '';
+
+    String timeRange = (startTime.isNotEmpty && endTime.isNotEmpty)
+        ? "$startTime - $endTime"
+        : "N/A";
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 16.h),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8.h,
         children: [
+          // Ngày + trạng thái
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                formatDateEEEE(completeClassItem.sessionDate!),
+                sessionDateText,
                 style: Theme.of(context)
                     .textTheme
                     .bodyMedium
                     ?.copyWith(fontWeight: FontWeight.w600),
               ),
               Text(
-                completeClassItem.status!.status,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: completeClassItem.status!.statusColor),
+                classStatus.status,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w600, color: classStatus.statusColor),
               )
             ],
           ),
+          SizedBox(height: 8.h),
+          // Tên lớp + thời gian
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                completeClassItem.className ?? '',
+                className,
                 style: Theme.of(context)
                     .textTheme
                     .bodyMedium
                     ?.copyWith(fontWeight: FontWeight.w600),
               ),
               Text(
-                (completeClassItem.startTime != null &&
-                        completeClassItem.endTime != null)
-                    ? "${formatTime(completeClassItem.startTime!)} - ${formatTime(completeClassItem.endTime!)}"
-                    : "N/A",
+                timeRange,
                 style: Theme.of(context)
                     .textTheme
                     .bodyMedium
@@ -61,15 +80,16 @@ class CompleteClassCardItem extends StatelessWidget {
               )
             ],
           ),
-          Text(completeClassItem.courseName ?? '',
-              style: Theme.of(context).textTheme.bodyMedium,
-              textAlign: TextAlign.left),
+          SizedBox(height: 4.h),
+          Text(courseLevel, style: Theme.of(context).textTheme.bodyMedium),
+          SizedBox(height: 4.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                completeClassItem.meetingLink ?? '',
-                style: Theme.of(context).textTheme.bodyMedium,
+              Expanded(
+                child: Text('Link: $meetingLink',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                    overflow: TextOverflow.ellipsis),
               ),
               CustomAdaptiveTapEffect(
                 text: "(Xem chi tiết)",

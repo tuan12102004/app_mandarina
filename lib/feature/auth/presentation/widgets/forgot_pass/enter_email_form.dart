@@ -28,6 +28,11 @@ class EnterEmailForm extends StatelessWidget {
           CustomInputField(
               fieldStyle: InputFieldStyle.underline,
               hintText: "Email",
+              suffixIcon: Icon(
+                Icons.edit,
+                color: Texts.textsSecondary.withValues(alpha: .5),
+                size: 22.sp,
+              ),
               focusNode: _emailNode,
               controller: _emailCon,
               textInputAction: TextInputAction.next,

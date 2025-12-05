@@ -1,7 +1,6 @@
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
 import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
 import 'package:app_madarin_3081_staff/feature/profile/presentation/ui_models/option_data.dart';
 import 'package:app_madarin_3081_staff/feature/profile/presentation/ui_models/options_list.dart';
 import 'package:app_madarin_3081_staff/gen/assets.gen.dart';
@@ -16,36 +15,6 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  final List<TeacherEntity> teacher = [
-    TeacherEntity(
-      id: 1,
-      fullname: 'Phương Tuấn',
-      phone: '0123 456 789',
-      birthday: null,
-      gender: null,
-      status: null,
-      avatar: '',
-      email: 'phuongtuan@gmail.com',
-      address: '',
-    ),
-  ];
-  final List<ClassEntity> classroomHistory = List.generate(
-    10,
-    (index) => ClassEntity(
-      id: index,
-      status: ClassStatus.finished,
-      className: 'Lớp 12A2',
-      courseName: 'HSK 1',
-      meetingLink: 'Zoom666',
-      startTime: DateTime.now().copyWith(hour: 16, minute: 0),
-      endTime: DateTime.now().copyWith(hour: 18, minute: 0),
-      sessionDate:
-          DateTime.now().copyWith(day: 25 + (index % 3), month: 4, year: 2025),
-      imageUrl: '',
-      classCode: '01234',
-      studentCount: 32,
-    ),
-  );
   @override
   Widget build(BuildContext context) {
     return BackgroundAuth(
@@ -54,7 +23,7 @@ class _ProfilePageState extends State<ProfilePage> {
       child: Column(
         children: [
           Text(
-            teacher[0].fullname ?? '',
+            '',
             style: Theme.of(context)
                 .textTheme
                 .titleLarge
@@ -84,7 +53,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               size: 24.sp,
                               color: Buttons.buttonsPrimaryFill,
                             ),
-                            Text(teacher[0].phone ?? '')
+                            Text('')
                           ]),
                         ),
                         Divider(
@@ -100,7 +69,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               color: Buttons.buttonsPrimaryFill,
                               size: 24.sp,
                             ),
-                            Text(teacher[0].email ?? '')
+                            Text('')
                           ]),
                         ),
                       ],
@@ -108,7 +77,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                 ),
                 OptionsList(
-                  options: getProfileOptions(context, classroomHistory),
+                  options: getProfileOptions(context,[]),
                 )
               ],
             ),

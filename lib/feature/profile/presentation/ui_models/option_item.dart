@@ -49,8 +49,10 @@ class OptionItem extends StatelessWidget {
             spacing: 12.w,
             style: Theme.of(context).textTheme.titleMedium,
             spaceBetween: true,
-            suffixWidget: Icon(Icons.arrow_forward,
-                color: Texts.textsPrimary, size: 24.sp),
-          );
+            suffixWidget: IconButton(
+              onPressed: () {},
+              icon: Icon(Icons.arrow_forward,
+                  color: Texts.textsPrimary, size: 24.sp),
+            ));
   }
 }

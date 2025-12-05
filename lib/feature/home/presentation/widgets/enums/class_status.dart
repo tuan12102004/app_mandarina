@@ -1,28 +1,39 @@
 import 'dart:ui';
 
-import 'package:app_madarin_3081_staff/core/core_module.dart';
+import '../../../../../core/constants/app_colors.dart';
 
 enum ClassStatus {
-  upcoming,
-  finished,
+  notStarted,
+  completed,
 }
 
 extension ClassStatusExt on ClassStatus {
   String get status {
     switch (this) {
-      case ClassStatus.upcoming:
+      case ClassStatus.notStarted:
         return "Sắp diễn ra";
-      case ClassStatus.finished:
-        return 'Đã hoàn thành';
+      case ClassStatus.completed:
+        return "Đã hoàn thành";
     }
   }
 
   Color get statusColor {
     switch (this) {
-      case ClassStatus.finished:
+      case ClassStatus.completed:
         return StateColors.stateColorsSuccess;
-      case ClassStatus.upcoming:
+      case ClassStatus.notStarted:
         return StateColors.stateColorsInfo;
+    }
+  }
+
+  static ClassStatus fromApi(String value) {
+    switch (value) {
+      case "completed":
+        return ClassStatus.completed;
+      case "not_started":
+        return ClassStatus.notStarted;
+      default:
+        return ClassStatus.notStarted;
     }
   }
 }

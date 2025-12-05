@@ -4,8 +4,10 @@ import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dar
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../../lesson/domain/entities/lesson_session_entity.dart';
+
 class HorizontalCard extends StatelessWidget {
-  final ClassEntity todayClassCard;
+  final LessonSessionEntity todayClassCard;
   final VoidCallback onPressed;
 
   const HorizontalCard(

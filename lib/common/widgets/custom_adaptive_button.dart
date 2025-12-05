@@ -15,7 +15,7 @@ class CustomAdaptiveButton extends StatelessWidget {
   final Color borderColor;
   final double? borderWidth;
   final Icon? preffixWidget;
-  final Icon? suffixWidget;
+  final Widget? suffixWidget;
   final AlignmentGeometry? alignment;
   final double? fontSize;
   final bool? isOpacity;

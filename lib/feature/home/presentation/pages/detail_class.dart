@@ -1,15 +1,19 @@
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
 import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
+import 'package:app_madarin_3081_staff/feature/lesson/domain/entities/lesson_session_entity.dart';
+import 'package:app_madarin_3081_staff/feature/lesson/presentation/blocs/lesson_bloc.dart';
 import 'package:app_madarin_3081_staff/gen/assets.gen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import '../../../course_lessons/domain/entities/course_lesson_entity.dart';
+import '../../../lesson/domain/entities/lesson_entity.dart';
 
 class DetailClass extends StatefulWidget {
-  final ClassEntity detailClass;
-  const DetailClass({super.key, required this.detailClass});
+  const DetailClass({super.key, required this.classId});
+  final int classId;
 
   @override
   State<DetailClass> createState() => _DetailClassState();
@@ -18,256 +22,423 @@ class DetailClass extends StatefulWidget {
 class _DetailClassState extends State<DetailClass> {
   final _noteNode = FocusNode();
   final _noteCon = TextEditingController();
+  final _exerciseLinkCon = TextEditingController();
+  final _videoLinkCon = TextEditingController();
+
+  bool _isSaving = false;
+  bool _isEditMode = true;
+  bool _isUpdatedOnce = false;
+
   List<LessonEntity> _lessons = [];
-  List<VocabEntity> vocab = List.generate(
-    10,
-    (index) => VocabEntity(
-      id: index,
-      pinyin: 'bàn',
-      meaning: 'Bạn',
-      radical: 'Lực',
-      strokeCount: 4,
-      formationMethod: LucThu.hinhThanh,
-      characterImageUrl: Assets.images.pinyin.path,
-    ),
-  );
+  LessonSessionEntity? _detailClass;
+
+  late final LessonBloc _lessonBloc;
+
   @override
   void initState() {
     super.initState();
-    _loadFakeLessons();
-  }
-
-  void _loadFakeLessons() {
-    setState(() {
-      _lessons = [
-        LessonEntity(id: 1, name: 'Bài 1: Chào hỏi', vocabs: vocab),
-        LessonEntity(
-            id: 2, name: 'Bài 2: Giao tiếp trong công việc', vocabs: vocab),
-      ];
-    });
-
-    // setState(() { _lessons = []; });
+    _lessonBloc = sl<LessonBloc>();
+    _lessonBloc.add(LessonEvent.getDetailLesson(id: widget.classId));
   }
 
   @override
   void dispose() {
     _noteNode.dispose();
     _noteCon.dispose();
+    _exerciseLinkCon.dispose();
+    _videoLinkCon.dispose();
     super.dispose();
   }
 
-  void _navigateAndAddLesson() async {
-    final newLesson = await context.push('/home/detail-class/add-lesson');
+  void _navigateAndEditLesson(LessonEntity lesson, int index) async {
+    final updatedLesson = await context.push<LessonEntity>(
+      "/edit-lesson",
+      extra: {"lesson": lesson, "index": index},
+    );
+    if (updatedLesson != null) {
+      setState(() => _lessons[index] = updatedLesson);
+    }
+  }
 
-    if (newLesson != null && newLesson is LessonEntity) {
+  void _navigateAndAddLesson() async {
+    final newLessons = await context.push<List<CourseLessonEntity>>(
+      "/home/detail-class/add-list-lesson",
+      extra: {
+        "selectedLessons": _lessons
+            .map((e) => CourseLessonEntity(
+          id: e.id,
+          title: e.title,
+          vocabularies: const [],
+        ))
+            .toList(),
+      },
+    );
+    if (newLessons != null) {
       setState(() {
-        _lessons.add(newLesson);
+        _lessons.addAll(
+          newLessons.map((e) => LessonEntity(id: e.id, title: e.title)),
+        );
       });
     }
   }
 
-  void _navigateAndEditLesson(LessonEntity lessonToEdit, int index) async {
-    final updatedLesson =
-        await context.push('/home/detail-class/lesson', extra: lessonToEdit);
+  void _updateEditModeFromData() {
+    final hasData = _lessons.isNotEmpty ||
+        _exerciseLinkCon.text.isNotEmpty ||
+        _videoLinkCon.text.isNotEmpty ||
+        _noteCon.text.isNotEmpty;
 
-    if (updatedLesson != null && updatedLesson is LessonEntity) {
-      setState(() {
-        _lessons[index] = updatedLesson;
-      });
-    }
+    setState(() {
+      _isUpdatedOnce = hasData;
+      _isEditMode = !hasData;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return UnfocusWidget(
-      child: Scaffold(
-        appBar: CustomAppbar(
-          title: Text(
-            "Chi tiết lớp phụ trách",
+    return BlocProvider.value(
+      value: _lessonBloc,
+      child: BlocListener<LessonBloc, LessonState>(
+        listener: (context, state) {
+          _onListenToTheEventWhenSave(context, state);
+          if (state.lessonSessionEntity != null) {
+            final lessons = state.lessonSessionEntity!.lessons ?? [];
+            setState(() {
+              _detailClass = state.lessonSessionEntity;
+              _lessons = lessons;
+              _exerciseLinkCon.text = state.lessonSessionEntity!.exerciseFile ?? _exerciseLinkCon.text;
+              _videoLinkCon.text = state.lessonSessionEntity!.videoFile ?? _videoLinkCon.text;
+              _noteCon.text = state.lessonSessionEntity!.note ?? _noteCon.text;
+              _updateEditModeFromData();
+            });
+          }
+          },
+        child: UnfocusWidget(
+          child: Scaffold(
+            appBar: CustomAppbar(
+              title: const Text("Chi tiết lớp phụ trách"),
+              actions: (_detailClass != null && _isUpdatedOnce)
+                  ? [
+                Padding(
+                  padding: EdgeInsets.only(right: 16.w),
+                  child: GestureDetector(
+                    onTap: () async {
+                      final result = await context.push<bool>(
+                        '/home/detail-class/detail-class-edit',
+                        extra: {'id': widget.classId},
+                      );
+                      if (result == true) {
+                        _lessonBloc.add(LessonEvent.getDetailLesson(id: widget.classId));
+                      }
+                    },
+                    child: Icon(Icons.edit),
+                  ),
+                )
+              ]
+                  : [],
+            ),
+            body: SafeArea(
+              child: BlocBuilder<LessonBloc, LessonState>(
+                bloc: _lessonBloc,
+                builder: (context, state) {
+                  if (state.isLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (state.lessonSessionEntity == null) {
+                    return const Center(child: Text("Không tìm thấy thông tin lớp"));
+                  }
+
+                  final classroom = _detailClass!.classroom;
+                  final status = classroom != null
+                      ? ClassStatusExt.fromApi(classroom.status ?? 'Chưa có')
+                      : ClassStatus.notStarted;
+
+                  return SingleChildScrollView(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 32.h),
+                      child: Column(
+                        spacing: 32.h,
+                        children: [
+                          /// CLASS HEADER + IMAGE
+                          Column(
+                            spacing: 16.h,
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12.r),
+                                child: classroom?.imageUrl != null
+                                    ? CustomCachedImage(
+                                  imagePath: classroom!.imageUrl,
+                                  height: 211.h,
+                                  width: 361.w,
+                                  fit: BoxFit.cover,
+                                )
+                                    : Image.asset(
+                                  Assets.images.detailImg.path,
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              Column(
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        'Mã lớp: ${classroom?.code ?? ""}',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleLarge!
+                                            .copyWith(fontWeight: FontWeight.w600),
+                                      ),
+                                      Text(
+                                        status.status,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium!
+                                            .copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: status.statusColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Row(
+                                    spacing: 8.w,
+                                    children: [
+                                      Icon(Icons.people_alt_outlined, size: 20.sp),
+                                      Text(
+                                        '${_detailClass!.classroom?.maxStudents} học sinh',
+                                        style: Theme.of(context).textTheme.bodyLarge,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              )
+                            ],
+                          ),
+
+                          /// Lịch học
+                          ScheduleCard(scheduleCard: _detailClass!),
+
+                          /// Điểm danh
+                          Column(
+                            spacing: 16.h,
+                            children: [
+                              const SectionHeader(title: "Điểm danh học sinh"),
+                              CustomAdaptiveButton(
+                                height: 48.h,
+                                width: double.infinity,
+                                spaceBetween: true,
+                                onPressed: () {
+                                  context.push(
+                                    '/home/detail-class/student-list',
+                                    extra: {'id': _detailClass?.id ?? 0},
+                                  );
+                                },
+                                text: "Danh sách học sinh",
+                                textColor: Texts.textsPrimary,
+                                backgroundColor: Backgrounds.backgroundsBrand,
+                                suffixWidget: Icon(Icons.arrow_forward_ios,
+                                    size: 24.sp, color: Texts.textsPrimary),
+                              )
+                            ],
+                          ),
+                          /// Danh sách bài học
+                          Column(
+                            spacing: 16.h,
+                            children: [
+                              const SectionHeader(title: "Danh sách bài học"),
+                              LessonList(
+                                lessons: _lessons,
+                                onLessonTapped: _isEditMode
+                                    ? (item, index) => _navigateAndEditLesson(item, index)
+                                    : null,
+                                onAddLesson: _isEditMode ? _navigateAndAddLesson : null,
+                              ),
+                            ],
+                          ),
+                          /// Nội dung buổi học
+                          Column(
+                            spacing: 12.h,
+                            children: [
+                              const SectionHeader(title: "Nội dung buổi học"),
+                              _buildLinkField(_exerciseLinkCon, "Nhập link tài liệu"),
+                            ],
+                          ),
+
+                          /// Video
+                          Column(
+                            spacing: 12.h,
+                            children: [
+                              const SectionHeader(title: "Video"),
+                              _buildLinkField(_videoLinkCon, "Nhập link video"),
+                            ],
+                          ),
+                          /// Ghi chú
+                          Column(
+                            spacing: 12.h,
+                            children: [
+                              const SectionHeader(title: "Ghi chú"),
+                              CustomInputField(
+                                enabled: _isEditMode,
+                                focusNode: _noteNode,
+                                controller: _noteCon,
+                                textInputAction: TextInputAction.next,
+                                keyboardType: TextInputType.text,
+                                hintText: "Ghi chú ở đây",
+                                minLines: 3,
+                                maxLines: null,
+                              ),
+                            ],
+                          ),
+                          CustomAdaptiveButton(
+                            width: 361.w,
+                            text: _isUpdatedOnce ? "Hoàn thành buổi học" : "Lưu",
+                              onPressed: _isUpdatedOnce
+                                  ? () async {
+                                // Hiển thị loading
+                                showLoading(context);
+
+                                // Gửi event để cập nhật trạng thái buổi học
+                                _lessonBloc.add(
+                                  LessonEvent.updateClassStatus(
+                                    lessonId: widget.classId,
+                                    status: 'completed',
+                                  ),
+                                );
+
+                                // Lắng nghe Bloc để biết khi nào thành công
+                                final subscription = _lessonBloc.stream.listen((state) async {
+                                  if (state.updateClassStatusSuccess) {
+                                    // Đóng loading trước khi show dialog
+                                    Navigator.of(context).pop(); // pop cái loading
+
+                                    // Show dialog
+                                    await showAppDialog(
+                                      context,
+                                      title: 'Thông báo',
+                                      content: 'Cập nhật buổi học thành công',
+                                      type: DialogType.ok,
+                                      confirmText: 'Đồng ý',
+                                      onConfirm: () {
+                                        context.pop(true); // quay lại màn hình trước
+                                      },
+                                    );
+                                  } else if (state.failure != null) {
+                                    // Đóng loading nếu có lỗi
+                                    Navigator.of(context).pop();
+                                    showAppDialog(
+                                      context,
+                                      title: 'Thông báo',
+                                      content: 'Không thể cập nhật buổi học',
+                                      type: DialogType.ok,
+                                      confirmText: 'Đồng ý',
+                                    );
+                                  }
+                                });
+                              }
+                                  : () {
+                                // trường hợp _isUpdatedOnce = false
+                                showLoading(context);
+                                _lessonBloc.add(LessonEvent.updateLesson(
+                                  lessonId: widget.classId,
+                                  exerciseFileName:
+                                  _exerciseLinkCon.text.isNotEmpty ? _exerciseLinkCon.text : null,
+                                  videoFileName:
+                                  _videoLinkCon.text.isNotEmpty ? _videoLinkCon.text : null,
+                                  note: _noteCon.text.isNotEmpty ? _noteCon.text : null,
+                                  lessonIds: _lessons,
+                                ));
+                              }
+
+                          )
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
           ),
         ),
-        body: SafeArea(
-            child: SingleChildScrollView(
-          child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 32.h),
-              child: Column(
-                spacing: 32.h,
-                children: [
-                  Column(
-                    spacing: 16.h,
-                    children: [
-                      // img
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12.r),
-                        child: Image.asset(
-                          Assets.images.detailImg.path,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      Column(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text('Mã lớp: ${widget.detailClass.classCode}',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleLarge
-                                      ?.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                      )),
-                              Text(
-                                widget.detailClass.status!.status,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        color: widget
-                                            .detailClass.status!.statusColor),
-                              ),
-                            ],
-                          ),
-                          Row(
-                            spacing: 8.w,
-                            children: [
-                              Icon(
-                                Icons.people_alt_outlined,
-                                size: 20.sp,
-                              ),
-                              Text(
-                                  '${widget.detailClass.studentCount} học sinh',
-                                  style: Theme.of(context).textTheme.bodyLarge),
-                            ],
-                          ),
-                        ],
-                      )
-                    ],
-                  ),
-                  ScheduleCard(scheduleCard: widget.detailClass),
-                  Column(
-                    spacing: 16.h,
-                    children: [
-                      SectionHeader(
-                        title: 'Điểm danh học sinh',
-                      ),
-                      CustomAdaptiveButton(
-                        spaceBetween: true,
-                        width: double.infinity,
-                        onPressed: () {
-                          context
-                              .push('/home/detail-class/student-list', extra: {
-                            'detailClass': widget.detailClass,
-                          });
-                        },
-                        text: "Danh sách học sinh",
-                        textColor: Texts.textsPrimary,
-                        backgroundColor: Backgrounds.backgroundsBrand,
-                        suffixWidget: Icon(
-                          Icons.arrow_forward_ios,
-                          size: 24.sp,
-                          color: Texts.textsPrimary,
-                        ),
-                      )
-                    ],
-                  ),
-                  Column(
-                    spacing: 16.h,
-                    children: [
-                      Column(
-                        spacing: 16.h,
-                        children: [
-                          SectionHeader(
-                            title: 'Danh sách bài học',
-                          ),
-                          LessonList(
-                            lessons: _lessons,
-                            onLessonTapped: _navigateAndEditLesson,
-                            onAddLesson: _navigateAndAddLesson,
-                          ),
-                        ],
-                      ),
-                      Column(
-                        spacing: 12.h,
-                        children: [
-                          SectionHeader(
-                            title: 'Nội dung buổi học',
-                          ),
-                          CustomAdaptiveButton(
-                            onPressed: () {},
-                            text: 'doc123456.doc',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelLarge!
-                                .copyWith(
-                                    color: Texts.textsPrimary,
-                                    decoration: TextDecoration.underline,
-                                    fontWeight: FontWeight.w600),
-                            suffixWidget: Icon(
-                              Icons.link,
-                              color: Texts.textsBrand,
-                              size: 24.sp,
-                            ),
-                            spaceBetween: true,
-                            borderColor: Buttons.buttonsSecondaryFill,
-                            backgroundColor: AppColors.transparent,
-                          )
-                        ],
-                      ),
-                      Column(
-                        spacing: 12.h,
-                        children: [
-                          SectionHeader(
-                            title: 'Video',
-                          ),
-                          CustomAdaptiveButton(
-                            onPressed: () {},
-                            text: 'doc123456.doc',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelLarge!
-                                .copyWith(
-                                    color: Texts.textsPrimary,
-                                    decoration: TextDecoration.underline,
-                                    fontWeight: FontWeight.w600),
-                            suffixWidget: Icon(
-                              Icons.link,
-                              color: Texts.textsBrand,
-                              size: 24.sp,
-                            ),
-                            spaceBetween: true,
-                            borderColor: Buttons.buttonsSecondaryFill,
-                            backgroundColor: AppColors.transparent,
-                          )
-                        ],
-                      ),
-                      Column(
-                        spacing: 12.h,
-                        children: [
-                          SectionHeader(
-                            title: 'Ghi chú',
-                          ),
-                          CustomInputField(
-                            focusNode: _noteNode,
-                            controller: _noteCon,
-                            textInputAction: TextInputAction.next,
-                            keyboardType: TextInputType.text,
-                            onEditingComplete: () =>
-                                FocusScope.of(context).requestFocus(_noteNode),
-                            hintText: 'Ghi chú ở đây',
-                            hintStyle: Theme.of(context).textTheme.labelLarge,
-                            maxLines: null,
-                            minLines: 3,
-                          ),
-                        ],
-                      )
-                    ],
-                  )
-                ],
-              )),
-        )),
       ),
+    );
+  }
+  Widget _buildLinkField(TextEditingController controller, String hint) {
+    return GestureDetector(
+      onTap: !_isEditMode && controller.text.isNotEmpty
+          ? () {
+        final uri = Uri.tryParse(controller.text);
+        if (uri != null) launchURL(context, uri);
+      }
+          : null,
+      child: AbsorbPointer(
+        absorbing: !_isEditMode,
+        child: CustomInputField(
+          enabled: _isEditMode,
+          controller: controller,
+          textInputAction: TextInputAction.next,
+          keyboardType: TextInputType.url,
+          hintText: hint,
+          maxLines: null,
+        ),
+      ),
+    );
+  }
+
+  void _onListenToTheEventWhenSave(BuildContext context, LessonState state) {
+    final service = sl<MultiLoadingStateService>();
+    final dialogBloc = sl<DialogObserverBloc>();
+
+    if (state.failure != null || state.updateClassSuccess) {
+      setState(() => _isSaving = false);
+    }
+
+    if (_isSaving) {
+      showLoading(context);
+    } else if (state.failure != null) {
+      service.fireError();
+      Future.delayed(const Duration(seconds: 2), () {
+        if (!context.mounted) return;
+        if (dialogBloc.state.isDialogOpen) context.pop();
+        showAppDialog(
+          context,
+          title: 'Thông báo',
+          content: 'Không thể cập nhật buổi học',
+          type: DialogType.ok,
+          confirmText: 'Đồng ý',
+        );
+      });
+    } else if (state.updateClassSuccess) {
+      service.fireCheck();
+      setState(() {
+        _isSaving = false;
+        _updateEditModeFromData();
+      });
+
+      Future.delayed(const Duration(seconds: 2), () {
+        if (!context.mounted) return;
+        if (dialogBloc.state.isDialogOpen) context.pop();
+      });
+    } else if (state.updateClassStatusSuccess) {
+      service.fireCheck();
+      setState(() {
+        _isSaving = false;
+        _updateEditModeFromData();
+      });
+
+      Future.delayed(const Duration(seconds: 2), () {
+        if (!context.mounted) return;
+        if (dialogBloc.state.isDialogOpen) context.pop();
+      });
+    }
+  }
+  void showLoading(BuildContext context, {String rivePath = 'assets/rive_animations/multi_loading_state.riv'}) {
+    final service = sl<MultiLoadingStateService>();
+    showAppLoading(
+      context,
+      riveAnimationPath: rivePath,
+      onInit: service.init,
     );
   }
 }

@@ -4,8 +4,10 @@ import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/home_pa
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../../lesson/domain/entities/lesson_session_entity.dart';
+
 class CompleteClassCard extends StatelessWidget {
-  final ClassEntity completeClassCard;
+  final LessonSessionEntity completeClassCard;
   final VoidCallback onPressed;
 
   const CompleteClassCard({super.key, required this.completeClassCard, required this.onPressed});

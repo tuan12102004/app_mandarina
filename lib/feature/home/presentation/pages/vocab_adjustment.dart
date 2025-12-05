@@ -2,14 +2,14 @@ import 'dart:io';
 
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/vocab_entity.dart';
 import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
+import 'package:app_madarin_3081_staff/feature/vocabulary/domain/entities/hanzi_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 class VocabAdjustment extends StatefulWidget {
-  final VocabEntity vocab;
+  final HanziEntity vocab;
 
   const VocabAdjustment({super.key, required this.vocab});
 
@@ -51,11 +51,11 @@ class _VocabAdjustmentState extends State<VocabAdjustment> {
     _strokeCountCon =
         TextEditingController(text: widget.vocab.strokeCount.toString());
     _meaningCon = TextEditingController(text: widget.vocab.meaning);
-    _selectedLucThu = widget.vocab.formationMethod;
+    _selectedLucThu = widget.vocab.liushuCategory as LucThu;
 
-    if (widget.vocab.characterImageUrl != null &&
-        widget.vocab.characterImageUrl!.isNotEmpty) {
-      _selectedImage = File(widget.vocab.characterImageUrl!);
+    if (widget.vocab.image != null &&
+        widget.vocab.image!.isNotEmpty) {
+      _selectedImage = File(widget.vocab.image!);
     }
   }
 
@@ -83,7 +83,7 @@ class _VocabAdjustmentState extends State<VocabAdjustment> {
       type: DialogType.okCancel,
       confirmText: 'Đồng ý',
       onConfirm: () {
-        context.pop<VocabEntity?>(null);
+        context.pop<HanziEntity?>(null);
       },
     );
   }
@@ -139,7 +139,7 @@ class _VocabAdjustmentState extends State<VocabAdjustment> {
                             image: DecorationImage(
                               image: getImage(
                                 _selectedImage?.path ??
-                                    widget.vocab.characterImageUrl,
+                                    widget.vocab.image,
                               ),
                               fit: BoxFit.cover,
                             ),
@@ -264,15 +264,15 @@ class _VocabAdjustmentState extends State<VocabAdjustment> {
         _radicalCon.text.isNotEmpty &&
         _strokeCountCon.text.isNotEmpty &&
         _selectedLucThu != null) {
-      final updatedVocab = VocabEntity(
+      final updatedVocab = HanziEntity(
         id: widget.vocab.id,
         pinyin: _pinyinCon.text,
         meaning: _meaningCon.text,
         radical: _radicalCon.text,
         strokeCount: int.tryParse(_strokeCountCon.text),
-        formationMethod: _selectedLucThu,
-        characterImageUrl:
-            _selectedImage?.path ?? widget.vocab.characterImageUrl,
+        liushuCategory: '',
+        image:
+            _selectedImage?.path ?? widget.vocab.image,
       );
       context.pop(updatedVocab);
     }

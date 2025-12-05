@@ -1,18 +1,20 @@
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
 import 'package:app_madarin_3081_staff/feature/auth/presentation/auth_module.dart';
+import 'package:app_madarin_3081_staff/feature/auth/presentation/blocs/auth_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 class EnterOtpPage extends StatefulWidget {
+  final void Function(BuildContext context, String email) onCompleted;
   final String email;
-  final void Function()? onError;
+
   const EnterOtpPage({
     super.key,
     required this.email,
-    this.onError,
+    required this.onCompleted,
   });
 
   @override
@@ -24,10 +26,12 @@ class _EnterOtpPageState extends State<EnterOtpPage> {
   final _otpCodeCon = TextEditingController();
   final _otpCodeNode = FocusNode();
   String? _errorText;
+  late final AuthBloc _authBloc;
 
   @override
   void initState() {
     super.initState();
+    _authBloc = sl<AuthBloc>();
     _countDownBloc = CountDownBloc();
     _countDownBloc.add(const CountDownEvent.startCountdown(second: 60));
 
@@ -46,113 +50,154 @@ class _EnterOtpPageState extends State<EnterOtpPage> {
   }
 
   void _unFocus(BuildContext context) => FocusScope.of(context).unfocus();
+
   void _onEnterOtp(String otpCode) {
     _unFocus(context);
-    if (otpCode.trim() != "111111") {
-      setState(() {
-        _errorText = 'Mã không đúng';
-        _otpCodeCon.clear();
-      });
-      widget.onError?.call();
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _otpCodeNode.requestFocus();
-      });
-    } else {
-      if (context.mounted) {
-        context.go(
-          '/auth/login',
-        );
-      }
-    }
+    final code = otpCode.trim();
+    _authBloc.add(VerifyOtp(email: widget.email, otp: code));
   }
 
-  void _onResendOtp(context) {
+  void _onResendOtp(BuildContext context) {
     setState(() {
       _errorText = null;
     });
-    _countDownBloc.add(const CountDownEvent.startCountdown(second: 60));
+    _authBloc.add(ResendOtp(email: widget.email));
   }
 
   @override
   Widget build(BuildContext context) {
-    return UnfocusWidget(
-      child: BackgroundAuth(
-        appBar: CustomAuthAppbar(),
-        child: Column(
-          children: [
-            Text(
-              'Nhập mã xác nhận',
-              style: Theme.of(context).textTheme.headlineMedium!.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
-            SizedBox(height: 40.h),
-            Text(
-              'Nhập mã OTP đã gửi qua email \n${formatHiddenEmail(widget.email)}',
-              textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            SizedBox(height: 24.h),
-            EnterOtpForm(
-              controller: _otpCodeCon,
-              focusNode: _otpCodeNode,
-              errorText: _errorText,
-              onCompleted: (otpCode) => _onEnterOtp(otpCode),
-            ),
-            SizedBox(height: 16.h),
-            BlocBuilder<CountDownBloc, CountDownState>(
-              bloc: _countDownBloc,
-              builder: (context, state) {
-                return state.maybeWhen(
-                  remainingTime: (time, isActive) {
-                    if (isActive) {
-                      return RichText(
-                        text: TextSpan(
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyLarge!
-                                .copyWith(color: Texts.textsBrand),
+    return BlocProvider.value(
+      value: _authBloc,
+      child: BlocListener<AuthBloc, AuthState>(
+        listener: _onListenToTheEventWhenVerifyOtp,
+        child: UnfocusWidget(
+          child: BackgroundAuth(
+            appBar: CustomAuthAppbar(),
+            child: Column(
+              children: [
+                Text(
+                  'Nhập mã xác nhận',
+                  style: Theme.of(context).textTheme.headlineMedium!.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                SizedBox(height: 40.h),
+                Text(
+                  'Nhập mã OTP đã gửi qua email \n${formatHiddenEmail(widget.email)}',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                SizedBox(height: 24.h),
+                EnterOtpForm(
+                  controller: _otpCodeCon,
+                  focusNode: _otpCodeNode,
+                  errorText: _errorText,
+                  onCompleted: (otpCode) => _onEnterOtp(otpCode),
+                ),
+                SizedBox(height: 16.h),
+                BlocBuilder<CountDownBloc, CountDownState>(
+                  bloc: _countDownBloc,
+                  builder: (context, state) {
+                    return state.maybeWhen(
+                      remainingTime: (time, isActive) {
+                        if (isActive) {
+                          return RichText(
+                            text: TextSpan(
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyLarge!
+                                    .copyWith(color: Texts.textsBrand),
+                                children: [
+                                  TextSpan(
+                                    text: 'Thời gian gửi còn lại ',
+                                  ),
+                                  TextSpan(
+                                    text: time,
+                                  ),
+                                ]),
+                          );
+                        } else {
+                          return Column(
                             children: [
-                              TextSpan(
-                                text: 'Thời gian gửi còn lại ',
+                              Text(
+                                "Mã đã hết hạn",
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyLarge!
+                                    .copyWith(color: Texts.textsBrand),
                               ),
-                              TextSpan(
-                                text: time,
+                              SizedBox(
+                                height: 16.h,
                               ),
-                            ]),
-                      );
-                    } else {
-                      return Column(
-                        children: [
-                          Text(
-                            "Mã đã hết hạn",
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyLarge!
-                                .copyWith(color: Texts.textsBrand),
-                          ),
-                          SizedBox(
-                            height: 16.h,
-                          ),
-                          CustomAdaptiveButton(
-                            width: double.infinity,
-                            onPressed: () => _onResendOtp(context),
-                            text: 'Gửi lại',
-                          ),
-                        ],
-                      );
-                    }
+                              CustomAdaptiveButton(
+                                width: double.infinity,
+                                onPressed: () => _onResendOtp(context),
+                                text: 'Gửi lại',
+                              ),
+                            ],
+                          );
+                        }
+                      },
+                      orElse: () => const SizedBox.shrink(),
+                    );
                   },
-                  orElse: () => const SizedBox.shrink(),
-                );
-              },
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
+  }
+
+  void _onListenToTheEventWhenVerifyOtp(BuildContext context, AuthState state) {
+    if (state.isLoading) {
+      _unFocus(context);
+      showAppLoading(
+        context,
+        riveAnimationPath: 'assets/rive_animations/multi_loading_state.riv',
+        onInit: sl<MultiLoadingStateService>().init,
+      );
+    }else if (state.failure != null) {
+      sl<MultiLoadingStateService>().fireError();
+
+      // Delay 200ms trước khi setState
+      Future.delayed(const Duration(milliseconds: 200), () {
+        if (!mounted) return;
+
+        setState(() {
+          _errorText = 'Mã không đúng';
+          _otpCodeCon.clear();
+        });
+        // WidgetsBinding.instance.addPostFrameCallback((_) {
+        //   _otpCodeNode.requestFocus();
+        // });
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) context.pop();
+        });
+      });
+    }
+    else if (state.resultVerifyOtp) {
+      sl<MultiLoadingStateService>().fireCheck();
+      Future.delayed(const Duration(seconds: 2), () {
+        if (context.mounted) {
+          context.pop();
+          widget.onCompleted(context, widget.email);
+        }
+      });
+    } else if (state.isReSendOtpSuccess) {
+      sl<MultiLoadingStateService>().fireCheck();
+      Future.delayed(const Duration(seconds: 2), () {
+        if (context.mounted) {
+          context.pop();
+        }
+      });
+      if (!_countDownBloc.isClosed) {
+        _countDownBloc.add(const CountDownEvent.startCountdown(second: 60));
+      }
+    }
   }
 }

@@ -1,13 +1,13 @@
 import 'dart:math';
-import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
 import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/home_page/complete_class/complete_class_card.dart';
+import 'package:app_madarin_3081_staff/feature/lesson/domain/entities/lesson_session_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CompleteClassCardList extends StatelessWidget {
-  final List<ClassEntity> completeClassesList;
+  final List<LessonSessionEntity> completeClassesList;
   final int? maxLength;
-  final Function(ClassEntity) onPressed;
+  final Function(LessonSessionEntity) onPressed;
   final ScrollPhysics scroll;
 
   const CompleteClassCardList(

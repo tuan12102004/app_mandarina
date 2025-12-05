@@ -1,11 +1,11 @@
-import 'package:app_madarin_3081_staff/core/core_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/vocab_entity.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/enums/luc_thu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../../common/widgets/custom_cached_image.dart';
+import '../../../../vocabulary/domain/entities/hanzi_entity.dart';
+
 class VocabCardItem extends StatelessWidget {
-  final VocabEntity vocabItem;
+  final HanziEntity vocabItem;
   const VocabCardItem({super.key, required this.vocabItem});
 
   @override
@@ -20,13 +20,11 @@ class VocabCardItem extends StatelessWidget {
             width: 112.w,
             child: AspectRatio(
               aspectRatio: 1 / 1,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12.r),
-                  image: DecorationImage(
-                      image: getImage(vocabItem.characterImageUrl??''),
-                      fit: BoxFit.cover,
-                      filterQuality: FilterQuality.high),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12.r),
+                child: CustomCachedImage(
+                  imagePath: vocabItem.image ?? '',
+                  fit: BoxFit.cover,
                 ),
               ),
             ),
@@ -95,7 +93,7 @@ class VocabCardItem extends StatelessWidget {
                       text: 'Lục thư: ',
                       style: Theme.of(context).textTheme.bodyMedium),
                   TextSpan(
-                      text: vocabItem.formationMethod!.displayName,
+                      text: vocabItem.liushuCategory!,
                       style: Theme.of(context)
                           .textTheme
                           .bodyMedium

@@ -1,14 +1,14 @@
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/vocab_entity.dart';
 import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/detail_class/vocab_card_item.dart';
+import 'package:app_madarin_3081_staff/feature/vocabulary/domain/entities/hanzi_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class VocabCardList extends StatelessWidget {
-  final List<VocabEntity> vocabs;
+  final List<HanziEntity> vocabs;
   final VoidCallback onAddVocab;
-  final Function(VocabEntity lesson, int index) onVocabTapped;
+  final Function(HanziEntity lesson, int index) onVocabTapped;
   const VocabCardList(
       {super.key,
       required this.vocabs,
