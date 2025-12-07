@@ -7,7 +7,10 @@ import '../../../../common/enums/dio_method.dart';
 import '../../../../common/models/api_res/api_res_model.dart';
 
 abstract interface class CourseLessonRemoteDatasource {
-  Future<List<CourseLessonModel>> getAllCourseLesson();
+  Future<List<CourseLessonModel>> getAllCourseLesson({
+    required int page,
+    required int limit,
+});
   Future<bool> addNewCourseLesson({
     required String title,
     required List<HanziModel> vocabularyIds,
@@ -54,11 +57,15 @@ class CourseLessonRemoteDatasourceIml implements CourseLessonRemoteDatasource{
   }
 
   @override
-  Future<List<CourseLessonModel>> getAllCourseLesson() async {
+  Future<List<CourseLessonModel>> getAllCourseLesson({required int limit, required int page}) async {
     try {
       final res = await dioClient.request(
         ApiConsts.getAllCourseLesson,
         DioMethod.get,
+        param: {
+          'limit' : limit,
+          'page' : page,
+        }
       );
       if (res.statusCode != 200) {
         throw ServerException(err: '');

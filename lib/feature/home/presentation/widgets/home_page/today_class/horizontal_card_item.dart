@@ -20,8 +20,6 @@ class HorizontalCardItem extends StatelessWidget {
     if (code.length <= 6) return code;
     return "${code.substring(0, 6)}...";
   }
-
-  /// Format thời gian bỏ giây, chỉ giữ HH:mm
   String formatTime(String time) {
     if (time.contains(':')) {
       final parts = time.split(':');
@@ -34,7 +32,7 @@ class HorizontalCardItem extends StatelessWidget {
   Widget build(BuildContext context) {
     // Status enum
     final classStatus = ClassStatusExt.fromApi(
-      todayClassItem.classroom?.status ?? "",
+      todayClassItem.status ?? "",
     );
 
     final statusText = classStatus.status;

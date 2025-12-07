@@ -5,7 +5,10 @@ import '../../../vocabulary/domain/entities/hanzi_entity.dart';
 import '../entities/course_lesson_entity.dart';
 
 abstract interface class CourseLessonsRepository {
-  Future<Either<Failure,List<CourseLessonEntity>>> getAllCourseLesson();
+  Future<Either<Failure,List<CourseLessonEntity>>> getAllCourseLesson({
+    required int page,
+    required int limit,
+});
   Future<Either<Failure,bool>> addNewCourseLesson({
     required String title,
     required List<HanziEntity> vocabularyIds,

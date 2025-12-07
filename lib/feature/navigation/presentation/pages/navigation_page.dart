@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../calendar/presentation/pages/calendar_page.dart';
-import '../../../home/presentation/pages/home_page.dart';
+import '../../../home/presentation/pages/class/home_page.dart';
 import '../../../notification/presentation/pages/noti_page.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
 import '../widgets/bottom_nav.dart';
 
 class NavigationPage extends StatefulWidget {
-    final int initialPage;
+  final int initialPage;
   const NavigationPage({
     super.key,
     this.initialPage = 0,

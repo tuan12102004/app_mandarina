@@ -1,14 +1,11 @@
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../../../../common/blocs/paginator/paginator_bloc.dart';
-import '../../../../core/di/service_locator.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/usecase/usecase.dart';
+import '../../../course_lessons/domain/entities/course_lesson_entity.dart';
 import '../../domain/entities/attendance_student_entity.dart';
-import '../../domain/entities/lesson_entity.dart';
 import '../../domain/entities/lesson_session_entity.dart';
 import '../../domain/entities/dashboard_pending_entity.dart';
-import '../../domain/usecase/get_all_class_my_date_usecase.dart';
 import '../../domain/usecase/get_all_student_usecase.dart';
 import '../../domain/usecase/get_detail_lesson_usecase.dart';
 import '../../domain/usecase/get_weekly_classroom_stats_usecase.dart';
@@ -22,7 +19,6 @@ part 'lesson_bloc.freezed.dart';
 
 class LessonBloc extends Bloc<LessonEvent, LessonState> {
   final UpdateClassLessonUsecase updateLessonUsecase;
-  final GetAllClassMyDateUsecase getAllClassMyDateUsecase;
   final GetDetailLessonUsecase getDetailLessonUsecase;
   final GetWeeklyClassroomStatsUsecase getWeeklyClassroomStatsUsecase;
   final SaveStudentAttendanceUsecase saveStudentAttendanceUsecase;
@@ -32,13 +28,11 @@ class LessonBloc extends Bloc<LessonEvent, LessonState> {
     required this.updateClassStatusUsecase,
     required this.updateLessonUsecase,
     required this.getAllStudentUsecase,
-    required this.getAllClassMyDateUsecase,
     required this.getDetailLessonUsecase,
     required this.getWeeklyClassroomStatsUsecase,
     required this.saveStudentAttendanceUsecase,
   }) : super(const LessonState()) {
-    on<GetTodayClass>(_onGetTodayClass);
-    on<GetAllCompletedClass>(_onGetAllCompletedClass);
+
     on<UpdateLesson>(_onUpdateLesson);
     on<GetDetailLesson>(_onGetDetailLesson);
     on<GetWeeklyClassroomStats>(_onGetWeeklyClassroomStats);
@@ -96,7 +90,6 @@ class LessonBloc extends Bloc<LessonEvent, LessonState> {
         saveAttendanceSuccess: false,
       )),
           (_) {
-        // Update trực tiếp danh sách student trong state
         final updatedStudents = state.student.map((s) {
           final match = event.students.firstWhere(
                 (e) => e.id == s.id,
@@ -113,51 +106,48 @@ class LessonBloc extends Bloc<LessonEvent, LessonState> {
       },
     );
   }
-  Future<void> _onGetTodayClass(GetTodayClass event, Emitter<LessonState> emit) async {
-    emit(state.copyWith(isLoading: true, failure: null));
-    final result = await getAllClassMyDateUsecase.call(GetAllClassMyDateParams(date: event.date));
-
-    result.fold(
-          (failure) => emit(state.copyWith(isLoading: false, failure: failure)),
-          (sessions) {
-        final today = sessions.where((e) => e.status == "pending").toList();
-        emit(state.copyWith(isLoading: false, todayClassList: today));
-      },
-    );
-  }
-
-  Future<void> _onGetAllCompletedClass(
-      GetAllCompletedClass event, Emitter<LessonState> emit) async {
-    emit(state.copyWith(isLoading: true, failure: null));
-
-    final result = await getAllClassMyDateUsecase.call(GetAllClassMyDateParams());
-
-    result.fold(
-          (failure) => emit(state.copyWith(isLoading: false, failure: failure)),
-          (sessions) {
-        final completed = sessions.where((e) => e.status == "completed").toList();
-        emit(state.copyWith(
-          completedClassList: completed,
-          isLoading: false,
-        ));
-      },
-    );
-  }
-
-
-  Future<void> _onUpdateLesson(UpdateLesson event, Emitter<LessonState> emit) async {
+  Future<void> _onUpdateLesson(
+      UpdateLesson event,
+      Emitter<LessonState> emit,
+      ) async {
     emit(state.copyWith(updateClassSuccess: false, failure: null));
-      final result = await updateLessonUsecase.call(UpdateClassLessonParams(
+
+    final result = await updateLessonUsecase.call(
+      UpdateClassLessonParams(
         id: event.lessonId,
         exerciseFileName: event.exerciseFileName,
         videoFileName: event.videoFileName,
         note: event.note,
         lessonIds: event.lessonIds,
-      ));
+      ),
+    );
 
-    result.fold(
-          (failure) => emit(state.copyWith(isLoading: false, failure: failure, updateClassSuccess: false)),
-          (_) => emit(state.copyWith(isLoading: false, updateClassSuccess: true)),
+    await result.fold(
+          (failure) async {
+        emit(state.copyWith(
+          isLoading: false,
+          failure: failure,
+          updateClassSuccess: false,
+        ));
+      },
+          (_) async {
+        final detailResult =
+        await getDetailLessonUsecase.call(event.lessonId);
+
+        detailResult.fold(
+              (failure) => emit(state.copyWith(
+            isLoading: false,
+            failure: failure,
+          )),
+              (lessonSession) => emit(
+            state.copyWith(
+              isLoading: false,
+              updateClassSuccess: true,
+              lessonSessionEntity: lessonSession, // ✅ QUAN TRỌNG
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -171,8 +161,12 @@ class LessonBloc extends Bloc<LessonEvent, LessonState> {
     );
   }
 
-  Future<void> _onGetWeeklyClassroomStats(GetWeeklyClassroomStats event, Emitter<LessonState> emit) async {
-    emit(state.copyWith(isLoading: true, failure: null));
+  Future<void> _onGetWeeklyClassroomStats(
+      GetWeeklyClassroomStats event,
+      Emitter<LessonState> emit,
+      ) async {
+    emit(state.copyWith(isLoading: true, dashboardPendingEntity: null, failure: null));
+
     final result = await getWeeklyClassroomStatsUsecase.call(NoParam());
 
     result.fold(

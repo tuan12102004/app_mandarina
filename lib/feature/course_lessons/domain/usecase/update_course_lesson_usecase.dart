@@ -2,7 +2,6 @@ import 'package:app_madarin_3081_staff/core/core_module.dart';
 import 'package:dartz/dartz.dart';
 
 import '../../../vocabulary/domain/entities/hanzi_entity.dart';
-import '../entities/course_lesson_entity.dart';
 import '../repos/course_lessons_repository.dart';
 
 class UpdateCourseLessonParams {

@@ -30,7 +30,7 @@ class CompleteClassCardItem extends StatelessWidget {
     completeClassItem.date != null ? formatDateEEEE(completeClassItem.date!) : '';
 
     String timeRange = (startTime.isNotEmpty && endTime.isNotEmpty)
-        ? "$startTime - $endTime"
+        ? "${formatLessonTime(startTime)} - ${formatLessonTime(endTime)}"
         : "N/A";
 
     return Padding(

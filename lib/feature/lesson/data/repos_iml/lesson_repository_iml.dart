@@ -8,8 +8,7 @@ import 'package:app_madarin_3081_staff/feature/lesson/domain/entities/dashboard_
 import 'package:app_madarin_3081_staff/feature/lesson/domain/entities/lesson_session_entity.dart';
 import 'package:app_madarin_3081_staff/feature/lesson/domain/repos/lesson_repository.dart';
 import 'package:app_madarin_3081_staff/feature/lesson/data/datasource/lesson_remote_datasource.dart';
-
-import '../../domain/entities/lesson_entity.dart';
+import '../../../course_lessons/domain/entities/course_lesson_entity.dart';
 
 
 class LessonRepositoryImpl implements LessonRepository {
@@ -20,19 +19,7 @@ class LessonRepositoryImpl implements LessonRepository {
   Failure _mapError(error) {
     return error is Failure ? error : Failure(err: error.toString());
   }
-
-  @override
-  Future<Either<Failure, List<LessonSessionEntity>>> getAllClassMyDate({
-    String? date,
-  }) async {
-    try {
-      final result = await lessonRemoteDatasource.getAllClassMyDate(date: date);
-      return Right(result.map((e) => e.toEntity).toList());
-    } catch (error) {
-      return Left(_mapError(error));
-    }
-  }
-
+  
   @override
   Future<Either<Failure, LessonSessionEntity>> getDetailLesson({
     required int id,
@@ -62,7 +49,7 @@ class LessonRepositoryImpl implements LessonRepository {
     required String? exerciseFileName,
     required String? videoFileName,
     required String? note,
-    required List<LessonEntity>? lessonIds,
+    required List<CourseLessonEntity>? lessonIds,
   }) async {
     try {
       final result = await lessonRemoteDatasource.updateMyClass(
@@ -111,6 +98,27 @@ class LessonRepositoryImpl implements LessonRepository {
     try {
       final result = await lessonRemoteDatasource.updateClassStatus(lessonId: lessonId, status: status);
       return Right(result);
+    } catch (error) {
+      return Left(_mapError(error));
+    }
+  }
+
+  @override
+  Future<Either<Failure,List<LessonSessionEntity>>> getAllClassesFromTeachingDays({required int page, required int limit,required String status}) async {
+    try {
+      final result = await lessonRemoteDatasource.getAllClassesFromTeachingDays(page: page, limit: limit, status: status);
+      return Right(
+          result.map((e) => e.toEntity).toList());
+    } catch (error) {
+      return Left(_mapError(error));
+    }
+  }
+
+  @override
+  Future<Either<Failure,List<LessonSessionEntity>>> getClassByDate({required String date, required int page, required int limit,required String status}) async {
+    try {
+      final result = await lessonRemoteDatasource.getClassByDate(date: date, page: page, limit: limit, status: status);
+      return Right(result.map((e) => e.toEntity).toList());
     } catch (error) {
       return Left(_mapError(error));
     }

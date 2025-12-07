@@ -38,9 +38,10 @@ Future<void> _common() async {
   _profile();
   // Class
   _lesson();
-
   //CourseLesson
   _courseLesson();
+  //Vocabulary
+  _vocabulary();
 }
 
 //Lesson
@@ -60,7 +61,7 @@ void _lesson() {
       () => UpdateClassLessonUsecase(lessonRepository: sl<LessonRepository>()),
     )
     ..registerFactory(
-      () => GetAllClassMyDateUsecase(lessonRepository: sl<LessonRepository>()),
+      () => GetAllClassTodayUsecase(lessonRepository: sl<LessonRepository>()),
     )
     ..registerFactory(
       () => GetWeeklyClassroomStatsUsecase(
@@ -76,6 +77,9 @@ void _lesson() {
     ..registerFactory(
       () => UpdateClassStatusUsecase(lessonRepository: sl<LessonRepository>()),
     )
+    ..registerFactory(
+          () => GetAllClassesFromTeachingDaysUsecase(lessonRepository: sl<LessonRepository>()),
+    )
 
   ..registerFactory(
       () => LessonBloc(
@@ -84,10 +88,61 @@ void _lesson() {
         getAllStudentUsecase: sl<GetAllStudentUsecase>(),
         getWeeklyClassroomStatsUsecase: sl<GetWeeklyClassroomStatsUsecase>(),
         getDetailLessonUsecase: sl<GetDetailLessonUsecase>(),
-        getAllClassMyDateUsecase: sl<GetAllClassMyDateUsecase>(),
         updateClassStatusUsecase: sl<UpdateClassStatusUsecase>(),
       ),
-    );
+    )
+    ..registerFactory(() => PaginatorBloc<LessonSessionEntity, GetAllClassTodayParams>())
+    ..registerFactory(() => PaginatorBloc<LessonSessionEntity, GetAllClassesFromTeachingDaysParams>());
+}
+// Vocabulary
+void _vocabulary() {
+  sl
+  // Remote datasource
+    ..registerFactory<VocabularyRemoteDatasource>(
+          () => VocabularyRemoteDatasourceImpl(dioClient: sl<DioClient>()),
+    )
+  // Repository
+    ..registerFactory<VocabularyRepository>(
+          () => VocabularyRepositoryIml(
+        vocabularyRemoteDatasource: sl<VocabularyRemoteDatasource>(),
+      ),
+    )
+  // Usecases
+    ..registerFactory(
+          () => AddNewVocabularyUsecase(
+        vocabularyRepository: sl<VocabularyRepository>(),
+      ),
+    )
+    ..registerFactory(
+          () => UpdateVocabularyUsecase(
+        vocabularyRepository: sl<VocabularyRepository>(),
+      ),
+    )
+    ..registerFactory(
+          () => GetDetailVocabularyUsecase(
+        vocabularyRepository: sl<VocabularyRepository>(),
+      ),
+    )
+    ..registerFactory(
+          () => GetAllVocabularyUsecase(
+        vocabularyRepository: sl<VocabularyRepository>(),
+      ),
+    )
+    ..registerFactory(
+          () => GetAllVocabularyMyTeacherUsecase(
+        vocabularyRepository: sl<VocabularyRepository>(),
+      ),
+    )
+  // Bloc
+    ..registerFactory(
+          () => VocabularyBloc(
+        addNewVocabularyUsecase: sl<AddNewVocabularyUsecase>(),
+        updateVocabularyUsecase: sl<UpdateVocabularyUsecase>(),
+        getDetailVocabularyUsecase: sl<GetDetailVocabularyUsecase>(),
+      ),
+    )
+    ..registerFactory(() => PaginatorBloc<HanziEntity, GetAllVocabularyParams>())
+    ..registerFactory(() => PaginatorBloc<HanziEntity, GetAllVocabularyMyTeacherParams>());
 }
 
 //Course_lesson
@@ -121,9 +176,9 @@ void _courseLesson() {
         updateCourseLessonUsecase: sl<UpdateCourseLessonUsecase>(),
         getDetailCourseLessonUsecase: sl<GetDetailCourseLessonUsecase>(),
         addNewCourseLessonUsecase: sl<AddNewCourseLessonUsecase>(),
-        getAllCourseLessonUsecase: sl<GetAllCourseLessonUsecase>(),
       ),
-    );
+    )
+    ..registerFactory(() => PaginatorBloc<CourseLessonEntity, NoParam>());
 }
 
 // Auth

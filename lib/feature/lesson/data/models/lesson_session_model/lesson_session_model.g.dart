@@ -21,7 +21,7 @@ _LessonSessionModel _$LessonSessionModelFromJson(Map<String, dynamic> json) =>
           ? null
           : ClassroomModel.fromJson(json['classroom'] as Map<String, dynamic>),
       lessons: (json['lessons'] as List<dynamic>?)
-          ?.map((e) => LessonModel.fromJson(e as Map<String, dynamic>))
+          ?.map((e) => CourseLessonModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       exerciseFile: json['exercise_file'] as String?,
       videoFile: json['video_file'] as String?,

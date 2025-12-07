@@ -1,15 +1,16 @@
 import 'package:app_madarin_3081_staff/core/navigation/app_navigations.dart';
 import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/pages/detail_class_completed.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/pages/detail_lesson_page.dart';
-import 'package:app_madarin_3081_staff/feature/home/presentation/pages/edit_detail_class.dart';
-import 'package:app_madarin_3081_staff/feature/lesson/domain/entities/lesson_session_entity.dart';
+import 'package:app_madarin_3081_staff/feature/home/presentation/pages/class/detail_class_completed.dart';
+import 'package:app_madarin_3081_staff/feature/home/presentation/pages/lesson/detail_lesson_page.dart';
+import 'package:app_madarin_3081_staff/feature/home/presentation/pages/class/edit_detail_class.dart';
+import 'package:app_madarin_3081_staff/feature/home/presentation/pages/vocab/add_list_vocab.dart';
+import 'package:app_madarin_3081_staff/feature/home/presentation/pages/vocab/detail_vocab.dart';
+import 'package:app_madarin_3081_staff/feature/profile/domain/entities/profile_entity.dart';
 import 'package:app_madarin_3081_staff/feature/vocabulary/domain/entities/hanzi_entity.dart';
 import 'package:go_router/go_router.dart';
-
 import '../../feature/course_lessons/domain/entities/course_lesson_entity.dart';
-import '../../feature/home/presentation/pages/add_list_lesson.dart';
-import '../../feature/lesson/domain/entities/lesson_entity.dart';
+import '../../feature/home/presentation/pages/lesson/add_list_lesson.dart';
+import '../../feature/vocabulary/domain/entities/detail_vocab_args.dart';
 
 class HomeRouters {
   HomeRouters._();
@@ -42,17 +43,17 @@ class HomeRouters {
             GoRoute(
               path: 'today-class',
               pageBuilder: (context, state) {
-                final todayClass = state.extra as List<LessonSessionEntity>;
                 return buildPageWithSlideTransition(
-                    TodayClass(todayClasses: todayClass), state);
+                    const TodayClassPage(), state);
               },
             ),
             GoRoute(
               path: 'complete-class',
               pageBuilder: (context, state) {
-                final completeClass = state.extra as List<LessonSessionEntity>;
                 return buildPageWithSlideTransition(
-                    CompleteClass(completeClasses: completeClass), state);
+                  const CompleteClassPage(),
+                  state,
+                );
               },
             ),
             GoRoute(
@@ -70,21 +71,32 @@ class HomeRouters {
             GoRoute(
               path: 'lesson',
               pageBuilder: (context, state) {
-                final lesson = state.extra as LessonEntity;
+                final lesson = state.extra as CourseLessonEntity;
                 return buildPageWithSlideTransition(
                     LessonPage(lesson: lesson), state);
               },
             ),
             GoRoute(
               path: 'detail-lesson',
+              name: 'detail-lesson',
               pageBuilder: (context, state) {
                 final data = state.extra as Map<String, dynamic>?;
-                final lesson = data?['lesson'] as LessonEntity;
+                final lesson = data?['lesson'] as CourseLessonEntity;
                 final showSaveButton = data?['showSaveButton'] as bool? ?? true;
+                final index = data?['index'] as int? ?? 0;
+                final onRemoveLesson =
+                    data?['onRemoveLesson'] as void Function(int)?;
+                final onAddLesson = data?['onAddLesson'] as void Function(int)?;
+                final changeButton = data?['changeButton'] as bool? ?? false;
+
                 return buildPageWithSlideTransition(
                   DetailLessonPage(
+                    onAddLesson: onAddLesson,
+                    changeButton: changeButton,
                     lessonId: lesson.id!,
-                    showSaveButton: showSaveButton,
+                    showButton: showSaveButton,
+                    index: index,
+                    onRemoveLesson: onRemoveLesson,
                   ),
                   state,
                 );
@@ -94,8 +106,9 @@ class HomeRouters {
               path: "add-list-lesson",
               builder: (context, state) {
                 final extra = state.extra as Map<String, dynamic>?;
-                final previouslySelected = extra?["selectedLessons"]
-                as List<CourseLessonEntity>? ?? [];
+                final previouslySelected =
+                    extra?["selectedLessons"] as List<CourseLessonEntity>? ??
+                        [];
                 return AddListLesson(
                   previouslySelectedLessons: previouslySelected,
                 );
@@ -108,9 +121,34 @@ class HomeRouters {
               },
             ),
             GoRoute(
+              path: 'add-list-vocab',
+              pageBuilder: (context, state) {
+                final initialVocabs = state.extra as List<HanziEntity>? ?? [];
+                return buildPageWithSlideTransition(
+                  AddListVocabPage(
+                    initialVocabs: initialVocabs,
+                  ),
+                  state,
+                );
+              },
+            ),
+            GoRoute(
               path: 'add-vocab',
               pageBuilder: (context, state) {
                 return buildPageWithSlideTransition(AddVocab(), state);
+              },
+            ),
+            GoRoute(
+              path: 'detail-vocab',
+              pageBuilder: (context, state) {
+                final args = state.extra as DetailVocabArgs;
+                return buildPageWithSlideTransition(
+                  DetailVocab(
+                    vocabItem: args.vocabItem,
+                    currentUser: args.currentUser,
+                  ),
+                  state,
+                );
               },
             ),
             GoRoute(

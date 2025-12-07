@@ -1,8 +1,9 @@
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/student_entity.dart';
+import 'package:app_madarin_3081_staff/feature/course_lessons/domain/entities/course_lesson_entity.dart';
 import 'package:app_madarin_3081_staff/feature/lesson/data/repos_iml/lesson_repository_iml.dart';
-import 'package:app_madarin_3081_staff/feature/lesson/domain/usecase/get_all_class_my_date_usecase.dart';
+import 'package:app_madarin_3081_staff/feature/lesson/domain/usecase/get_all_class_today_usecase.dart';
+import 'package:app_madarin_3081_staff/feature/lesson/domain/usecase/get_all_classes_from_teaching_days_usecase.dart';
 import 'package:app_madarin_3081_staff/feature/lesson/domain/usecase/get_all_student_usecase.dart';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
@@ -26,7 +27,6 @@ import '../../feature/course_lessons/domain/usecase/get_detail_course_lesson_use
 import '../../feature/course_lessons/domain/usecase/update_course_lesson_usecase.dart';
 import '../../feature/course_lessons/presentation/blocs/course_lesson_bloc.dart';
 import '../../feature/lesson/data/datasource/lesson_remote_datasource.dart';
-import '../../feature/lesson/domain/entities/attendance_student_entity.dart';
 import '../../feature/lesson/domain/entities/lesson_session_entity.dart';
 import '../../feature/lesson/domain/repos/lesson_repository.dart';
 import '../../feature/lesson/domain/usecase/get_detail_lesson_usecase.dart';
@@ -40,5 +40,15 @@ import '../../feature/profile/data/repos_iml/profile_repository_iml.dart';
 import '../../feature/profile/domain/repos/profile_repository.dart';
 import '../../feature/profile/domain/usecase/get_profile_usecase.dart';
 import '../../feature/profile/presentation/blocs/profile_bloc.dart';
+import '../../feature/vocabulary/data/datasource/vocabulary_remote_datasource.dart';
+import '../../feature/vocabulary/data/repos_iml/vocabulary_repository_iml.dart';
+import '../../feature/vocabulary/domain/entities/hanzi_entity.dart';
+import '../../feature/vocabulary/domain/repos/vocabulary_repository.dart';
+import '../../feature/vocabulary/domain/usecase/add_new_vocabulary_usecase.dart';
+import '../../feature/vocabulary/domain/usecase/get_all_vocabulary_my_teacher_usecase.dart';
+import '../../feature/vocabulary/domain/usecase/get_all_vocabulary_usecase.dart';
+import '../../feature/vocabulary/domain/usecase/get_detail_vocabulary_usecase.dart';
+import '../../feature/vocabulary/domain/usecase/update_vocabulary_usecase.dart';
+import '../../feature/vocabulary/presentation/blocs/vocabulary_bloc.dart';
 
 part 'service_locator.main.dart';

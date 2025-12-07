@@ -6,7 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class CustomAdaptiveButton extends StatelessWidget {
   final double? width;
   final double? height;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final String? text;
   final Color? backgroundColor;
   final Color? textColor;
@@ -111,12 +111,11 @@ class CustomAdaptiveButton extends StatelessWidget {
         child: CupertinoButton(
             color: backgroundColor ?? AppColors.buttonsPrimaryFill,
             alignment: alignment ?? Alignment.center,
-            minSize: 0,
             padding: padding ??
                 EdgeInsets.symmetric(horizontal: 20.w, vertical: 14.h),
             borderRadius: BorderRadius.circular(radius ?? 12.r),
             onPressed: onPressed,
-            pressedOpacity: isOpacity == true ? 1.0 : null,
+            pressedOpacity: isOpacity == true ? 1.0 : null, minimumSize: Size(0, 0),
             child: buildContent(context)),
       );
     }

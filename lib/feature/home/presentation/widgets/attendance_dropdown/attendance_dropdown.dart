@@ -134,7 +134,7 @@ class _AttendanceDropdownState<T> extends State<AttendanceDropdown<T>> {
       ),
     );
 
-    overlay?.insert(_overlayEntry!);
+    overlay.insert(_overlayEntry!);
     setState(() => _isOpen = true);
   }
 

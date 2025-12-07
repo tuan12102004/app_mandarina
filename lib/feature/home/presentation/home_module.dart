@@ -1,12 +1,12 @@
-export 'pages/add_lesson.dart';
-export 'pages/add_vocab.dart';
-export 'pages/complete_class.dart';
-export 'pages/detail_class.dart';
-export 'pages/home_page.dart';
-export 'pages/lesson_page.dart';
-export 'pages/student_list.dart';
-export 'pages/today_class.dart';
-export 'pages/vocab_adjustment.dart';
+export 'pages/lesson/add_lesson.dart';
+export 'pages/vocab/add_vocab.dart';
+export 'pages/class/complete_class.dart';
+export 'pages/class/detail_class.dart';
+export 'pages/class/home_page.dart';
+export 'pages/lesson/lesson_page.dart';
+export 'pages/class/student_list.dart';
+export 'pages/class/today_class.dart';
+export 'pages/vocab/vocab_adjustment.dart';
 
 export 'widgets/detail_class/attendance_table.dart';
 export 'widgets/detail_class/attendance_table_item.dart';

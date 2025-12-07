@@ -1,7 +1,6 @@
 import 'package:app_madarin_3081_staff/feature/lesson/domain/entities/attendance_student_entity.dart';
-
+import '../../../course_lessons/domain/entities/course_lesson_entity.dart';
 import 'classroom_entity.dart';
-import 'lesson_entity.dart';
 
 class LessonSessionEntity {
   final int? id;
@@ -19,7 +18,7 @@ class LessonSessionEntity {
 
   final List<AttendanceStudentEntity>? attendanceStudent;
 
-  final List<LessonEntity>? lessons;
+  final List<CourseLessonEntity>? lessons;
 
   final String? exerciseFile;
   final String? videoFile;

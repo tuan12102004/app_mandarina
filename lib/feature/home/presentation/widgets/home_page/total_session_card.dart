@@ -20,6 +20,7 @@ class TotalSessionCard extends StatelessWidget {
           spacing: 24.h,
           children: [
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               spacing: 12.w,
               children: [
                 Text(

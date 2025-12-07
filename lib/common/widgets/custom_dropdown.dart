@@ -132,7 +132,6 @@ class _CustomizeDropdownState<T> extends State<CustomDropdown<T>> {
                                       ? Miscellaneous
                                           .miscellaneousComboBoxesMenuItemSelected
                                       : Grayscale.grayscaleGray4,
-                                  minSize: 0,
                                   borderRadius: isSelected
                                       ? BorderRadius.circular(12.r)
                                       : BorderRadius.zero,
@@ -145,7 +144,7 @@ class _CustomizeDropdownState<T> extends State<CustomDropdown<T>> {
                                   onPressed: () {
                                     widget.onChanged(convertItems[index].key);
                                     _removeDropdown();
-                                  },
+                                  }, minimumSize: Size(0, 0),
                                   child: Row(
                                     spacing: 6.w,
                                     children: [

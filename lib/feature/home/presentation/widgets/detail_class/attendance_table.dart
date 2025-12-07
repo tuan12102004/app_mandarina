@@ -1,5 +1,4 @@
 import 'package:app_madarin_3081_staff/core/core_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/entities/student_entity.dart';
 import 'package:app_madarin_3081_staff/feature/home/presentation/widgets/detail_class/attendance_table_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -34,23 +33,22 @@ class AttendanceTable extends StatelessWidget {
         ),
         child: Column(
           children: [
-          _buildHeader(context), // header cố định
-      ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: 500.h),
-        child: ListView.separated(
-          itemCount: students.length, // chỉ students thôi
-          separatorBuilder: (_, __) => Divider(
-            color: Grayscale.grayscaleBlack,
-            thickness: 1.5.w,
-          ),
-          itemBuilder: (context, index) {
-            final student = students[index];
-            return AttendanceTableItem(
-              student: student,
-              onAttendanceChanged: onAttendanceChanged,
-            );
-          },
+          _buildHeader(context),
+      ListView.separated(
+        shrinkWrap: true,
+        itemCount: students.length,
+        physics: const NeverScrollableScrollPhysics(),
+        separatorBuilder: (_, __) => Divider(
+          color: Grayscale.grayscaleBlack,
+          thickness: 1.5.w,
         ),
+        itemBuilder: (context, index) {
+          final student = students[index];
+          return AttendanceTableItem(
+            student: student,
+            onAttendanceChanged: onAttendanceChanged,
+          );
+        },
       ),
       ],
     ),

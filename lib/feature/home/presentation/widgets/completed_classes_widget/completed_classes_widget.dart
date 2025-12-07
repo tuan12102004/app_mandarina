@@ -19,34 +19,23 @@ class CompletedClassesWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return Center(
-        child: Column(
-          spacing: 12.h,
-          children: [
-            CustomShimmer(
+      return Column(
+        children: List.generate(2, (index) {
+          return Padding(
+            padding: EdgeInsets.only(bottom: 12.h),
+            child: CustomShimmer(
               isLoading: true,
               child: Container(
-                width: 361,
-                height: 130,
+                width: double.infinity,
+                height: 130.h,
                 decoration: BoxDecoration(
                   color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
               ),
             ),
-            CustomShimmer(
-              isLoading: true,
-              child: Container(
-                width: 361,
-                height: 130,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ],
-        ),
+          );
+        }),
       );
     }
 

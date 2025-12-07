@@ -1,17 +1,27 @@
 import 'package:app_madarin_3081_staff/feature/lesson/data/models/dashboard_pending_model/dashboard_pending_model.dart';
 import 'package:app_madarin_3081_staff/feature/lesson/data/models/lesson_session_model/lesson_session_model.dart';
 import 'package:dio/dio.dart';
-
 import '../../../../common/enums/dio_method.dart';
 import '../../../../common/models/api_res/api_res_model.dart';
 import '../../../../core/constants/api_consts.dart';
 import '../../../../core/errors/server_exception.dart';
 import '../../../../core/network/dio_client.dart';
-import '../../domain/entities/lesson_entity.dart';
+import '../../../course_lessons/domain/entities/course_lesson_entity.dart';
 import '../models/attendance_student_model/attendance_student_model.dart';
 
 abstract interface class LessonRemoteDatasource {
-  Future<List<LessonSessionModel>> getAllClassMyDate({String? date}) ;
+  Future<List<LessonSessionModel>> getClassByDate({
+    required String date,
+    required int page,
+    required int limit,
+    String? status,
+  });
+
+  Future<List<LessonSessionModel>> getAllClassesFromTeachingDays({
+    required int page,
+    required int limit,
+    required String status,
+  });
   Future<List<AttendanceStudentModel>> getAllStudent({
     required int id,
     String? search,
@@ -27,7 +37,7 @@ abstract interface class LessonRemoteDatasource {
     required String? exerciseFileName,
     required String? videoFileName,
     required String? note,
-    required List<LessonEntity>? lessonIds,
+    required List<CourseLessonEntity>? lessonIds,
   });
 
   Future<LessonSessionModel> getDetailLesson({
@@ -51,7 +61,7 @@ class LessonRemoteDatasourceImpl implements LessonRemoteDatasource {
     required String? exerciseFileName,
     required String? videoFileName,
     required String? note,
-    required List<LessonEntity>? lessonIds,
+    required List<CourseLessonEntity>? lessonIds,
   }) async {
     try {
       final formData = FormData();
@@ -138,78 +148,6 @@ class LessonRemoteDatasourceImpl implements LessonRemoteDatasource {
     }
   }
 
-  @override
-  Future<List<LessonSessionModel>> getAllClassMyDate({String? date}) async {
-    try {
-      if (date != null && date.isNotEmpty) {
-        final res = await dioClient.request(
-          ApiConsts.getAllMyScheduleLessonCompleted,
-          DioMethod.get,
-          param: {'date': date},
-        );
-
-        if (res.statusCode != 200) {
-          throw ServerException(err: '');
-        }
-
-        final parsed = ApiResModel<List<LessonSessionModel>>.fromJson(
-          res.data,
-              (json) =>
-              (json as List)
-                  .map((e) => LessonSessionModel.fromJson(e))
-                  .toList(),
-        );
-
-        return parsed.data ?? [];
-      }
-      final resDate = await dioClient.request(
-        ApiConsts.getMyTeachingDays,
-        DioMethod.get,
-      );
-
-      final List<String> dates =
-      List<String>.from(resDate.data['data'].reversed.take(10));
-
-      const batchSize = 5;
-      List<LessonSessionModel> allSessions = [];
-
-      for (var i = 0; i < dates.length; i += batchSize) {
-        final batch = dates.sublist(
-          i,
-          (i + batchSize > dates.length) ? dates.length : i + batchSize,
-        );
-
-        final results = await Future.wait(batch.map((d) async {
-          final res = await dioClient.request(
-            ApiConsts.getAllMyScheduleLessonCompleted,
-            DioMethod.get,
-            param: {'date': d},
-          );
-
-          final parsed = ApiResModel<List<LessonSessionModel>>.fromJson(
-            res.data,
-                (json) =>
-                (json as List)
-                    .map((e) => LessonSessionModel.fromJson(e))
-                    .toList(),
-          );
-
-          return (parsed.data ?? <LessonSessionModel>[])
-              .map((e) => e)
-              .toList();
-        }));
-
-        // Gộp batch lại
-        for (var list in results) {
-          allSessions.addAll(list);
-        }
-      }
-
-      return allSessions;
-    } catch (e) {
-      throw ServerException(err: e.toString());
-    }
-  }
 
   @override
   Future<List<AttendanceStudentModel>> getAllStudent({
@@ -227,8 +165,10 @@ class LessonRemoteDatasourceImpl implements LessonRemoteDatasource {
         },
       );
 
-      if (res.statusCode != 200) throw ServerException(
+      if (res.statusCode != 200) {
+        throw ServerException(
           err: 'Status code ${res.statusCode}');
+      }
 
       final data = res.data['data']['attendance'] as List;
       return data
@@ -280,4 +220,71 @@ class LessonRemoteDatasourceImpl implements LessonRemoteDatasource {
       throw ServerException(err: e.toString());
     }
   }
+
+  @override
+  Future<List<LessonSessionModel>> getAllClassesFromTeachingDays({
+    required int page,
+    required int limit,
+    required String status,
+  }) async {
+    try {
+      final res = await dioClient.request(
+        ApiConsts.getAllMyScheduleLessonCompleted,
+        DioMethod.get,
+        param: {
+          'page': page,
+          'limit': limit,
+          'status': status,
+        },
+      );
+
+      final parsed = ApiResModel<List<LessonSessionModel>>.fromJson(
+        res.data,
+            (json) => (json as List)
+            .map((e) => LessonSessionModel.fromJson(e))
+            .toList(),
+      );
+
+      return parsed.data ?? <LessonSessionModel>[];
+    } catch (e) {
+      throw ServerException(err: e.toString());
+    }
+  }
+
+  @override
+  Future<List<LessonSessionModel>> getClassByDate({
+    required String date,
+    required int page,
+    required int limit,
+    String? status,
+  }) async {
+    try {
+      final res = await dioClient.request(
+        ApiConsts.getAllMyScheduleLesson,
+        DioMethod.get,
+        param: {
+          'date': date,
+          'page': page,
+          'limit': limit,
+          'status': status,
+        },
+      );
+
+      if (res.statusCode != 200) {
+        throw ServerException(err: '');
+      }
+
+      final parsed = ApiResModel<List<LessonSessionModel>>.fromJson(
+        res.data,
+            (json) => (json as List)
+            .map((e) => LessonSessionModel.fromJson(e))
+            .toList(),
+      );
+
+      return parsed.data ?? [];
+    } catch (e) {
+      throw ServerException(err: e.toString());
+    }
+  }
+
 }

@@ -51,7 +51,6 @@ extension CourseLessonEventPatterns on CourseLessonEvent {
 
   @optionalTypeArgs
   TResult maybeMap<TResult extends Object?>({
-    TResult Function(GetAllCourseLesson value)? getAllCourseLesson,
     TResult Function(AddNewCourseLesson value)? addNewCourseLesson,
     TResult Function(UpdateCourseLesson value)? updateCourseLesson,
     TResult Function(GetDetailCourseLesson value)? getDetailCourseLesson,
@@ -59,8 +58,6 @@ extension CourseLessonEventPatterns on CourseLessonEvent {
   }) {
     final _that = this;
     switch (_that) {
-      case GetAllCourseLesson() when getAllCourseLesson != null:
-        return getAllCourseLesson(_that);
       case AddNewCourseLesson() when addNewCourseLesson != null:
         return addNewCourseLesson(_that);
       case UpdateCourseLesson() when updateCourseLesson != null:
@@ -87,7 +84,6 @@ extension CourseLessonEventPatterns on CourseLessonEvent {
 
   @optionalTypeArgs
   TResult map<TResult extends Object?>({
-    required TResult Function(GetAllCourseLesson value) getAllCourseLesson,
     required TResult Function(AddNewCourseLesson value) addNewCourseLesson,
     required TResult Function(UpdateCourseLesson value) updateCourseLesson,
     required TResult Function(GetDetailCourseLesson value)
@@ -95,8 +91,6 @@ extension CourseLessonEventPatterns on CourseLessonEvent {
   }) {
     final _that = this;
     switch (_that) {
-      case GetAllCourseLesson():
-        return getAllCourseLesson(_that);
       case AddNewCourseLesson():
         return addNewCourseLesson(_that);
       case UpdateCourseLesson():
@@ -122,15 +116,12 @@ extension CourseLessonEventPatterns on CourseLessonEvent {
 
   @optionalTypeArgs
   TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(GetAllCourseLesson value)? getAllCourseLesson,
     TResult? Function(AddNewCourseLesson value)? addNewCourseLesson,
     TResult? Function(UpdateCourseLesson value)? updateCourseLesson,
     TResult? Function(GetDetailCourseLesson value)? getDetailCourseLesson,
   }) {
     final _that = this;
     switch (_that) {
-      case GetAllCourseLesson() when getAllCourseLesson != null:
-        return getAllCourseLesson(_that);
       case AddNewCourseLesson() when addNewCourseLesson != null:
         return addNewCourseLesson(_that);
       case UpdateCourseLesson() when updateCourseLesson != null:
@@ -156,7 +147,6 @@ extension CourseLessonEventPatterns on CourseLessonEvent {
 
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? getAllCourseLesson,
     TResult Function(String title, List<HanziEntity> vocabularyIds)?
         addNewCourseLesson,
     TResult Function(int id, String title, List<HanziEntity> vocabularyIds)?
@@ -166,8 +156,6 @@ extension CourseLessonEventPatterns on CourseLessonEvent {
   }) {
     final _that = this;
     switch (_that) {
-      case GetAllCourseLesson() when getAllCourseLesson != null:
-        return getAllCourseLesson();
       case AddNewCourseLesson() when addNewCourseLesson != null:
         return addNewCourseLesson(_that.title, _that.vocabularyIds);
       case UpdateCourseLesson() when updateCourseLesson != null:
@@ -194,7 +182,6 @@ extension CourseLessonEventPatterns on CourseLessonEvent {
 
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function() getAllCourseLesson,
     required TResult Function(String title, List<HanziEntity> vocabularyIds)
         addNewCourseLesson,
     required TResult Function(
@@ -204,8 +191,6 @@ extension CourseLessonEventPatterns on CourseLessonEvent {
   }) {
     final _that = this;
     switch (_that) {
-      case GetAllCourseLesson():
-        return getAllCourseLesson();
       case AddNewCourseLesson():
         return addNewCourseLesson(_that.title, _that.vocabularyIds);
       case UpdateCourseLesson():
@@ -231,7 +216,6 @@ extension CourseLessonEventPatterns on CourseLessonEvent {
 
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? getAllCourseLesson,
     TResult? Function(String title, List<HanziEntity> vocabularyIds)?
         addNewCourseLesson,
     TResult? Function(int id, String title, List<HanziEntity> vocabularyIds)?
@@ -240,8 +224,6 @@ extension CourseLessonEventPatterns on CourseLessonEvent {
   }) {
     final _that = this;
     switch (_that) {
-      case GetAllCourseLesson() when getAllCourseLesson != null:
-        return getAllCourseLesson();
       case AddNewCourseLesson() when addNewCourseLesson != null:
         return addNewCourseLesson(_that.title, _that.vocabularyIds);
       case UpdateCourseLesson() when updateCourseLesson != null:
@@ -251,26 +233,6 @@ extension CourseLessonEventPatterns on CourseLessonEvent {
       case _:
         return null;
     }
-  }
-}
-
-/// @nodoc
-
-class GetAllCourseLesson implements CourseLessonEvent {
-  const GetAllCourseLesson();
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is GetAllCourseLesson);
-  }
-
-  @override
-  int get hashCode => runtimeType.hashCode;
-
-  @override
-  String toString() {
-    return 'CourseLessonEvent.getAllCourseLesson()';
   }
 }
 
@@ -511,7 +473,6 @@ class _$GetDetailCourseLessonCopyWithImpl<$Res>
 /// @nodoc
 mixin _$CourseLessonState {
   bool get isLoading;
-  List<CourseLessonEntity> get courseLessonList;
   CourseLessonEntity? get detailCourseLesson;
   Failure? get failure;
   bool get success;
@@ -531,8 +492,6 @@ mixin _$CourseLessonState {
             other is CourseLessonState &&
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
-            const DeepCollectionEquality()
-                .equals(other.courseLessonList, courseLessonList) &&
             (identical(other.detailCourseLesson, detailCourseLesson) ||
                 other.detailCourseLesson == detailCourseLesson) &&
             (identical(other.failure, failure) || other.failure == failure) &&
@@ -540,17 +499,12 @@ mixin _$CourseLessonState {
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      isLoading,
-      const DeepCollectionEquality().hash(courseLessonList),
-      detailCourseLesson,
-      failure,
-      success);
+  int get hashCode =>
+      Object.hash(runtimeType, isLoading, detailCourseLesson, failure, success);
 
   @override
   String toString() {
-    return 'CourseLessonState(isLoading: $isLoading, courseLessonList: $courseLessonList, detailCourseLesson: $detailCourseLesson, failure: $failure, success: $success)';
+    return 'CourseLessonState(isLoading: $isLoading, detailCourseLesson: $detailCourseLesson, failure: $failure, success: $success)';
   }
 }
 
@@ -562,7 +516,6 @@ abstract mixin class $CourseLessonStateCopyWith<$Res> {
   @useResult
   $Res call(
       {bool isLoading,
-      List<CourseLessonEntity> courseLessonList,
       CourseLessonEntity? detailCourseLesson,
       Failure? failure,
       bool success});
@@ -582,7 +535,6 @@ class _$CourseLessonStateCopyWithImpl<$Res>
   @override
   $Res call({
     Object? isLoading = null,
-    Object? courseLessonList = null,
     Object? detailCourseLesson = freezed,
     Object? failure = freezed,
     Object? success = null,
@@ -592,10 +544,6 @@ class _$CourseLessonStateCopyWithImpl<$Res>
           ? _self.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
               as bool,
-      courseLessonList: null == courseLessonList
-          ? _self.courseLessonList
-          : courseLessonList // ignore: cast_nullable_to_non_nullable
-              as List<CourseLessonEntity>,
       detailCourseLesson: freezed == detailCourseLesson
           ? _self.detailCourseLesson
           : detailCourseLesson // ignore: cast_nullable_to_non_nullable
@@ -703,20 +651,16 @@ extension CourseLessonStatePatterns on CourseLessonState {
 
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>(
-    TResult Function(
-            bool isLoading,
-            List<CourseLessonEntity> courseLessonList,
-            CourseLessonEntity? detailCourseLesson,
-            Failure? failure,
-            bool success)?
+    TResult Function(bool isLoading, CourseLessonEntity? detailCourseLesson,
+            Failure? failure, bool success)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _CourseLessonState() when $default != null:
-        return $default(_that.isLoading, _that.courseLessonList,
-            _that.detailCourseLesson, _that.failure, _that.success);
+        return $default(_that.isLoading, _that.detailCourseLesson,
+            _that.failure, _that.success);
       case _:
         return orElse();
     }
@@ -737,19 +681,15 @@ extension CourseLessonStatePatterns on CourseLessonState {
 
   @optionalTypeArgs
   TResult when<TResult extends Object?>(
-    TResult Function(
-            bool isLoading,
-            List<CourseLessonEntity> courseLessonList,
-            CourseLessonEntity? detailCourseLesson,
-            Failure? failure,
-            bool success)
+    TResult Function(bool isLoading, CourseLessonEntity? detailCourseLesson,
+            Failure? failure, bool success)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _CourseLessonState():
-        return $default(_that.isLoading, _that.courseLessonList,
-            _that.detailCourseLesson, _that.failure, _that.success);
+        return $default(_that.isLoading, _that.detailCourseLesson,
+            _that.failure, _that.success);
     }
   }
 
@@ -767,19 +707,15 @@ extension CourseLessonStatePatterns on CourseLessonState {
 
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>(
-    TResult? Function(
-            bool isLoading,
-            List<CourseLessonEntity> courseLessonList,
-            CourseLessonEntity? detailCourseLesson,
-            Failure? failure,
-            bool success)?
+    TResult? Function(bool isLoading, CourseLessonEntity? detailCourseLesson,
+            Failure? failure, bool success)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _CourseLessonState() when $default != null:
-        return $default(_that.isLoading, _that.courseLessonList,
-            _that.detailCourseLesson, _that.failure, _that.success);
+        return $default(_that.isLoading, _that.detailCourseLesson,
+            _that.failure, _that.success);
       case _:
         return null;
     }
@@ -791,25 +727,13 @@ extension CourseLessonStatePatterns on CourseLessonState {
 class _CourseLessonState implements CourseLessonState {
   const _CourseLessonState(
       {this.isLoading = false,
-      final List<CourseLessonEntity> courseLessonList = const [],
       this.detailCourseLesson,
       this.failure,
-      this.success = false})
-      : _courseLessonList = courseLessonList;
+      this.success = false});
 
   @override
   @JsonKey()
   final bool isLoading;
-  final List<CourseLessonEntity> _courseLessonList;
-  @override
-  @JsonKey()
-  List<CourseLessonEntity> get courseLessonList {
-    if (_courseLessonList is EqualUnmodifiableListView)
-      return _courseLessonList;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_courseLessonList);
-  }
-
   @override
   final CourseLessonEntity? detailCourseLesson;
   @override
@@ -833,8 +757,6 @@ class _CourseLessonState implements CourseLessonState {
             other is _CourseLessonState &&
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
-            const DeepCollectionEquality()
-                .equals(other._courseLessonList, _courseLessonList) &&
             (identical(other.detailCourseLesson, detailCourseLesson) ||
                 other.detailCourseLesson == detailCourseLesson) &&
             (identical(other.failure, failure) || other.failure == failure) &&
@@ -842,17 +764,12 @@ class _CourseLessonState implements CourseLessonState {
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      isLoading,
-      const DeepCollectionEquality().hash(_courseLessonList),
-      detailCourseLesson,
-      failure,
-      success);
+  int get hashCode =>
+      Object.hash(runtimeType, isLoading, detailCourseLesson, failure, success);
 
   @override
   String toString() {
-    return 'CourseLessonState(isLoading: $isLoading, courseLessonList: $courseLessonList, detailCourseLesson: $detailCourseLesson, failure: $failure, success: $success)';
+    return 'CourseLessonState(isLoading: $isLoading, detailCourseLesson: $detailCourseLesson, failure: $failure, success: $success)';
   }
 }
 
@@ -866,7 +783,6 @@ abstract mixin class _$CourseLessonStateCopyWith<$Res>
   @useResult
   $Res call(
       {bool isLoading,
-      List<CourseLessonEntity> courseLessonList,
       CourseLessonEntity? detailCourseLesson,
       Failure? failure,
       bool success});
@@ -886,7 +802,6 @@ class __$CourseLessonStateCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   $Res call({
     Object? isLoading = null,
-    Object? courseLessonList = null,
     Object? detailCourseLesson = freezed,
     Object? failure = freezed,
     Object? success = null,
@@ -896,10 +811,6 @@ class __$CourseLessonStateCopyWithImpl<$Res>
           ? _self.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
               as bool,
-      courseLessonList: null == courseLessonList
-          ? _self._courseLessonList
-          : courseLessonList // ignore: cast_nullable_to_non_nullable
-              as List<CourseLessonEntity>,
       detailCourseLesson: freezed == detailCourseLesson
           ? _self.detailCourseLesson
           : detailCourseLesson // ignore: cast_nullable_to_non_nullable

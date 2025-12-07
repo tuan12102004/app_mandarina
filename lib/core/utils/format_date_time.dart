@@ -32,3 +32,12 @@ String formatLessonTime(String timeStr) {
     int.parse(parts[1]),
   ));
 }
+String removeDiacritics(String str) {
+  const withDiacritics = 'ÀÁÂÃÄÅàáâãäåĂăĄąÈÉÊËèéêëÌÍÎÏìíîïÒÓÔÕÖØòóôõöøÙÚÛÜùúûüÝýÿÑñÇç';
+  const withoutDiacritics = 'AAAAAAaaaaaaAaAaEEEEeeeeIIIIiiiiOOOOOOooooooUUUUuuuuYyyNnCc';
+
+  for (int i = 0; i < withDiacritics.length; i++) {
+    str = str.replaceAll(withDiacritics[i], withoutDiacritics[i]);
+  }
+  return str;
+}

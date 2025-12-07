@@ -1,7 +1,7 @@
-import 'package:app_madarin_3081_staff/feature/lesson/data/models/lesson_model/lesson_model.dart';
+import 'package:app_madarin_3081_staff/feature/course_lessons/data/model/course_lesson_model/course_lesson_model.dart';
 import 'package:app_madarin_3081_staff/feature/lesson/domain/entities/lesson_session_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../../../domain/entities/lesson_entity.dart';
+import '../../../../course_lessons/domain/entities/course_lesson_entity.dart';
 import '../classroom_model/classroom_model.dart';
 
 part 'lesson_session_model.freezed.dart';
@@ -21,7 +21,7 @@ sealed class LessonSessionModel with _$LessonSessionModel {
     @JsonKey(name: 'present_students') int? presentStudents,
     @JsonKey(name: 'absent_students') int? absentStudents,
     ClassroomModel? classroom,
-    List<LessonModel>? lessons,
+    List<CourseLessonModel>? lessons,
     @JsonKey(name: 'exercise_file') String? exerciseFile,
     @JsonKey(name: 'video_file') String? videoFile,
     String? note,
@@ -34,7 +34,7 @@ sealed class LessonSessionModel with _$LessonSessionModel {
 extension LessonSessionModelX on LessonSessionModel {
   LessonSessionEntity get toEntity {
     return LessonSessionEntity(
-      id: id,
+      id: id!,
       date: date != null ? DateTime.tryParse(date!) : null,
       start: start,
       end: end,
@@ -45,7 +45,7 @@ extension LessonSessionModelX on LessonSessionModel {
       absentStudents: absentStudents,
       classroom: classroom?.toEntity,
       lessons: lessons
-          ?.map((e) => LessonEntity(
+          ?.map((e) => CourseLessonEntity(
                 id: e.id,
                 title: e.title,
               ))

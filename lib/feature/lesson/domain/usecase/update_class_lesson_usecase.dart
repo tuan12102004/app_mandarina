@@ -1,8 +1,7 @@
+import 'package:app_madarin_3081_staff/feature/course_lessons/domain/entities/course_lesson_entity.dart';
 import 'package:dartz/dartz.dart';
-
 import '../../../../core/errors/failure.dart';
 import '../../../../core/usecase/usecase.dart';
-import '../entities/lesson_entity.dart';
 import '../repos/lesson_repository.dart';
 
 class UpdateClassLessonParams {
@@ -10,7 +9,7 @@ class UpdateClassLessonParams {
   final String? exerciseFileName;
   final String? videoFileName;
   final String? note;
-  final List<LessonEntity>? lessonIds;
+  final List<CourseLessonEntity>? lessonIds;
 
   UpdateClassLessonParams({
     required this.id,

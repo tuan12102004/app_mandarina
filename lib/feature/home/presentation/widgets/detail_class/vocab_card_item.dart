@@ -39,7 +39,7 @@ class VocabCardItem extends StatelessWidget {
                       text: 'Bính âm: ',
                       style: Theme.of(context).textTheme.bodyMedium),
                   TextSpan(
-                      text: vocabItem.pinyin!,
+                      text: vocabItem.pinyin ?? 'Chưa có',
                       style: Theme.of(context)
                           .textTheme
                           .bodyMedium
@@ -52,7 +52,7 @@ class VocabCardItem extends StatelessWidget {
                       text: 'Nghĩa tiếng việt: ',
                       style: Theme.of(context).textTheme.bodyMedium),
                   TextSpan(
-                      text: vocabItem.meaning!,
+                      text: vocabItem.meaning ?? 'Chưa có',
                       style: Theme.of(context)
                           .textTheme
                           .bodyMedium
@@ -66,7 +66,7 @@ class VocabCardItem extends StatelessWidget {
                         text: 'Bộ: ',
                         style: Theme.of(context).textTheme.bodyMedium),
                     TextSpan(
-                        text: vocabItem.radical!,
+                        text: vocabItem.radical ?? 'Chưa có',
                         style: Theme.of(context)
                             .textTheme
                             .bodyMedium
@@ -79,7 +79,7 @@ class VocabCardItem extends StatelessWidget {
                         text: 'Số nét: ',
                         style: Theme.of(context).textTheme.bodyMedium),
                     TextSpan(
-                        text: vocabItem.strokeCount!.toString(),
+                        text: vocabItem.strokeCount?.toString() ?? 'chưa có',
                         style: Theme.of(context)
                             .textTheme
                             .bodyMedium
@@ -93,7 +93,7 @@ class VocabCardItem extends StatelessWidget {
                       text: 'Lục thư: ',
                       style: Theme.of(context).textTheme.bodyMedium),
                   TextSpan(
-                      text: vocabItem.liushuCategory!,
+                      text: vocabItem.liushuCategory ?? 'Chưa có',
                       style: Theme.of(context)
                           .textTheme
                           .bodyMedium

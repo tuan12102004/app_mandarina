@@ -30,9 +30,12 @@ class CourseLessonsRepositoryImpl implements CourseLessonsRepository {
   }
 
   @override
-  Future<Either<Failure, List<CourseLessonEntity>>> getAllCourseLesson() async {
+  Future<Either<Failure, List<CourseLessonEntity>>> getAllCourseLesson({required int limit, required int page}) async {
     try {
-      final result = await courseLessonRemoteDatasource.getAllCourseLesson();
+      final result = await courseLessonRemoteDatasource.getAllCourseLesson(
+        limit: limit,
+        page: page,
+      );
       return Right(result.map((e) => e.toEntity).toList());
     } catch (e) {
       return Left(Failure(err: e.toString()));

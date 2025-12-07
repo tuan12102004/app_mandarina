@@ -1,21 +1,25 @@
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
+import 'package:app_madarin_3081_staff/feature/course_lessons/domain/entities/course_lesson_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../lesson/domain/entities/lesson_entity.dart';
 
 class LessonList extends StatelessWidget {
-  final List<LessonEntity> lessons;
+  final List<CourseLessonEntity> lessons;
   final VoidCallback? onAddLesson;
-  final Function(LessonEntity lesson, int index)? onLessonTapped;
+  final Function(CourseLessonEntity lesson, int index)? onLessonTapped;
+  final bool? showIconAndButton;
+  final void Function(int index)? onRemoveLesson;
+
 
   const LessonList({
     super.key,
     required this.lessons,
     this.onAddLesson,
-    this.onLessonTapped,
+    this.showIconAndButton = true,
+    this.onLessonTapped, this.onRemoveLesson,
   });
 
   @override
@@ -39,11 +43,13 @@ class LessonList extends StatelessWidget {
                       if (onLessonTapped != null) {
                         onLessonTapped!(lesson, index);
                       }
-                      context.push(
-                        '/home/detail-class/detail-lesson',
+                      context.pushNamed(
+                        'detail-lesson',
                         extra: {
                           'lesson': lesson,
-                          'showSaveButton': false,
+                          'index': index,
+                          'showSaveButton' : showIconAndButton,
+                          'onRemoveLesson': onRemoveLesson
                         },
                       );
                     },

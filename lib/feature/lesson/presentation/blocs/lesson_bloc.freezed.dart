@@ -50,8 +50,6 @@ extension LessonEventPatterns on LessonEvent {
 
   @optionalTypeArgs
   TResult maybeMap<TResult extends Object?>({
-    TResult Function(GetTodayClass value)? getTodayClass,
-    TResult Function(GetAllCompletedClass value)? getAllCompletedClass,
     TResult Function(GetAllStudent value)? getAllStudent,
     TResult Function(SaveAttendance value)? saveAttendance,
     TResult Function(UpdateLesson value)? updateLesson,
@@ -62,10 +60,6 @@ extension LessonEventPatterns on LessonEvent {
   }) {
     final _that = this;
     switch (_that) {
-      case GetTodayClass() when getTodayClass != null:
-        return getTodayClass(_that);
-      case GetAllCompletedClass() when getAllCompletedClass != null:
-        return getAllCompletedClass(_that);
       case GetAllStudent() when getAllStudent != null:
         return getAllStudent(_that);
       case SaveAttendance() when saveAttendance != null:
@@ -98,8 +92,6 @@ extension LessonEventPatterns on LessonEvent {
 
   @optionalTypeArgs
   TResult map<TResult extends Object?>({
-    required TResult Function(GetTodayClass value) getTodayClass,
-    required TResult Function(GetAllCompletedClass value) getAllCompletedClass,
     required TResult Function(GetAllStudent value) getAllStudent,
     required TResult Function(SaveAttendance value) saveAttendance,
     required TResult Function(UpdateLesson value) updateLesson,
@@ -110,10 +102,6 @@ extension LessonEventPatterns on LessonEvent {
   }) {
     final _that = this;
     switch (_that) {
-      case GetTodayClass():
-        return getTodayClass(_that);
-      case GetAllCompletedClass():
-        return getAllCompletedClass(_that);
       case GetAllStudent():
         return getAllStudent(_that);
       case SaveAttendance():
@@ -145,8 +133,6 @@ extension LessonEventPatterns on LessonEvent {
 
   @optionalTypeArgs
   TResult? mapOrNull<TResult extends Object?>({
-    TResult? Function(GetTodayClass value)? getTodayClass,
-    TResult? Function(GetAllCompletedClass value)? getAllCompletedClass,
     TResult? Function(GetAllStudent value)? getAllStudent,
     TResult? Function(SaveAttendance value)? saveAttendance,
     TResult? Function(UpdateLesson value)? updateLesson,
@@ -156,10 +142,6 @@ extension LessonEventPatterns on LessonEvent {
   }) {
     final _that = this;
     switch (_that) {
-      case GetTodayClass() when getTodayClass != null:
-        return getTodayClass(_that);
-      case GetAllCompletedClass() when getAllCompletedClass != null:
-        return getAllCompletedClass(_that);
       case GetAllStudent() when getAllStudent != null:
         return getAllStudent(_that);
       case SaveAttendance() when saveAttendance != null:
@@ -191,13 +173,15 @@ extension LessonEventPatterns on LessonEvent {
 
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function(String date)? getTodayClass,
-    TResult Function()? getAllCompletedClass,
     TResult Function(String? status, String? search, int id)? getAllStudent,
     TResult Function(int classId, List<AttendanceStudentEntity> students)?
         saveAttendance,
-    TResult Function(int lessonId, String? exerciseFileName,
-            String? videoFileName, String? note, List<LessonEntity>? lessonIds)?
+    TResult Function(
+            int lessonId,
+            String? exerciseFileName,
+            String? videoFileName,
+            String? note,
+            List<CourseLessonEntity>? lessonIds)?
         updateLesson,
     TResult Function(int id)? getDetailLesson,
     TResult Function()? getWeeklyClassroomStats,
@@ -206,10 +190,6 @@ extension LessonEventPatterns on LessonEvent {
   }) {
     final _that = this;
     switch (_that) {
-      case GetTodayClass() when getTodayClass != null:
-        return getTodayClass(_that.date);
-      case GetAllCompletedClass() when getAllCompletedClass != null:
-        return getAllCompletedClass();
       case GetAllStudent() when getAllStudent != null:
         return getAllStudent(_that.status, _that.search, _that.id);
       case SaveAttendance() when saveAttendance != null:
@@ -243,15 +223,17 @@ extension LessonEventPatterns on LessonEvent {
 
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function(String date) getTodayClass,
-    required TResult Function() getAllCompletedClass,
     required TResult Function(String? status, String? search, int id)
         getAllStudent,
     required TResult Function(
             int classId, List<AttendanceStudentEntity> students)
         saveAttendance,
-    required TResult Function(int lessonId, String? exerciseFileName,
-            String? videoFileName, String? note, List<LessonEntity>? lessonIds)
+    required TResult Function(
+            int lessonId,
+            String? exerciseFileName,
+            String? videoFileName,
+            String? note,
+            List<CourseLessonEntity>? lessonIds)
         updateLesson,
     required TResult Function(int id) getDetailLesson,
     required TResult Function() getWeeklyClassroomStats,
@@ -259,10 +241,6 @@ extension LessonEventPatterns on LessonEvent {
   }) {
     final _that = this;
     switch (_that) {
-      case GetTodayClass():
-        return getTodayClass(_that.date);
-      case GetAllCompletedClass():
-        return getAllCompletedClass();
       case GetAllStudent():
         return getAllStudent(_that.status, _that.search, _that.id);
       case SaveAttendance():
@@ -295,13 +273,15 @@ extension LessonEventPatterns on LessonEvent {
 
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function(String date)? getTodayClass,
-    TResult? Function()? getAllCompletedClass,
     TResult? Function(String? status, String? search, int id)? getAllStudent,
     TResult? Function(int classId, List<AttendanceStudentEntity> students)?
         saveAttendance,
-    TResult? Function(int lessonId, String? exerciseFileName,
-            String? videoFileName, String? note, List<LessonEntity>? lessonIds)?
+    TResult? Function(
+            int lessonId,
+            String? exerciseFileName,
+            String? videoFileName,
+            String? note,
+            List<CourseLessonEntity>? lessonIds)?
         updateLesson,
     TResult? Function(int id)? getDetailLesson,
     TResult? Function()? getWeeklyClassroomStats,
@@ -309,10 +289,6 @@ extension LessonEventPatterns on LessonEvent {
   }) {
     final _that = this;
     switch (_that) {
-      case GetTodayClass() when getTodayClass != null:
-        return getTodayClass(_that.date);
-      case GetAllCompletedClass() when getAllCompletedClass != null:
-        return getAllCompletedClass();
       case GetAllStudent() when getAllStudent != null:
         return getAllStudent(_that.status, _that.search, _that.id);
       case SaveAttendance() when saveAttendance != null:
@@ -329,90 +305,6 @@ extension LessonEventPatterns on LessonEvent {
       case _:
         return null;
     }
-  }
-}
-
-/// @nodoc
-
-class GetTodayClass implements LessonEvent {
-  const GetTodayClass({required this.date});
-
-  final String date;
-
-  /// Create a copy of LessonEvent
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
-  @pragma('vm:prefer-inline')
-  $GetTodayClassCopyWith<GetTodayClass> get copyWith =>
-      _$GetTodayClassCopyWithImpl<GetTodayClass>(this, _$identity);
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is GetTodayClass &&
-            (identical(other.date, date) || other.date == date));
-  }
-
-  @override
-  int get hashCode => Object.hash(runtimeType, date);
-
-  @override
-  String toString() {
-    return 'LessonEvent.getTodayClass(date: $date)';
-  }
-}
-
-/// @nodoc
-abstract mixin class $GetTodayClassCopyWith<$Res>
-    implements $LessonEventCopyWith<$Res> {
-  factory $GetTodayClassCopyWith(
-          GetTodayClass value, $Res Function(GetTodayClass) _then) =
-      _$GetTodayClassCopyWithImpl;
-  @useResult
-  $Res call({String date});
-}
-
-/// @nodoc
-class _$GetTodayClassCopyWithImpl<$Res>
-    implements $GetTodayClassCopyWith<$Res> {
-  _$GetTodayClassCopyWithImpl(this._self, this._then);
-
-  final GetTodayClass _self;
-  final $Res Function(GetTodayClass) _then;
-
-  /// Create a copy of LessonEvent
-  /// with the given fields replaced by the non-null parameter values.
-  @pragma('vm:prefer-inline')
-  $Res call({
-    Object? date = null,
-  }) {
-    return _then(GetTodayClass(
-      date: null == date
-          ? _self.date
-          : date // ignore: cast_nullable_to_non_nullable
-              as String,
-    ));
-  }
-}
-
-/// @nodoc
-
-class GetAllCompletedClass implements LessonEvent {
-  const GetAllCompletedClass();
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is GetAllCompletedClass);
-  }
-
-  @override
-  int get hashCode => runtimeType.hashCode;
-
-  @override
-  String toString() {
-    return 'LessonEvent.getAllCompletedClass()';
   }
 }
 
@@ -583,15 +475,15 @@ class UpdateLesson implements LessonEvent {
       this.exerciseFileName,
       this.videoFileName,
       this.note,
-      final List<LessonEntity>? lessonIds})
+      final List<CourseLessonEntity>? lessonIds})
       : _lessonIds = lessonIds;
 
   final int lessonId;
   final String? exerciseFileName;
   final String? videoFileName;
   final String? note;
-  final List<LessonEntity>? _lessonIds;
-  List<LessonEntity>? get lessonIds {
+  final List<CourseLessonEntity>? _lessonIds;
+  List<CourseLessonEntity>? get lessonIds {
     final value = _lessonIds;
     if (value == null) return null;
     if (_lessonIds is EqualUnmodifiableListView) return _lessonIds;
@@ -644,7 +536,7 @@ abstract mixin class $UpdateLessonCopyWith<$Res>
       String? exerciseFileName,
       String? videoFileName,
       String? note,
-      List<LessonEntity>? lessonIds});
+      List<CourseLessonEntity>? lessonIds});
 }
 
 /// @nodoc
@@ -684,7 +576,7 @@ class _$UpdateLessonCopyWithImpl<$Res> implements $UpdateLessonCopyWith<$Res> {
       lessonIds: freezed == lessonIds
           ? _self._lessonIds
           : lessonIds // ignore: cast_nullable_to_non_nullable
-              as List<LessonEntity>?,
+              as List<CourseLessonEntity>?,
     ));
   }
 }
@@ -848,14 +740,13 @@ class _$UpdateClassStatusCopyWithImpl<$Res>
 /// @nodoc
 mixin _$LessonState {
   bool get isLoading;
+  bool get isDashboardLoading;
   bool get updateClassSuccess;
   bool get updateClassStatusSuccess;
   bool get saveAttendanceSuccess;
   Failure? get failure;
   LessonSessionEntity? get lessonSessionEntity;
   DashboardPendingEntity? get dashboardPendingEntity;
-  List<LessonSessionEntity> get todayClassList;
-  List<LessonSessionEntity> get completedClassList;
   List<AttendanceStudentEntity> get student;
 
   /// Create a copy of LessonState
@@ -872,6 +763,8 @@ mixin _$LessonState {
             other is LessonState &&
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
+            (identical(other.isDashboardLoading, isDashboardLoading) ||
+                other.isDashboardLoading == isDashboardLoading) &&
             (identical(other.updateClassSuccess, updateClassSuccess) ||
                 other.updateClassSuccess == updateClassSuccess) &&
             (identical(
@@ -884,10 +777,6 @@ mixin _$LessonState {
                 other.lessonSessionEntity == lessonSessionEntity) &&
             (identical(other.dashboardPendingEntity, dashboardPendingEntity) ||
                 other.dashboardPendingEntity == dashboardPendingEntity) &&
-            const DeepCollectionEquality()
-                .equals(other.todayClassList, todayClassList) &&
-            const DeepCollectionEquality()
-                .equals(other.completedClassList, completedClassList) &&
             const DeepCollectionEquality().equals(other.student, student));
   }
 
@@ -895,19 +784,18 @@ mixin _$LessonState {
   int get hashCode => Object.hash(
       runtimeType,
       isLoading,
+      isDashboardLoading,
       updateClassSuccess,
       updateClassStatusSuccess,
       saveAttendanceSuccess,
       failure,
       lessonSessionEntity,
       dashboardPendingEntity,
-      const DeepCollectionEquality().hash(todayClassList),
-      const DeepCollectionEquality().hash(completedClassList),
       const DeepCollectionEquality().hash(student));
 
   @override
   String toString() {
-    return 'LessonState(isLoading: $isLoading, updateClassSuccess: $updateClassSuccess, updateClassStatusSuccess: $updateClassStatusSuccess, saveAttendanceSuccess: $saveAttendanceSuccess, failure: $failure, lessonSessionEntity: $lessonSessionEntity, dashboardPendingEntity: $dashboardPendingEntity, todayClassList: $todayClassList, completedClassList: $completedClassList, student: $student)';
+    return 'LessonState(isLoading: $isLoading, isDashboardLoading: $isDashboardLoading, updateClassSuccess: $updateClassSuccess, updateClassStatusSuccess: $updateClassStatusSuccess, saveAttendanceSuccess: $saveAttendanceSuccess, failure: $failure, lessonSessionEntity: $lessonSessionEntity, dashboardPendingEntity: $dashboardPendingEntity, student: $student)';
   }
 }
 
@@ -919,14 +807,13 @@ abstract mixin class $LessonStateCopyWith<$Res> {
   @useResult
   $Res call(
       {bool isLoading,
+      bool isDashboardLoading,
       bool updateClassSuccess,
       bool updateClassStatusSuccess,
       bool saveAttendanceSuccess,
       Failure? failure,
       LessonSessionEntity? lessonSessionEntity,
       DashboardPendingEntity? dashboardPendingEntity,
-      List<LessonSessionEntity> todayClassList,
-      List<LessonSessionEntity> completedClassList,
       List<AttendanceStudentEntity> student});
 }
 
@@ -943,20 +830,23 @@ class _$LessonStateCopyWithImpl<$Res> implements $LessonStateCopyWith<$Res> {
   @override
   $Res call({
     Object? isLoading = null,
+    Object? isDashboardLoading = null,
     Object? updateClassSuccess = null,
     Object? updateClassStatusSuccess = null,
     Object? saveAttendanceSuccess = null,
     Object? failure = freezed,
     Object? lessonSessionEntity = freezed,
     Object? dashboardPendingEntity = freezed,
-    Object? todayClassList = null,
-    Object? completedClassList = null,
     Object? student = null,
   }) {
     return _then(_self.copyWith(
       isLoading: null == isLoading
           ? _self.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isDashboardLoading: null == isDashboardLoading
+          ? _self.isDashboardLoading
+          : isDashboardLoading // ignore: cast_nullable_to_non_nullable
               as bool,
       updateClassSuccess: null == updateClassSuccess
           ? _self.updateClassSuccess
@@ -982,14 +872,6 @@ class _$LessonStateCopyWithImpl<$Res> implements $LessonStateCopyWith<$Res> {
           ? _self.dashboardPendingEntity
           : dashboardPendingEntity // ignore: cast_nullable_to_non_nullable
               as DashboardPendingEntity?,
-      todayClassList: null == todayClassList
-          ? _self.todayClassList
-          : todayClassList // ignore: cast_nullable_to_non_nullable
-              as List<LessonSessionEntity>,
-      completedClassList: null == completedClassList
-          ? _self.completedClassList
-          : completedClassList // ignore: cast_nullable_to_non_nullable
-              as List<LessonSessionEntity>,
       student: null == student
           ? _self.student
           : student // ignore: cast_nullable_to_non_nullable
@@ -1091,14 +973,13 @@ extension LessonStatePatterns on LessonState {
   TResult maybeWhen<TResult extends Object?>(
     TResult Function(
             bool isLoading,
+            bool isDashboardLoading,
             bool updateClassSuccess,
             bool updateClassStatusSuccess,
             bool saveAttendanceSuccess,
             Failure? failure,
             LessonSessionEntity? lessonSessionEntity,
             DashboardPendingEntity? dashboardPendingEntity,
-            List<LessonSessionEntity> todayClassList,
-            List<LessonSessionEntity> completedClassList,
             List<AttendanceStudentEntity> student)?
         $default, {
     required TResult orElse(),
@@ -1108,14 +989,13 @@ extension LessonStatePatterns on LessonState {
       case _LessonState() when $default != null:
         return $default(
             _that.isLoading,
+            _that.isDashboardLoading,
             _that.updateClassSuccess,
             _that.updateClassStatusSuccess,
             _that.saveAttendanceSuccess,
             _that.failure,
             _that.lessonSessionEntity,
             _that.dashboardPendingEntity,
-            _that.todayClassList,
-            _that.completedClassList,
             _that.student);
       case _:
         return orElse();
@@ -1139,14 +1019,13 @@ extension LessonStatePatterns on LessonState {
   TResult when<TResult extends Object?>(
     TResult Function(
             bool isLoading,
+            bool isDashboardLoading,
             bool updateClassSuccess,
             bool updateClassStatusSuccess,
             bool saveAttendanceSuccess,
             Failure? failure,
             LessonSessionEntity? lessonSessionEntity,
             DashboardPendingEntity? dashboardPendingEntity,
-            List<LessonSessionEntity> todayClassList,
-            List<LessonSessionEntity> completedClassList,
             List<AttendanceStudentEntity> student)
         $default,
   ) {
@@ -1155,14 +1034,13 @@ extension LessonStatePatterns on LessonState {
       case _LessonState():
         return $default(
             _that.isLoading,
+            _that.isDashboardLoading,
             _that.updateClassSuccess,
             _that.updateClassStatusSuccess,
             _that.saveAttendanceSuccess,
             _that.failure,
             _that.lessonSessionEntity,
             _that.dashboardPendingEntity,
-            _that.todayClassList,
-            _that.completedClassList,
             _that.student);
     }
   }
@@ -1183,14 +1061,13 @@ extension LessonStatePatterns on LessonState {
   TResult? whenOrNull<TResult extends Object?>(
     TResult? Function(
             bool isLoading,
+            bool isDashboardLoading,
             bool updateClassSuccess,
             bool updateClassStatusSuccess,
             bool saveAttendanceSuccess,
             Failure? failure,
             LessonSessionEntity? lessonSessionEntity,
             DashboardPendingEntity? dashboardPendingEntity,
-            List<LessonSessionEntity> todayClassList,
-            List<LessonSessionEntity> completedClassList,
             List<AttendanceStudentEntity> student)?
         $default,
   ) {
@@ -1199,14 +1076,13 @@ extension LessonStatePatterns on LessonState {
       case _LessonState() when $default != null:
         return $default(
             _that.isLoading,
+            _that.isDashboardLoading,
             _that.updateClassSuccess,
             _that.updateClassStatusSuccess,
             _that.saveAttendanceSuccess,
             _that.failure,
             _that.lessonSessionEntity,
             _that.dashboardPendingEntity,
-            _that.todayClassList,
-            _that.completedClassList,
             _that.student);
       case _:
         return null;
@@ -1219,22 +1095,22 @@ extension LessonStatePatterns on LessonState {
 class _LessonState implements LessonState {
   const _LessonState(
       {this.isLoading = false,
+      this.isDashboardLoading = false,
       this.updateClassSuccess = false,
       this.updateClassStatusSuccess = false,
       this.saveAttendanceSuccess = false,
       this.failure,
       this.lessonSessionEntity,
       this.dashboardPendingEntity,
-      final List<LessonSessionEntity> todayClassList = const [],
-      final List<LessonSessionEntity> completedClassList = const [],
       final List<AttendanceStudentEntity> student = const []})
-      : _todayClassList = todayClassList,
-        _completedClassList = completedClassList,
-        _student = student;
+      : _student = student;
 
   @override
   @JsonKey()
   final bool isLoading;
+  @override
+  @JsonKey()
+  final bool isDashboardLoading;
   @override
   @JsonKey()
   final bool updateClassSuccess;
@@ -1250,25 +1126,6 @@ class _LessonState implements LessonState {
   final LessonSessionEntity? lessonSessionEntity;
   @override
   final DashboardPendingEntity? dashboardPendingEntity;
-  final List<LessonSessionEntity> _todayClassList;
-  @override
-  @JsonKey()
-  List<LessonSessionEntity> get todayClassList {
-    if (_todayClassList is EqualUnmodifiableListView) return _todayClassList;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_todayClassList);
-  }
-
-  final List<LessonSessionEntity> _completedClassList;
-  @override
-  @JsonKey()
-  List<LessonSessionEntity> get completedClassList {
-    if (_completedClassList is EqualUnmodifiableListView)
-      return _completedClassList;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(_completedClassList);
-  }
-
   final List<AttendanceStudentEntity> _student;
   @override
   @JsonKey()
@@ -1293,6 +1150,8 @@ class _LessonState implements LessonState {
             other is _LessonState &&
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
+            (identical(other.isDashboardLoading, isDashboardLoading) ||
+                other.isDashboardLoading == isDashboardLoading) &&
             (identical(other.updateClassSuccess, updateClassSuccess) ||
                 other.updateClassSuccess == updateClassSuccess) &&
             (identical(
@@ -1305,10 +1164,6 @@ class _LessonState implements LessonState {
                 other.lessonSessionEntity == lessonSessionEntity) &&
             (identical(other.dashboardPendingEntity, dashboardPendingEntity) ||
                 other.dashboardPendingEntity == dashboardPendingEntity) &&
-            const DeepCollectionEquality()
-                .equals(other._todayClassList, _todayClassList) &&
-            const DeepCollectionEquality()
-                .equals(other._completedClassList, _completedClassList) &&
             const DeepCollectionEquality().equals(other._student, _student));
   }
 
@@ -1316,19 +1171,18 @@ class _LessonState implements LessonState {
   int get hashCode => Object.hash(
       runtimeType,
       isLoading,
+      isDashboardLoading,
       updateClassSuccess,
       updateClassStatusSuccess,
       saveAttendanceSuccess,
       failure,
       lessonSessionEntity,
       dashboardPendingEntity,
-      const DeepCollectionEquality().hash(_todayClassList),
-      const DeepCollectionEquality().hash(_completedClassList),
       const DeepCollectionEquality().hash(_student));
 
   @override
   String toString() {
-    return 'LessonState(isLoading: $isLoading, updateClassSuccess: $updateClassSuccess, updateClassStatusSuccess: $updateClassStatusSuccess, saveAttendanceSuccess: $saveAttendanceSuccess, failure: $failure, lessonSessionEntity: $lessonSessionEntity, dashboardPendingEntity: $dashboardPendingEntity, todayClassList: $todayClassList, completedClassList: $completedClassList, student: $student)';
+    return 'LessonState(isLoading: $isLoading, isDashboardLoading: $isDashboardLoading, updateClassSuccess: $updateClassSuccess, updateClassStatusSuccess: $updateClassStatusSuccess, saveAttendanceSuccess: $saveAttendanceSuccess, failure: $failure, lessonSessionEntity: $lessonSessionEntity, dashboardPendingEntity: $dashboardPendingEntity, student: $student)';
   }
 }
 
@@ -1342,14 +1196,13 @@ abstract mixin class _$LessonStateCopyWith<$Res>
   @useResult
   $Res call(
       {bool isLoading,
+      bool isDashboardLoading,
       bool updateClassSuccess,
       bool updateClassStatusSuccess,
       bool saveAttendanceSuccess,
       Failure? failure,
       LessonSessionEntity? lessonSessionEntity,
       DashboardPendingEntity? dashboardPendingEntity,
-      List<LessonSessionEntity> todayClassList,
-      List<LessonSessionEntity> completedClassList,
       List<AttendanceStudentEntity> student});
 }
 
@@ -1366,20 +1219,23 @@ class __$LessonStateCopyWithImpl<$Res> implements _$LessonStateCopyWith<$Res> {
   @pragma('vm:prefer-inline')
   $Res call({
     Object? isLoading = null,
+    Object? isDashboardLoading = null,
     Object? updateClassSuccess = null,
     Object? updateClassStatusSuccess = null,
     Object? saveAttendanceSuccess = null,
     Object? failure = freezed,
     Object? lessonSessionEntity = freezed,
     Object? dashboardPendingEntity = freezed,
-    Object? todayClassList = null,
-    Object? completedClassList = null,
     Object? student = null,
   }) {
     return _then(_LessonState(
       isLoading: null == isLoading
           ? _self.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isDashboardLoading: null == isDashboardLoading
+          ? _self.isDashboardLoading
+          : isDashboardLoading // ignore: cast_nullable_to_non_nullable
               as bool,
       updateClassSuccess: null == updateClassSuccess
           ? _self.updateClassSuccess
@@ -1405,14 +1261,6 @@ class __$LessonStateCopyWithImpl<$Res> implements _$LessonStateCopyWith<$Res> {
           ? _self.dashboardPendingEntity
           : dashboardPendingEntity // ignore: cast_nullable_to_non_nullable
               as DashboardPendingEntity?,
-      todayClassList: null == todayClassList
-          ? _self._todayClassList
-          : todayClassList // ignore: cast_nullable_to_non_nullable
-              as List<LessonSessionEntity>,
-      completedClassList: null == completedClassList
-          ? _self._completedClassList
-          : completedClassList // ignore: cast_nullable_to_non_nullable
-              as List<LessonSessionEntity>,
       student: null == student
           ? _self._student
           : student // ignore: cast_nullable_to_non_nullable

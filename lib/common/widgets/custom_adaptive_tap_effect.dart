@@ -79,10 +79,9 @@ class CustomAdaptiveTapEffect extends StatelessWidget {
         onLongPress: onLongPress,
         color: Colors.transparent,
         alignment: alignment,
-        minSize: 0,
         padding: padding ?? EdgeInsets.zero,
         onPressed: onPressed,
-        pressedOpacity: isOpacity == true ? 1.0 : null,
+        pressedOpacity: isOpacity == true ? 1.0 : null, minimumSize: Size(0, 0),
         child: buildContent(context),
       );
     }

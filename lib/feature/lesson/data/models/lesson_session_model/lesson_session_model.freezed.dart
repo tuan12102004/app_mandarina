@@ -27,7 +27,7 @@ mixin _$LessonSessionModel {
   @JsonKey(name: 'absent_students')
   int? get absentStudents;
   ClassroomModel? get classroom;
-  List<LessonModel>? get lessons;
+  List<CourseLessonModel>? get lessons;
   @JsonKey(name: 'exercise_file')
   String? get exerciseFile;
   @JsonKey(name: 'video_file')
@@ -114,7 +114,7 @@ abstract mixin class $LessonSessionModelCopyWith<$Res> {
       @JsonKey(name: 'present_students') int? presentStudents,
       @JsonKey(name: 'absent_students') int? absentStudents,
       ClassroomModel? classroom,
-      List<LessonModel>? lessons,
+      List<CourseLessonModel>? lessons,
       @JsonKey(name: 'exercise_file') String? exerciseFile,
       @JsonKey(name: 'video_file') String? videoFile,
       String? note});
@@ -194,7 +194,7 @@ class _$LessonSessionModelCopyWithImpl<$Res>
       lessons: freezed == lessons
           ? _self.lessons
           : lessons // ignore: cast_nullable_to_non_nullable
-              as List<LessonModel>?,
+              as List<CourseLessonModel>?,
       exerciseFile: freezed == exerciseFile
           ? _self.exerciseFile
           : exerciseFile // ignore: cast_nullable_to_non_nullable
@@ -327,7 +327,7 @@ extension LessonSessionModelPatterns on LessonSessionModel {
             @JsonKey(name: 'present_students') int? presentStudents,
             @JsonKey(name: 'absent_students') int? absentStudents,
             ClassroomModel? classroom,
-            List<LessonModel>? lessons,
+            List<CourseLessonModel>? lessons,
             @JsonKey(name: 'exercise_file') String? exerciseFile,
             @JsonKey(name: 'video_file') String? videoFile,
             String? note)?
@@ -383,7 +383,7 @@ extension LessonSessionModelPatterns on LessonSessionModel {
             @JsonKey(name: 'present_students') int? presentStudents,
             @JsonKey(name: 'absent_students') int? absentStudents,
             ClassroomModel? classroom,
-            List<LessonModel>? lessons,
+            List<CourseLessonModel>? lessons,
             @JsonKey(name: 'exercise_file') String? exerciseFile,
             @JsonKey(name: 'video_file') String? videoFile,
             String? note)
@@ -435,7 +435,7 @@ extension LessonSessionModelPatterns on LessonSessionModel {
             @JsonKey(name: 'present_students') int? presentStudents,
             @JsonKey(name: 'absent_students') int? absentStudents,
             ClassroomModel? classroom,
-            List<LessonModel>? lessons,
+            List<CourseLessonModel>? lessons,
             @JsonKey(name: 'exercise_file') String? exerciseFile,
             @JsonKey(name: 'video_file') String? videoFile,
             String? note)?
@@ -479,7 +479,7 @@ class _LessonSessionModel implements LessonSessionModel {
       @JsonKey(name: 'present_students') this.presentStudents,
       @JsonKey(name: 'absent_students') this.absentStudents,
       this.classroom,
-      final List<LessonModel>? lessons,
+      final List<CourseLessonModel>? lessons,
       @JsonKey(name: 'exercise_file') this.exerciseFile,
       @JsonKey(name: 'video_file') this.videoFile,
       this.note})
@@ -510,9 +510,9 @@ class _LessonSessionModel implements LessonSessionModel {
   final int? absentStudents;
   @override
   final ClassroomModel? classroom;
-  final List<LessonModel>? _lessons;
+  final List<CourseLessonModel>? _lessons;
   @override
-  List<LessonModel>? get lessons {
+  List<CourseLessonModel>? get lessons {
     final value = _lessons;
     if (value == null) return null;
     if (_lessons is EqualUnmodifiableListView) return _lessons;
@@ -615,7 +615,7 @@ abstract mixin class _$LessonSessionModelCopyWith<$Res>
       @JsonKey(name: 'present_students') int? presentStudents,
       @JsonKey(name: 'absent_students') int? absentStudents,
       ClassroomModel? classroom,
-      List<LessonModel>? lessons,
+      List<CourseLessonModel>? lessons,
       @JsonKey(name: 'exercise_file') String? exerciseFile,
       @JsonKey(name: 'video_file') String? videoFile,
       String? note});
@@ -696,7 +696,7 @@ class __$LessonSessionModelCopyWithImpl<$Res>
       lessons: freezed == lessons
           ? _self._lessons
           : lessons // ignore: cast_nullable_to_non_nullable
-              as List<LessonModel>?,
+              as List<CourseLessonModel>?,
       exerciseFile: freezed == exerciseFile
           ? _self.exerciseFile
           : exerciseFile // ignore: cast_nullable_to_non_nullable

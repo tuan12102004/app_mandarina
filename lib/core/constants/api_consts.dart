@@ -22,7 +22,8 @@ class ApiConsts {
 
   //Lesson
   static const String getWeeklyClassroomStats = '/sessions/teacher/classroom-sessions/stats/weekly';
-  static const String getAllMyScheduleLessonCompleted = '/sessions/teacher/classroom-sessions';
+  static const String getAllMyScheduleLesson= '/sessions/teacher/classroom-sessions';
+  static const String getAllMyScheduleLessonCompleted= '/sessions/teacher/classroom-sessions/history';
   static const String updateLesson = '/sessions/teacher/update';
   static const String getDetailAndStudentAndUpdateLessons = '/sessions/teacher/session-detail';
   static const String getMyTeachingDays = '/sessions/teacher/dates';
@@ -33,12 +34,12 @@ class ApiConsts {
   static const String updateCourseLesson = '/lessons/teacher/update';
   static const String getDetailCourseLesson = '/lessons/show';
 
-  //Lesson Vocabulary
-  static const String getAllLessonVocaList = '/lessons';
-  static const String getAllLessonVocaListMyTeacher = '/lessons/teacher';
-  static const String getDetailLessonVoca = '/lessons/show';
-  static const String addNewLessonVoca = '/lessons/show';
-  static const String updateLessonVoca = '/lessons/show';
+  //Vocabulary
+  static const String getAllLessonVocaList = '/vocabularies';
+  static const String getAllLessonVocaListMyTeacher = '/vocabularies/teacher';
+  static const String getDetailLessonVoca = '/vocabularies/show';
+  static const String addNewLessonVoca = '/vocabularies/teacher/create-new-word';
+  static const String updateLessonVoca = '/vocabularies/teacher/update-word';
 
 
 

@@ -1,26 +1,26 @@
-enum LucThu {
-  tuongHinh,
-  chiSu,
-  hoiY,
-  hinhThanh,
-  chuyenChu,
-  giaTa,
+enum HanCharacterType {
+  pictograph,
+  simple_ideogram,
+  compound_ideogram,
+  phonosemantic_compound,
+  derivative_cognate,
+  phonetic_loan,
 }
 
-extension LucThuExtension on LucThu {
+extension HanCharacterTypeExtension on HanCharacterType {
   String get displayName {
     switch (this) {
-      case LucThu.tuongHinh:
+      case HanCharacterType.pictograph:
         return 'Tượng hình';
-      case LucThu.chiSu:
+      case HanCharacterType.simple_ideogram:
         return 'Chỉ sự';
-      case LucThu.hoiY:
+      case HanCharacterType.compound_ideogram:
         return 'Hội ý';
-      case LucThu.hinhThanh:
+      case HanCharacterType.phonosemantic_compound:
         return 'Hình thanh';
-      case LucThu.chuyenChu:
+      case HanCharacterType.derivative_cognate:
         return 'Chuyển chú';
-      case LucThu.giaTa:
+      case HanCharacterType.phonetic_loan:
         return 'Giả tá';
     }
   }

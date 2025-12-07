@@ -1,6 +1,5 @@
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
-import 'package:app_madarin_3081_staff/feature/home/domain/home_domain_module.dart';
 import 'package:app_madarin_3081_staff/feature/profile/presentation/ui_models/option_data.dart';
 import 'package:app_madarin_3081_staff/feature/profile/presentation/ui_models/options_list.dart';
 import 'package:app_madarin_3081_staff/gen/assets.gen.dart';

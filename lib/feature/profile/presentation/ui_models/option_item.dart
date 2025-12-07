@@ -36,6 +36,7 @@ class OptionItem extends StatelessWidget {
             ),
           )
         : CustomAdaptiveButton(
+            height: 48.h,
             borderColor: Miscellaneous.miscellaneousGeneralsBorder,
             backgroundColor: AppColors.transparent,
             isOpacity: true,
