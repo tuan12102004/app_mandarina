@@ -7,17 +7,22 @@ part 'schedule_model.g.dart';
 @freezed
 sealed class ScheduleModel with _$ScheduleModel {
   const factory ScheduleModel({
-    int? value,
-    String? name,
+    int? id,
+    int? weekDay,
+    String? start,
+    String? end,
   }) = _ScheduleModel;
 
   factory ScheduleModel.fromJson(Map<String, dynamic> json) =>
       _$ScheduleModelFromJson(json);
 }
 
+// Extension để convert sang ScheduleEntity
 extension ScheduleModelX on ScheduleModel {
   ScheduleEntity get toEntity => ScheduleEntity(
-    value: value,
-    name: name,
+    id: id,
+    weekDay: weekDay,
+    start: start,
+    end: end,
   );
 }

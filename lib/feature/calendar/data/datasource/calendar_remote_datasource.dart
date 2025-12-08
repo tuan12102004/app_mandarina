@@ -41,7 +41,6 @@ class CalendarRemoteDatasourceIml implements CalendarRemoteDatasource {
       final List<String> dayList = List<String>.from(dayResponse.data?['data'] ?? []);
       if (dayList.isEmpty) return [];
 
-      print("Found ${dayList.length} days: $dayList");
 
       List<LessonSessionModel> allLessons = [];
       const batchSize = 5; // số ngày fetch cùng lúc
@@ -51,12 +50,12 @@ class CalendarRemoteDatasourceIml implements CalendarRemoteDatasource {
         final batch = dayList.sublist(i, (i + batchSize).clamp(0, dayList.length));
 
         // 3️⃣ Tạo list Future cho batch
-        final futures = batch.map((day) async {
+        final futures = batch.map((day) async { 
           try {
             final res = await dioClient.request(
               ApiConsts.getAllMyScheduleLesson,
               DioMethod.get,
-              param: {'date': day, 'status': 'pending'},
+              param: {'date': day},
             );
 
             if (res.statusCode != 200) {
@@ -67,7 +66,6 @@ class CalendarRemoteDatasourceIml implements CalendarRemoteDatasource {
                 .map((e) => LessonSessionModel.fromJson(e))
                 .toList();
 
-            print("Got ${lessons.length} lessons for $day");
             return lessons;
           } catch (e) {
             return <LessonSessionModel>[];
@@ -104,7 +102,6 @@ class CalendarRemoteDatasourceIml implements CalendarRemoteDatasource {
         DioMethod.get,
         param: {
           'date': date,
-          'status': 'pending',
         },
       );
 

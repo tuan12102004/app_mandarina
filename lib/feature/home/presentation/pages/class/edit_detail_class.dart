@@ -94,13 +94,15 @@ class _EditDetailClassState extends State<EditDetailClass> {
               child: BlocBuilder<LessonBloc, LessonState>(
                 bloc: _lessonBloc,
                 builder: (context, state) {
-                  if (state.isLoading && _lessonSession == null) {
+                  if (state.isLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if(_lessonSession == null){
                     return const Center(child: CircularProgressIndicator());
                   }
                   if (state.lessonSessionEntity == null && _lessonSession == null) {
                     return const Center(child: Text("Không tìm thấy thông tin lớp"));
                   }
-                  // Khi lần đầu lấy từ state, gán vào _lessonSession và fill UI
                   if (state.lessonSessionEntity != null && _lessonSession == null) {
                     _lessonSession = state.lessonSessionEntity;
 
@@ -119,223 +121,230 @@ class _EditDetailClassState extends State<EditDetailClass> {
                       ? ClassStatusExt.fromApi(classroom.status ?? 'Chưa có')
                       : ClassStatus.notStarted;
 
-                  return SingleChildScrollView(
-                    padding:
-                    EdgeInsets.symmetric(horizontal: 16.w, vertical: 32.h),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        spacing: 32.h,
-                        children: [
-                          // Class header + image
-                          Column(
-                            spacing: 16.h,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(12.r),
-                                child: classroom?.imageUrl != null
-                                    ? CustomCachedImage(
-                                  imagePath: classroom!.imageUrl,
-                                  height: 211.h,
-                                  width: 361.w,
-                                  fit: BoxFit.cover,
-                                )
-                                    : Image.asset(
-                                  Assets.images.detailImg.path,
-                                  width: double.infinity,
-                                  fit: BoxFit.cover,
+                  return RefreshIndicator(
+                    onRefresh: () async {
+                      _lessonBloc.add(LessonEvent.getDetailLesson(id: widget.classId));
+                      await Future.delayed(const Duration(milliseconds: 500));
+                    },
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding:
+                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 32.h),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          spacing: 32.h,
+                          children: [
+                            // Class header + image
+                            Column(
+                              spacing: 16.h,
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(12.r),
+                                  child: classroom?.imageUrl != null
+                                      ? CustomCachedImage(
+                                    imagePath: classroom!.imageUrl,
+                                    height: 211.h,
+                                    width: 361.w,
+                                    fit: BoxFit.cover,
+                                  )
+                                      : Image.asset(
+                                    Assets.images.detailImg.path,
+                                    width: double.infinity,
+                                    fit: BoxFit.cover,
+                                  ),
                                 ),
-                              ),
-                              Column(
-                                children: [
-                                  Row(
-                                    mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'Mã lớp: ${classroom?.code ?? ""}',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleLarge!
-                                            .copyWith(
-                                            fontWeight: FontWeight.w600),
-                                      ),
-                                      Text(
-                                        status.status,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium!
-                                            .copyWith(
-                                            fontWeight: FontWeight.w600,
-                                            color: status.statusColor),
-                                      ),
-                                    ],
-                                  ),
-                                  Row(
-                                    spacing: 8.w,
-                                    children: [
-                                      Icon(Icons.people_alt_outlined,
-                                          size: 20.sp),
-                                      Text(
-                                        '${_lessonSession!.classroom?.maxStudents} học sinh',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge,
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                                Column(
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'Mã lớp: ${classroom?.code ?? ""}',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleLarge!
+                                              .copyWith(
+                                              fontWeight: FontWeight.w600),
+                                        ),
+                                        Text(
+                                          status.status,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium!
+                                              .copyWith(
+                                              fontWeight: FontWeight.w600,
+                                              color: status.statusColor),
+                                        ),
+                                      ],
+                                    ),
+                                    Row(
+                                      spacing: 8.w,
+                                      children: [
+                                        Icon(Icons.people_alt_outlined,
+                                            size: 20.sp),
+                                        Text(
+                                          '${_lessonSession!.classroom?.maxStudents} học sinh',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyLarge,
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
 
-                          // Lịch học
-                          ScheduleCard(scheduleCard: _lessonSession!),
+                            // Lịch học
+                            ScheduleCard(scheduleCard: _lessonSession!),
 
-                          // Điểm danh
-                          Column(
-                            spacing: 16.h,
-                            children: [
-                              const SectionHeader(title: "Điểm danh học sinh"),
-                              CustomAdaptiveButton(
-                                height: 48.h,
-                                width: double.infinity,
-                                spaceBetween: true,
-                                onPressed: () {
-                                  context.push(
-                                    '/home/detail-class/student-list',
-                                    extra: {'id': _lessonSession?.id ?? 0},
-                                  );
-                                },
-                                text: "Danh sách học sinh",
-                                textColor: Texts.textsPrimary,
-                                backgroundColor: Backgrounds.backgroundsBrand,
-                                suffixWidget: Icon(Icons.arrow_forward_ios,
-                                    size: 24.sp, color: Texts.textsPrimary),
-                              ),
-                            ],
-                          ),
+                            // Điểm danh
+                            Column(
+                              spacing: 16.h,
+                              children: [
+                                const SectionHeader(title: "Điểm danh học sinh"),
+                                CustomAdaptiveButton(
+                                  height: 48.h,
+                                  width: double.infinity,
+                                  spaceBetween: true,
+                                  onPressed: () {
+                                    context.push(
+                                      '/home/detail-class/student-list',
+                                      extra: {'id': _lessonSession?.id ?? 0},
+                                    );
+                                  },
+                                  text: "Danh sách học sinh",
+                                  textColor: Texts.textsPrimary,
+                                  backgroundColor: Backgrounds.backgroundsBrand,
+                                  suffixWidget: Icon(Icons.arrow_forward_ios,
+                                      size: 24.sp, color: Texts.textsPrimary),
+                                ),
+                              ],
+                            ),
 
-                          // Danh sách bài học
-                          Column(
-                            spacing: 16.h,
-                            children: [
-                              const SectionHeader(title: "Danh sách bài học"),
-                              LessonList(
-                                showIconAndButton: _isSaving,
-                                lessons: _lessons,
-                                onAddLesson: _navigateAndAddLesson,
-                                onRemoveLesson: (index) {
-                                  setState(() {
-                                    _lessons.removeAt(index);
-                                  });
-                                },
-                              ),
-                            ],
-                          ),
+                            // Danh sách bài học
+                            Column(
+                              spacing: 16.h,
+                              children: [
+                                const SectionHeader(title: "Danh sách bài học"),
+                                LessonList(
+                                  showIconAndButton: _isSaving,
+                                  lessons: _lessons,
+                                  onAddLesson: _navigateAndAddLesson,
+                                  onRemoveLesson: (index) {
+                                    setState(() {
+                                      _lessons.removeAt(index);
+                                    });
+                                  },
+                                ),
+                              ],
+                            ),
 
-                          // Nội dung buổi học
-                          Column(
-                            spacing: 12.h,
-                            children: [
-                              const SectionHeader(title: "Nội dung buổi học"),
-                              CustomInputField(
-                                focusNode: _exerciseLinkNode,
-                                validator: (value) {
-                                  final urlPattern =
-                                      r'^(http|https):\/\/[^\s]+$';
-                                  final result =
-                                  RegExp(urlPattern, caseSensitive: false)
-                                      .hasMatch(value ?? '');
-                                  return result ? null : 'Link không hợp lệ';
-                                },
-                                controller: _exerciseLinkCon,
-                                textInputAction: TextInputAction.next,
-                                keyboardType: TextInputType.url,
-                                hintText: "Nhập link tài liệu",
-                                maxLines: null,
-                              ),
-                            ],
-                          ),
+                            // Nội dung buổi học
+                            Column(
+                              spacing: 12.h,
+                              children: [
+                                const SectionHeader(title: "Nội dung buổi học"),
+                                CustomInputField(
+                                  focusNode: _exerciseLinkNode,
+                                  validator: (value) {
+                                    final urlPattern =
+                                        r'^(http|https):\/\/[^\s]+$';
+                                    final result =
+                                    RegExp(urlPattern, caseSensitive: false)
+                                        .hasMatch(value ?? '');
+                                    return result ? null : 'Link không hợp lệ';
+                                  },
+                                  controller: _exerciseLinkCon,
+                                  textInputAction: TextInputAction.next,
+                                  keyboardType: TextInputType.url,
+                                  hintText: "Nhập link tài liệu",
+                                  maxLines: null,
+                                ),
+                              ],
+                            ),
 
-                          // Video
-                          Column(
-                            spacing: 12.h,
-                            children: [
-                              const SectionHeader(title: "Video"),
-                              CustomInputField(
-                                focusNode: _videoLinkNode,
-                                validator: (value) {
-                                  final urlPattern =
-                                      r'^(http|https):\/\/[^\s]+$';
-                                  final result =
-                                  RegExp(urlPattern, caseSensitive: false)
-                                      .hasMatch(value ?? '');
-                                  return result ? null : 'Link không hợp lệ';
-                                },
-                                controller: _videoLinkCon,
-                                textInputAction: TextInputAction.next,
-                                keyboardType: TextInputType.url,
-                                hintText: "Nhập link video",
-                                maxLines: null,
-                              ),
-                            ],
-                          ),
+                            // Video
+                            Column(
+                              spacing: 12.h,
+                              children: [
+                                const SectionHeader(title: "Video"),
+                                CustomInputField(
+                                  focusNode: _videoLinkNode,
+                                  validator: (value) {
+                                    final urlPattern =
+                                        r'^(http|https):\/\/[^\s]+$';
+                                    final result =
+                                    RegExp(urlPattern, caseSensitive: false)
+                                        .hasMatch(value ?? '');
+                                    return result ? null : 'Link không hợp lệ';
+                                  },
+                                  controller: _videoLinkCon,
+                                  textInputAction: TextInputAction.next,
+                                  keyboardType: TextInputType.url,
+                                  hintText: "Nhập link video",
+                                  maxLines: null,
+                                ),
+                              ],
+                            ),
 
-                          // Ghi chú
-                          Column(
-                            spacing: 12.h,
-                            children: [
-                              const SectionHeader(title: "Ghi chú"),
-                              CustomInputField(
-                                focusNode: _noteNode,
-                                controller: _noteCon,
-                                validator: (value) {
-                                  if (value == null || value.trim().isEmpty) {
-                                    return 'Ghi chú không được để trống';
-                                  }
-                                  return null;
-                                },
-                                textInputAction: TextInputAction.next,
-                                keyboardType: TextInputType.text,
-                                hintText: "Ghi chú ở đây",
-                                maxLines: null,
-                                minLines: 3,
-                              ),
-                            ],
-                          ),
+                            // Ghi chú
+                            Column(
+                              spacing: 12.h,
+                              children: [
+                                const SectionHeader(title: "Ghi chú"),
+                                CustomInputField(
+                                  focusNode: _noteNode,
+                                  controller: _noteCon,
+                                  validator: (value) {
+                                    if (value == null || value.trim().isEmpty) {
+                                      return 'nhận xét lớp học hôm nay';
+                                    }
+                                    return null;
+                                  },
+                                  textInputAction: TextInputAction.next,
+                                  keyboardType: TextInputType.text,
+                                  hintText: "Ghi chú ở đây",
+                                  maxLines: null,
+                                  minLines: 3,
+                                ),
+                              ],
+                            ),
 
-                          // Nút lưu
-                          CustomAdaptiveButton(
-                            width: 361.w,
-                            text: "Lưu",
-                            onPressed: () {
-                              if (_lessons.isEmpty) {
-                                showAppSnackbar(context,
-                                    content: 'Vui lòng chọn bài học',
-                                    snackbarType: SnackbarType.error);
-                                return;
-                              }
+                            // Nút lưu
+                            CustomAdaptiveButton(
+                              width: 361.w,
+                              text: "Lưu",
+                              onPressed: () {
+                                if (_lessons.isEmpty) {
+                                  showAppSnackbar(context,
+                                      content: 'Vui lòng chọn bài học',
+                                      snackbarType: SnackbarType.error);
+                                  return;
+                                }
 
-                              if (_formKey.currentState!.validate()) {
-                                setState(() => _isSaving = true);
-                                showLoading(context);
+                                if (_formKey.currentState!.validate()) {
+                                  setState(() => _isSaving = true);
+                                  showLoading(context);
 
-                                _lessonBloc.add(LessonEvent.updateLesson(
-                                  lessonId: widget.classId,
-                                  exerciseFileName: _exerciseLinkCon.text.isEmpty
-                                      ? null
-                                      : _exerciseLinkCon.text,
-                                  videoFileName: _videoLinkCon.text.isEmpty
-                                      ? null
-                                      : _videoLinkCon.text,
-                                  note: _noteCon.text.isEmpty ? null : _noteCon.text,
-                                  lessonIds: _lessons,
-                                ));
-                              }
-                            },
-                          ),
-                        ],
+                                  _lessonBloc.add(LessonEvent.updateLesson(
+                                    lessonId: widget.classId,
+                                    exerciseFileName: _exerciseLinkCon.text.isEmpty
+                                        ? null
+                                        : _exerciseLinkCon.text,
+                                    videoFileName: _videoLinkCon.text.isEmpty
+                                        ? null
+                                        : _videoLinkCon.text,
+                                    note: _noteCon.text.isEmpty ? null : _noteCon.text,
+                                    lessonIds: _lessons,
+                                  ));
+                                }
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   );

@@ -14,8 +14,10 @@ T _$identity<T>(T value) => value;
 
 /// @nodoc
 mixin _$ScheduleModel {
-  int? get value;
-  String? get name;
+  int? get id;
+  int? get weekDay;
+  String? get start;
+  String? get end;
 
   /// Create a copy of ScheduleModel
   /// with the given fields replaced by the non-null parameter values.
@@ -33,17 +35,19 @@ mixin _$ScheduleModel {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ScheduleModel &&
-            (identical(other.value, value) || other.value == value) &&
-            (identical(other.name, name) || other.name == name));
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.weekDay, weekDay) || other.weekDay == weekDay) &&
+            (identical(other.start, start) || other.start == start) &&
+            (identical(other.end, end) || other.end == end));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, value, name);
+  int get hashCode => Object.hash(runtimeType, id, weekDay, start, end);
 
   @override
   String toString() {
-    return 'ScheduleModel(value: $value, name: $name)';
+    return 'ScheduleModel(id: $id, weekDay: $weekDay, start: $start, end: $end)';
   }
 }
 
@@ -53,7 +57,7 @@ abstract mixin class $ScheduleModelCopyWith<$Res> {
           ScheduleModel value, $Res Function(ScheduleModel) _then) =
       _$ScheduleModelCopyWithImpl;
   @useResult
-  $Res call({int? value, String? name});
+  $Res call({int? id, int? weekDay, String? start, String? end});
 }
 
 /// @nodoc
@@ -69,17 +73,27 @@ class _$ScheduleModelCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? value = freezed,
-    Object? name = freezed,
+    Object? id = freezed,
+    Object? weekDay = freezed,
+    Object? start = freezed,
+    Object? end = freezed,
   }) {
     return _then(_self.copyWith(
-      value: freezed == value
-          ? _self.value
-          : value // ignore: cast_nullable_to_non_nullable
+      id: freezed == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
               as int?,
-      name: freezed == name
-          ? _self.name
-          : name // ignore: cast_nullable_to_non_nullable
+      weekDay: freezed == weekDay
+          ? _self.weekDay
+          : weekDay // ignore: cast_nullable_to_non_nullable
+              as int?,
+      start: freezed == start
+          ? _self.start
+          : start // ignore: cast_nullable_to_non_nullable
+              as String?,
+      end: freezed == end
+          ? _self.end
+          : end // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }
@@ -176,13 +190,14 @@ extension ScheduleModelPatterns on ScheduleModel {
 
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>(
-    TResult Function(int? value, String? name)? $default, {
+    TResult Function(int? id, int? weekDay, String? start, String? end)?
+        $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _ScheduleModel() when $default != null:
-        return $default(_that.value, _that.name);
+        return $default(_that.id, _that.weekDay, _that.start, _that.end);
       case _:
         return orElse();
     }
@@ -203,12 +218,13 @@ extension ScheduleModelPatterns on ScheduleModel {
 
   @optionalTypeArgs
   TResult when<TResult extends Object?>(
-    TResult Function(int? value, String? name) $default,
+    TResult Function(int? id, int? weekDay, String? start, String? end)
+        $default,
   ) {
     final _that = this;
     switch (_that) {
       case _ScheduleModel():
-        return $default(_that.value, _that.name);
+        return $default(_that.id, _that.weekDay, _that.start, _that.end);
     }
   }
 
@@ -226,12 +242,13 @@ extension ScheduleModelPatterns on ScheduleModel {
 
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>(
-    TResult? Function(int? value, String? name)? $default,
+    TResult? Function(int? id, int? weekDay, String? start, String? end)?
+        $default,
   ) {
     final _that = this;
     switch (_that) {
       case _ScheduleModel() when $default != null:
-        return $default(_that.value, _that.name);
+        return $default(_that.id, _that.weekDay, _that.start, _that.end);
       case _:
         return null;
     }
@@ -241,14 +258,18 @@ extension ScheduleModelPatterns on ScheduleModel {
 /// @nodoc
 @JsonSerializable()
 class _ScheduleModel implements ScheduleModel {
-  const _ScheduleModel({this.value, this.name});
+  const _ScheduleModel({this.id, this.weekDay, this.start, this.end});
   factory _ScheduleModel.fromJson(Map<String, dynamic> json) =>
       _$ScheduleModelFromJson(json);
 
   @override
-  final int? value;
+  final int? id;
   @override
-  final String? name;
+  final int? weekDay;
+  @override
+  final String? start;
+  @override
+  final String? end;
 
   /// Create a copy of ScheduleModel
   /// with the given fields replaced by the non-null parameter values.
@@ -270,17 +291,19 @@ class _ScheduleModel implements ScheduleModel {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _ScheduleModel &&
-            (identical(other.value, value) || other.value == value) &&
-            (identical(other.name, name) || other.name == name));
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.weekDay, weekDay) || other.weekDay == weekDay) &&
+            (identical(other.start, start) || other.start == start) &&
+            (identical(other.end, end) || other.end == end));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, value, name);
+  int get hashCode => Object.hash(runtimeType, id, weekDay, start, end);
 
   @override
   String toString() {
-    return 'ScheduleModel(value: $value, name: $name)';
+    return 'ScheduleModel(id: $id, weekDay: $weekDay, start: $start, end: $end)';
   }
 }
 
@@ -292,7 +315,7 @@ abstract mixin class _$ScheduleModelCopyWith<$Res>
       __$ScheduleModelCopyWithImpl;
   @override
   @useResult
-  $Res call({int? value, String? name});
+  $Res call({int? id, int? weekDay, String? start, String? end});
 }
 
 /// @nodoc
@@ -308,17 +331,27 @@ class __$ScheduleModelCopyWithImpl<$Res>
   @override
   @pragma('vm:prefer-inline')
   $Res call({
-    Object? value = freezed,
-    Object? name = freezed,
+    Object? id = freezed,
+    Object? weekDay = freezed,
+    Object? start = freezed,
+    Object? end = freezed,
   }) {
     return _then(_ScheduleModel(
-      value: freezed == value
-          ? _self.value
-          : value // ignore: cast_nullable_to_non_nullable
+      id: freezed == id
+          ? _self.id
+          : id // ignore: cast_nullable_to_non_nullable
               as int?,
-      name: freezed == name
-          ? _self.name
-          : name // ignore: cast_nullable_to_non_nullable
+      weekDay: freezed == weekDay
+          ? _self.weekDay
+          : weekDay // ignore: cast_nullable_to_non_nullable
+              as int?,
+      start: freezed == start
+          ? _self.start
+          : start // ignore: cast_nullable_to_non_nullable
+              as String?,
+      end: freezed == end
+          ? _self.end
+          : end // ignore: cast_nullable_to_non_nullable
               as String?,
     ));
   }

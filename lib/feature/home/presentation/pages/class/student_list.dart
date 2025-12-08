@@ -96,73 +96,87 @@ class _StudentListState extends State<StudentList> {
             return Scaffold(
               appBar: const CustomAppbar(title: Text('Chi tiết lớp phụ trách')),
               body: SafeArea(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // HEADER với Shimmer
-                      CustomShimmer(
-                        isLoading: lesson == null,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                child: RefreshIndicator(
+                  onRefresh: () async {
+                    _lessonBloc.add(LessonEvent.getDetailLesson(id: widget.classId));
+                    _lessonBloc.add(LessonEvent.getAllStudent(
+                      id: widget.classId,
+                      status: null,
+                      search: null,
+                    ));
+                    _searchController.clear();
+                    await Future.delayed(const Duration(milliseconds: 500));
+                  },
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 32.h,
+                      children: [
+                        CustomShimmer(
+                          isLoading: lesson == null,
+                          child: Column(
+                            spacing: 12.h,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                spacing: 8.w,
+                                children: [
+                                  Icon(Icons.access_time, size: 20.sp),
+                                  Expanded(
+                                    child: Text(
+                                      "${formatDate(lesson?.date ?? DateTime.now())} - ${formatLessonTime(lesson?.start ?? '')}-${formatLessonTime(lesson?.end ?? '')}",
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
+                                          ?.copyWith(fontWeight: FontWeight.w600),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'Mã lớp: ${lesson?.classroom?.code ?? 'Chưa có'} - ${lesson?.classroom?.maxStudents ?? 'Chưa có'} Học sinh',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleLarge
+                                          ?.copyWith(fontWeight: FontWeight.w600),
+                                      softWrap: true,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // SEARCH BAR
+                        Column(
+                          spacing: 16.h,
                           children: [
-                            Row(
-                              children: [
-                                Icon(Icons.access_time, size: 20.sp),
-                                SizedBox(width: 8.w),
-                                Expanded(
-                                  child: Text(
-                                    "${formatDate(lesson?.date ?? DateTime.now())} - ${formatLessonTime(lesson?.start ?? '')}-${formatLessonTime(lesson?.end ?? '')}",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.w600),
-                                  ),
-                                ),
-                              ],
+                            CustomSearchBar(
+                              controller: _searchController,
+                              hintText: 'Tìm kiếm học sinh',
                             ),
-                            SizedBox(height: 12.h),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    'Mã lớp: ${lesson?.classroom?.code ?? 'Chưa có'} - ${lesson?.classroom?.maxStudents ?? 'Chưa có'} Học sinh',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge
-                                        ?.copyWith(fontWeight: FontWeight.w600),
-                                    softWrap: true,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: 16.h),
+                            if (isLoading)
+                              Padding(
+                                padding: EdgeInsets.only(top: 30.h),
+                                child: const Center(child: CircularProgressIndicator()),
+                              )
+                            else if (students.isEmpty)
+                              const Center(child: Text("Chưa có học sinh"))
+                            else
+                              AttendanceTable(
+                                students: _filteredStudents,
+                                onAttendanceChanged: toggleAttendance,
+                              )
                           ],
                         ),
-                      ),
-
-                      // SEARCH BAR
-                      CustomSearchBar(
-                        controller: _searchController,
-                        hintText: 'Tìm kiếm học sinh',
-                      ),
-                      SizedBox(height: 16.h),
-
-                      // STUDENT LIST
-                      if (isLoading)
-                        Padding(
-                          padding: EdgeInsets.only(top: 30.h),
-                          child: const Center(child: CircularProgressIndicator()),
-                        )
-                      else if (students.isEmpty)
-                        const Center(child: Text("Chưa có học sinh"))
-                      else
-                        AttendanceTable(
-                          students: _filteredStudents,
-                          onAttendanceChanged: toggleAttendance,
-                        )
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

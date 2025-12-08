@@ -1,9 +1,13 @@
 class ScheduleEntity {
-  final int? value;
-  final String? name;
+  final int? id;
+  final int? weekDay;
+  final String? start;
+  final String? end;
 
   ScheduleEntity({
-    this.value,
-    this.name,
+    this.id,
+    this.weekDay,
+    this.start,
+    this.end,
   });
 }

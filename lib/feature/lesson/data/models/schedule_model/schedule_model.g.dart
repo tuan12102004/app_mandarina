@@ -8,12 +8,16 @@ part of 'schedule_model.dart';
 
 _ScheduleModel _$ScheduleModelFromJson(Map<String, dynamic> json) =>
     _ScheduleModel(
-      value: (json['value'] as num?)?.toInt(),
-      name: json['name'] as String?,
+      id: (json['id'] as num?)?.toInt(),
+      weekDay: (json['weekDay'] as num?)?.toInt(),
+      start: json['start'] as String?,
+      end: json['end'] as String?,
     );
 
 Map<String, dynamic> _$ScheduleModelToJson(_ScheduleModel instance) =>
     <String, dynamic>{
-      'value': instance.value,
-      'name': instance.name,
+      'id': instance.id,
+      'weekDay': instance.weekDay,
+      'start': instance.start,
+      'end': instance.end,
     };

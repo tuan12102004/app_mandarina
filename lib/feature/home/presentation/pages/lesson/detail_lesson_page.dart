@@ -50,7 +50,6 @@ class _DetailLessonPageState extends State<DetailLessonPage> {
 
     _lessonBloc = sl<LessonBloc>();
     _lessonBloc.add(LessonEvent.getDetailLesson(id: widget.lessonId));
-    // Load profile & lesson details
     _profileBloc.add(ProfileEvent.getProfile());
     _courseLessonBloc.add(
       CourseLessonEvent.getDetailCourseLesson(id: widget.lessonId),
@@ -110,7 +109,6 @@ class _DetailLessonPageState extends State<DetailLessonPage> {
                         );
 
                         if (!mounted || updatedLesson == null) return;
-
                         // Reload lesson sau khi chỉnh sửa xong
                         context.read<CourseLessonBloc>().add(
                           CourseLessonEvent.getDetailCourseLesson(id: widget.lessonId),
@@ -126,61 +124,78 @@ class _DetailLessonPageState extends State<DetailLessonPage> {
                 )
               ],
             ),
-            body: BlocBuilder<CourseLessonBloc, CourseLessonState>(
-              builder: (context, state) {
-                if (state.isLoading) {
-                  return const Center(child: CircularProgressIndicator());
+            body: BlocBuilder<ProfileBloc, ProfileState>(
+              builder: (context, profileState) {
+                final profile = profileState.profile;
+                if (profile == null) {
+                  return const Center(child: CircularProgressIndicator()); // hoặc Shimmer
                 }
-        
-                final lesson = state.detailCourseLesson;
-                if (lesson == null) {
-                  return const Center(
-                    child: Text('Không tìm thấy chi tiết bài học'),
-                  );
-                }
-        
-                return SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 32.h),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        lesson.title ?? '',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: Texts.textsPrimary,
-                          fontWeight: FontWeight.w600,
+
+                // Khi profile đã có, render tiếp Lesson UI
+                return BlocBuilder<CourseLessonBloc, CourseLessonState>(
+                  builder: (context, state) {
+                    if (state.isLoading) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    final lesson = state.detailCourseLesson;
+                    if (lesson == null) {
+                      return const Center(child: Text('Không tìm thấy chi tiết bài học'));
+                    }
+
+                    return RefreshIndicator(
+                      onRefresh: () async {
+                        _courseLessonBloc.add(
+                          CourseLessonEvent.getDetailCourseLesson(id: widget.lessonId),
+                        );
+                      },
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 32.h),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              lesson.title ?? '',
+                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                color: Texts.textsPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            SizedBox(height: 24.h),
+                            Text(
+                              'Từ vựng',
+                              style: Theme.of(context).textTheme.bodyLarge,
+                            ),
+                            SizedBox(height: 12.h),
+                            ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: lesson.vocabularies?.length ?? 0,
+                              itemBuilder: (context, index) {
+                                final vocab = lesson.vocabularies![index];
+                                return Container(
+                                  margin: EdgeInsets.only(bottom: 16.h),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: Miscellaneous.miscellaneousBadgesFill,
+                                      width: 0.5,
+                                    ),
+                                    borderRadius: BorderRadius.circular(16.r),
+                                  ),
+                                  child: VocabCardItem(vocabItem: vocab),
+                                );
+                              },
+                            ),
+                          ],
                         ),
                       ),
-                      SizedBox(height: 24.h),
-                      Text(
-                        'Từ vựng',
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                      SizedBox(height: 12.h),
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: lesson.vocabularies?.length ?? 0,
-                        itemBuilder: (context, index) {
-                          final vocab = lesson.vocabularies![index];
-                          return Container(
-                            margin: EdgeInsets.only(bottom: 16.h),
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: Miscellaneous.miscellaneousBadgesFill,
-                                width: 0.5,
-                              ),
-                              borderRadius: BorderRadius.circular(16.r),
-                            ),
-                            child: VocabCardItem(vocabItem: vocab),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
+                    );
+                  },
                 );
               },
             ),
+
             bottomNavigationBar: BlocBuilder<CourseLessonBloc, CourseLessonState>(
               builder: (context, state) {
                 if (state.detailCourseLesson == null) return const SizedBox.shrink();

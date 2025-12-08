@@ -178,12 +178,10 @@ class _HomePageState extends State<HomePage>  with AutomaticKeepAliveClientMixin
                                   maxLength: todayClass.length,
                                   todayClassesList: todayClass,
                                   onPressed: (classEntity) async {
-                                    final profile = _profileBloc.state.profile;
-                                    print("hjahahaha name: ${profile?.id}, avatar: ${profile?.avatar}");                                    final result = await context.push<bool>(
+                                    final result = await context.push<bool>(
                                       '/home/detail-class',
                                       extra: {
                                         'id': classEntity.id,
-                                        'currentUser': profile?.id,
                                       },
                                     );
                                     if (result == true) _onRefresh();

@@ -27,6 +27,7 @@ class DetailVocab extends StatefulWidget {
 class _DetailVocabState extends State<DetailVocab> {
   late final VocabularyBloc _vocabularyBloc;
 
+
   @override
   void initState() {
     super.initState();
@@ -90,8 +91,7 @@ class _DetailVocabState extends State<DetailVocab> {
                         SizedBox(height: 20.h),
                         _infoRow('Bính âm', vocabItem.pinyin),
                         _infoRow('Lục thư', vocabItem.liushuCategory),
-                        _doubleInfoRow('Bộ', vocabItem.radical, 'Số nét',
-                            vocabItem.strokeCount?.toString()),
+                        _doubleInfoRow('Bộ', vocabItem.radical, 'Số nét', vocabItem.strokeCount?.toString()),
                         _infoRow('Nghĩa tiếng Việt', vocabItem.meaning, highlight: true),
                         SizedBox(height: 20.h),
                       ],

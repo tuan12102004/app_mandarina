@@ -3,6 +3,7 @@ import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dar
 import 'package:app_madarin_3081_staff/feature/lesson/domain/entities/lesson_session_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../common/blocs/paginator/paginator_bloc.dart';
 import '../../../../../core/di/service_locator.dart';
@@ -87,7 +88,7 @@ class _TodayClassPageState extends State<TodayClassPage> {
               }
               return ListView.separated(
                 controller: _scrollController,
-                padding: const EdgeInsets.all(16),
+                padding:  EdgeInsets.all(16.w),
                 itemBuilder: (_, index) {
                   if (index < todayClass.length) {
                     final classEntity = todayClass[index];
@@ -104,14 +105,13 @@ class _TodayClassPageState extends State<TodayClassPage> {
                       },
                     );
                   } else {
-                    // LoadMore indicator
-                    return const Padding(
-                      padding: EdgeInsets.all(8.0),
+                    return  Padding(
+                      padding: EdgeInsets.all(8.0.w),
                       child: Center(child: CircularProgressIndicator()),
                     );
                   }
                 },
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                separatorBuilder: (_, __) =>  SizedBox(height: 12.h),
                 itemCount: state.isLoadMore ? todayClass.length + 1 : todayClass.length,
               );
             },

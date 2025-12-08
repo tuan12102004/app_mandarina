@@ -29,6 +29,7 @@ class _AddLessonState extends State<AddLesson> {
   final _lessonNameNode = FocusNode();
   final _lessonNameCon = TextEditingController();
   final List<HanziEntity> _vocabs = [];
+  final _formKey = GlobalKey<FormState>();
 
   late final ProfileBloc profileBloc;
   late final CourseLessonBloc _courseLessonBloc;
@@ -101,11 +102,16 @@ class _AddLessonState extends State<AddLesson> {
 
   /// Xác nhận thêm bài học và pop về trang trước
   void _onAddLesson() {
-    if (_lessonNameCon.text
-        .trim()
-        .isEmpty) {
+    if (!_formKey.currentState!.validate()) return;
+    if (_vocabs.isEmpty) {
+      showAppSnackbar(
+          context,
+          content: 'Vui lòng thêm từ vựng',
+          snackbarType: SnackbarType.error
+      );
       return;
     }
+
     _courseLessonBloc.add(
       CourseLessonEvent.addNewCourseLesson(
         title: _lessonNameCon.text.trim(),
@@ -146,34 +152,57 @@ class _AddLessonState extends State<AddLesson> {
               child: Scaffold(
                 appBar: const CustomAppbar(title: Text('Thêm bài học')),
                 body: SafeArea(
-                  child: SingleChildScrollView(
-                    padding:
-                    EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
-                    child: Column(
-                      spacing: 32.h,
-                      children: [
-                        InputWithLabel(
-                          label: "Tên bài học",
-                          focusNode: _lessonNameNode,
-                          controller: _lessonNameCon,
-                          hintText: "Điền tên bài học",
-                        ),
-                        Column(
-                          spacing: 12.h,
+                  child: RefreshIndicator(
+                    onRefresh: () async {
+                      profileBloc.add(ProfileEvent.getProfile());
+
+                      if (widget.lessonId != null) {
+                        _courseLessonBloc.add(
+                          CourseLessonEvent.getDetailCourseLesson(id: widget.lessonId!),
+                        );
+                      }
+
+                      await Future.delayed(const Duration(milliseconds: 500));
+                    },
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding:
+                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          spacing: 32.h,
                           children: [
-                            SectionHeader(title: "Từ vựng"),
-                            VocabCardList(
-                              vocabs: _vocabs,
-                              onAddVocab: _navigateAndAddVocab,
-                              onVocabTapped: (vocab, idx) {
-                                if (profile != null) {
-                                  _navigateAndAdjustVocab(vocab, idx, profile);
+                            InputWithLabel(
+                              label: "Tên bài học",
+                              focusNode: _lessonNameNode,
+                              controller: _lessonNameCon,
+                              hintText: "Điền tên bài học",
+                              validator: (value) {
+                                if (value == null || value.trim().isEmpty) {
+                                  return 'Tên bài học không được để trống';
                                 }
+                                return null;
                               },
+                            ),
+                            Column(
+                              spacing: 12.h,
+                              children: [
+                                SectionHeader(title: "Từ vựng"),
+                                VocabCardList(
+                                  vocabs: _vocabs,
+                                  onAddVocab: _navigateAndAddVocab,
+                                  onVocabTapped: (vocab, idx) {
+                                    if (profile != null) {
+                                      _navigateAndAdjustVocab(vocab, idx, profile);
+                                    }
+                                  },
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

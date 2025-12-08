@@ -160,229 +160,235 @@ class _DetailClassState extends State<DetailClass> {
                       ? ClassStatusExt.fromApi(classroom.status ?? 'Chưa có')
                       : ClassStatus.notStarted;
 
-                  return SingleChildScrollView(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 16.w, vertical: 32.h),
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          spacing: 32.h,
-                          children: [
-                            /// CLASS HEADER + IMAGE
-                            Column(
-                              spacing: 16.h,
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(12.r),
-                                  child: classroom?.imageUrl != null
-                                      ? CustomCachedImage(
-                                          imagePath: classroom!.imageUrl,
-                                          height: 211.h,
-                                          width: 361.w,
-                                          fit: BoxFit.cover,
-                                        )
-                                      : Image.asset(
-                                          Assets.images.detailImg.path,
-                                          width: double.infinity,
-                                          fit: BoxFit.cover,
-                                        ),
-                                ),
-                                Column(
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          'Mã lớp: ${classroom?.code ?? ""}',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleLarge!
-                                              .copyWith(
-                                                  fontWeight: FontWeight.w600),
-                                        ),
-                                        Text(
-                                          status.status,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium!
-                                              .copyWith(
-                                                fontWeight: FontWeight.w600,
-                                                color: status.statusColor,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                    Row(
-                                      spacing: 8.w,
-                                      children: [
-                                        Icon(Icons.people_alt_outlined,
-                                            size: 20.sp),
-                                        Text(
-                                          '${_detailClass!.classroom?.maxStudents} học sinh',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyLarge,
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                )
-                              ],
-                            ),
+                  return RefreshIndicator(
+                    onRefresh: () async {
+                      _lessonBloc.add(LessonEvent.getDetailLesson(id: widget.classId));
+                      await Future.delayed(const Duration(milliseconds: 500));
+                    },
+                    child: SingleChildScrollView(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 16.w, vertical: 32.h),
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            spacing: 32.h,
+                            children: [
+                              /// CLASS HEADER + IMAGE
+                              Column(
+                                spacing: 16.h,
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(12.r),
+                                    child: classroom?.imageUrl != null
+                                        ? CustomCachedImage(
+                                            imagePath: classroom!.imageUrl,
+                                            height: 211.h,
+                                            width: 361.w,
+                                            fit: BoxFit.cover,
+                                          )
+                                        : Image.asset(
+                                            Assets.images.detailImg.path,
+                                            width: double.infinity,
+                                            fit: BoxFit.cover,
+                                          ),
+                                  ),
+                                  Column(
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            'Mã lớp: ${classroom?.code ?? ""}',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleLarge!
+                                                .copyWith(
+                                                    fontWeight: FontWeight.w600),
+                                          ),
+                                          Text(
+                                            status.status,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium!
+                                                .copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                  color: status.statusColor,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                      Row(
+                                        spacing: 8.w,
+                                        children: [
+                                          Icon(Icons.people_alt_outlined,
+                                              size: 20.sp),
+                                          Text(
+                                            '${_detailClass!.classroom?.maxStudents} học sinh',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyLarge,
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  )
+                                ],
+                              ),
 
-                            /// Lịch học
-                            ScheduleCard(scheduleCard: _detailClass!),
+                              /// Lịch học
+                              ScheduleCard(scheduleCard: _detailClass!),
 
-                            /// Điểm danh
-                            Column(
-                              spacing: 16.h,
-                              children: [
-                                const SectionHeader(title: "Điểm danh học sinh"),
-                                CustomAdaptiveButton(
-                                  height: 48.h,
-                                  width: double.infinity,
-                                  spaceBetween: true,
-                                  onPressed: () {
-                                    context.push(
-                                      '/home/detail-class/student-list',
-                                      extra: {'id': _detailClass?.id ?? 0},
-                                    );
-                                  },
-                                  text: "Danh sách học sinh",
-                                  textColor: Texts.textsPrimary,
-                                  backgroundColor: Backgrounds.backgroundsBrand,
-                                  suffixWidget: Icon(Icons.arrow_forward_ios,
-                                      size: 24.sp, color: Texts.textsPrimary),
-                                )
-                              ],
-                            ),
-
-                            /// Danh sách bài học
-                            Column(
-                              spacing: 16.h,
-                              children: [
-                                const SectionHeader(title: "Danh sách bài học"),
-                                LessonList(
-                                  showIconAndButton: _isUpdatedOnce,
-                                  lessons: _lessons,
-                                  onAddLesson:
-                                      _isEditMode ? _navigateAndAddLesson : null,
-                                  onRemoveLesson: (index) {
-                                    setState(() {
-                                      _lessons.removeAt(index);
-                                    });
-                                  },
-                                ),
-                              ],
-                            ),
-
-                            /// Nội dung buổi học
-                            Column(
-                              spacing: 12.h,
-                              children: [
-                                const SectionHeader(title: "Nội dung buổi học"),
-                                _buildLinkField(
-                                    _exerciseLinkCon, "Nhập link tài liệu"),
-                              ],
-                            ),
-
-                            /// Video
-                            Column(
-                              spacing: 12.h,
-                              children: [
-                                const SectionHeader(title: "Video"),
-                                _buildLinkField(_videoLinkCon, "Nhập link video"),
-                              ],
-                            ),
-
-                            /// Ghi chú
-                            Column(
-                              spacing: 12.h,
-                              children: [
-                                const SectionHeader(title: "Ghi chú"),
-                                CustomInputField(
-                                  enabled: _isEditMode,
-                                  focusNode: _noteNode,
-                                  controller: _noteCon,
-                                  validator: (value) {
-                                    if (value == null || value.trim().isEmpty) {
-                                      return 'Ghi chú không được để trống';
-                                    }
-                                    return null;
-                                  },
-                                  textInputAction: TextInputAction.next,
-                                  keyboardType: TextInputType.text,
-                                  hintText: "Ghi chú ở đây",
-                                  maxLines: null,
-                                  minLines: 3,
-                                ),
-                              ],
-                            ),
-
-                            CustomAdaptiveButton(
-                              width: 361.w,
-                              text:
-                                  _isUpdatedOnce ? "Hoàn thành buổi học" : "Lưu",
-                              onPressed: _isUpdatedOnce
-                                  ? () async {
-                                      showLoading(context);
-                                      _lessonBloc.add(
-                                        LessonEvent.updateClassStatus(
-                                          lessonId: widget.classId,
-                                          status: 'completed',
-                                        ),
+                              /// Điểm danh
+                              Column(
+                                spacing: 16.h,
+                                children: [
+                                  const SectionHeader(title: "Điểm danh học sinh"),
+                                  CustomAdaptiveButton(
+                                    height: 48.h,
+                                    width: double.infinity,
+                                    spaceBetween: true,
+                                    onPressed: () {
+                                      context.push(
+                                        '/home/detail-class/student-list',
+                                        extra: {'id': _detailClass?.id ?? 0},
                                       );
-                                      _lessonBloc.stream.listen((state) async {
-                                        if (state.updateClassStatusSuccess) {
-                                          Navigator.of(context).pop();
-                                          await showAppDialog(
-                                            context,
-                                            title: 'Thông báo',
-                                            content:
-                                                'Cập nhật buổi học thành công',
-                                            type: DialogType.ok,
-                                            confirmText: 'Đồng ý',
-                                            onConfirm: () {
-                                              context.pop(true);
-                                            },
-                                          );
-                                        } else if (state.failure != null) {
-                                          Navigator.of(context).pop();
-                                          showAppDialog(
-                                            context,
-                                            title: 'Thông báo',
-                                            content:
-                                                'Không thể cập nhật buổi học',
-                                            type: DialogType.ok,
-                                            confirmText: 'Đồng ý',
-                                          );
-                                        }
-                                      });
-                                    }
-                                  : () {
-                                      if (_lessons.isEmpty) {
-                                        showAppSnackbar(
-                                          context,
-                                          content: 'Vui lòng chọn bài học',
-                                          snackbarType: SnackbarType.error,
-                                        );
-                                        return;
-                                      }
-                                      if (_formKey.currentState!.validate()) {
-                                        showLoading(context);
-                                        _lessonBloc.add(LessonEvent.updateLesson(
-                                          lessonId: widget.classId,
-                                          exerciseFileName: _exerciseLinkCon.text.isEmpty ? null : _exerciseLinkCon.text,
-                                          videoFileName: _videoLinkCon.text.isEmpty ? null : _videoLinkCon.text,
-                                          note: _noteCon.text.isEmpty ? null : _noteCon.text,
-                                          lessonIds: _lessons,
-                                        ));
-                                      }
                                     },
-                            )
-                          ],
+                                    text: "Danh sách học sinh",
+                                    textColor: Texts.textsPrimary,
+                                    backgroundColor: Backgrounds.backgroundsBrand,
+                                    suffixWidget: Icon(Icons.arrow_forward_ios,
+                                        size: 24.sp, color: Texts.textsPrimary),
+                                  )
+                                ],
+                              ),
+
+                              /// Danh sách bài học
+                              Column(
+                                spacing: 16.h,
+                                children: [
+                                  const SectionHeader(title: "Danh sách bài học"),
+                                  LessonList(
+                                    showIconAndButton: _isUpdatedOnce,
+                                    lessons: _lessons,
+                                    onAddLesson:
+                                        _isEditMode ? _navigateAndAddLesson : null,
+                                    onRemoveLesson: (index) {
+                                      setState(() {
+                                        _lessons.removeAt(index);
+                                      });
+                                    },
+                                  ),
+                                ],
+                              ),
+
+                              /// Nội dung buổi học
+                              Column(
+                                spacing: 12.h,
+                                children: [
+                                  const SectionHeader(title: "Nội dung buổi học"),
+                                  _buildLinkField(
+                                      _exerciseLinkCon, "Nhập link tài liệu"),
+                                ],
+                              ),
+
+                              /// Video
+                              Column(
+                                spacing: 12.h,
+                                children: [
+                                  const SectionHeader(title: "Video"),
+                                  _buildLinkField(_videoLinkCon, "Nhập link video"),
+                                ],
+                              ),
+
+                              /// Ghi chú
+                              Column(
+                                spacing: 12.h,
+                                children: [
+                                  const SectionHeader(title: "Ghi chú"),
+                                  CustomInputField(
+                                    enabled: _isEditMode,
+                                    focusNode: _noteNode,
+                                    controller: _noteCon,
+                                    validator: (value) {
+                                      if (value == null || value.trim().isEmpty) {
+                                        return 'nhận xét lớp học hôm nay';
+                                      }
+                                      return null;
+                                    },
+                                    textInputAction: TextInputAction.next,
+                                    keyboardType: TextInputType.text,
+                                    hintText: "Ghi chú ở đây",
+                                    maxLines: null,
+                                    minLines: 3,
+                                  ),
+                                ],
+                              ),
+
+                              CustomAdaptiveButton(
+                                width: 361.w,
+                                text:
+                                    _isUpdatedOnce ? "Hoàn thành buổi học" : "Lưu",
+                                onPressed: _isUpdatedOnce
+                                    ? () async {
+                                        showLoading(context);
+                                        _lessonBloc.add(
+                                          LessonEvent.updateClassStatus(
+                                            lessonId: widget.classId,
+                                            status: 'completed',
+                                          ),
+                                        );
+                                        _lessonBloc.stream.listen((state) async {
+                                          if (state.updateClassStatusSuccess) {
+                                            Navigator.of(context).pop();
+                                            await showAppDialog(
+                                              context,
+                                              title: 'Thông báo',
+                                              content:
+                                                  'Cập nhật buổi học thành công',
+                                              type: DialogType.ok,
+                                              confirmText: 'Đồng ý',
+                                              onConfirm: () {
+                                                context.pop(true);
+                                              },
+                                            );
+                                          } else if (state.failure != null) {
+                                            Navigator.of(context).pop();
+                                            showAppDialog(
+                                              context,
+                                              title: 'Thông báo',
+                                              content:
+                                                  'Không thể cập nhật buổi học',
+                                              type: DialogType.ok,
+                                              confirmText: 'Đồng ý',
+                                            );
+                                          }
+                                        });
+                                      }
+                                    : () {
+                                        if (_lessons.isEmpty) {
+                                          showAppSnackbar(
+                                            context,
+                                            content: 'Vui lòng chọn bài học',
+                                            snackbarType: SnackbarType.error,
+                                          );
+                                          return;
+                                        }
+                                        if (_formKey.currentState!.validate()) {
+                                          showLoading(context);
+                                          _lessonBloc.add(LessonEvent.updateLesson(
+                                            lessonId: widget.classId,
+                                            exerciseFileName: _exerciseLinkCon.text.isEmpty ? null : _exerciseLinkCon.text,
+                                            videoFileName: _videoLinkCon.text.isEmpty ? null : _videoLinkCon.text,
+                                            note: _noteCon.text.isEmpty ? null : _noteCon.text,
+                                            lessonIds: _lessons,
+                                          ));
+                                        }
+                                      },
+                              )
+                            ],
+                          ),
                         ),
                       ),
                     ),

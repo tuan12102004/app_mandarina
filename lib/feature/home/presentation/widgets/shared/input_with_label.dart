@@ -12,9 +12,12 @@ class InputWithLabel extends StatelessWidget {
   final bool? readOnly;
   final Widget? suffixIcon;
   final TextInputAction? textInputAction;
+  final String? Function(String?)? validator;
+
   const InputWithLabel(
       {super.key,
       required this.label,
+       this.validator,
       required FocusNode focusNode,
       required TextEditingController controller,
       this.hintText,
@@ -34,6 +37,7 @@ class InputWithLabel extends StatelessWidget {
         SectionHeader(title: label),
         CustomInputField(
             focusNode: _inputNode,
+            validator: validator,
             controller: _inputCon,
             hintText: hintText,
             keyboardType: keyboardType,
