@@ -14,6 +14,7 @@ class VocabularyEvent with _$VocabularyEvent {
   const factory VocabularyEvent.updateVocabulary({
     required int id,
     File? image,
+    String? oldImage,
     String? pinyin,
     String? liushuCategory,
     String? radical,

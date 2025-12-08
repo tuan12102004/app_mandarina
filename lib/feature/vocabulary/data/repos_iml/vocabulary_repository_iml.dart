@@ -99,6 +99,7 @@ class VocabularyRepositoryIml implements VocabularyRepository {
     required int id,
     File? image,
     String? pinyin,
+    String? oldImage,
     String? liushuCategory,
     String? radical,
     int? strokeCount,
@@ -107,6 +108,7 @@ class VocabularyRepositoryIml implements VocabularyRepository {
     try {
       final result = await vocabularyRemoteDatasource.updateVocabulary(
         id: id,
+        oldImage: oldImage,
         image: image,
         pinyin: pinyin,
         liushuCategory: liushuCategory,

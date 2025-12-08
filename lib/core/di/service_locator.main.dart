@@ -218,7 +218,25 @@ void _auth() {
 void _home() {}
 
 // calendar
-void _calendar() {}
+void _calendar() {
+  sl
+    ..registerFactory<CalendarRemoteDatasource>(
+          () => CalendarRemoteDatasourceIml(dioClient: sl<DioClient>()),
+    )
+    ..registerFactory<CalendarRepository>(
+          () => CalendarRepositoryIml(calendarRemoteDatasource: sl<CalendarRemoteDatasource>()),
+    )
+    ..registerFactory(() => GetAllScheduleOnMonthUsecase(calendarRepository: sl<CalendarRepository>()))
+    ..registerFactory(
+          () => GetScheduleByDateUsecase(calendarRepository: sl<CalendarRepository>()),
+    )
+    ..registerFactory(
+          () => CalendarBloc(
+            getAllScheduleOnMonthUsecase: sl<GetAllScheduleOnMonthUsecase>(),
+            getScheduleByDateUsecase: sl<GetScheduleByDateUsecase>(),
+      ),
+    );
+}
 
 // Notification
 void _notification() {}

@@ -16,6 +16,8 @@ T _$identity<T>(T value) => value;
 mixin _$CourseLessonModel {
   int? get id;
   String? get title;
+  @JsonKey(name: 'teacher_id')
+  int? get teacherId;
   List<HanziModel>? get vocabularies;
 
   /// Create a copy of CourseLessonModel
@@ -36,18 +38,20 @@ mixin _$CourseLessonModel {
             other is CourseLessonModel &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.title, title) || other.title == title) &&
+            (identical(other.teacherId, teacherId) ||
+                other.teacherId == teacherId) &&
             const DeepCollectionEquality()
                 .equals(other.vocabularies, vocabularies));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, title,
+  int get hashCode => Object.hash(runtimeType, id, title, teacherId,
       const DeepCollectionEquality().hash(vocabularies));
 
   @override
   String toString() {
-    return 'CourseLessonModel(id: $id, title: $title, vocabularies: $vocabularies)';
+    return 'CourseLessonModel(id: $id, title: $title, teacherId: $teacherId, vocabularies: $vocabularies)';
   }
 }
 
@@ -57,7 +61,11 @@ abstract mixin class $CourseLessonModelCopyWith<$Res> {
           CourseLessonModel value, $Res Function(CourseLessonModel) _then) =
       _$CourseLessonModelCopyWithImpl;
   @useResult
-  $Res call({int? id, String? title, List<HanziModel>? vocabularies});
+  $Res call(
+      {int? id,
+      String? title,
+      @JsonKey(name: 'teacher_id') int? teacherId,
+      List<HanziModel>? vocabularies});
 }
 
 /// @nodoc
@@ -75,6 +83,7 @@ class _$CourseLessonModelCopyWithImpl<$Res>
   $Res call({
     Object? id = freezed,
     Object? title = freezed,
+    Object? teacherId = freezed,
     Object? vocabularies = freezed,
   }) {
     return _then(_self.copyWith(
@@ -86,6 +95,10 @@ class _$CourseLessonModelCopyWithImpl<$Res>
           ? _self.title
           : title // ignore: cast_nullable_to_non_nullable
               as String?,
+      teacherId: freezed == teacherId
+          ? _self.teacherId
+          : teacherId // ignore: cast_nullable_to_non_nullable
+              as int?,
       vocabularies: freezed == vocabularies
           ? _self.vocabularies
           : vocabularies // ignore: cast_nullable_to_non_nullable
@@ -185,14 +198,19 @@ extension CourseLessonModelPatterns on CourseLessonModel {
 
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>(
-    TResult Function(int? id, String? title, List<HanziModel>? vocabularies)?
+    TResult Function(
+            int? id,
+            String? title,
+            @JsonKey(name: 'teacher_id') int? teacherId,
+            List<HanziModel>? vocabularies)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _CourseLessonModel() when $default != null:
-        return $default(_that.id, _that.title, _that.vocabularies);
+        return $default(
+            _that.id, _that.title, _that.teacherId, _that.vocabularies);
       case _:
         return orElse();
     }
@@ -213,13 +231,18 @@ extension CourseLessonModelPatterns on CourseLessonModel {
 
   @optionalTypeArgs
   TResult when<TResult extends Object?>(
-    TResult Function(int? id, String? title, List<HanziModel>? vocabularies)
+    TResult Function(
+            int? id,
+            String? title,
+            @JsonKey(name: 'teacher_id') int? teacherId,
+            List<HanziModel>? vocabularies)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _CourseLessonModel():
-        return $default(_that.id, _that.title, _that.vocabularies);
+        return $default(
+            _that.id, _that.title, _that.teacherId, _that.vocabularies);
     }
   }
 
@@ -237,13 +260,18 @@ extension CourseLessonModelPatterns on CourseLessonModel {
 
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>(
-    TResult? Function(int? id, String? title, List<HanziModel>? vocabularies)?
+    TResult? Function(
+            int? id,
+            String? title,
+            @JsonKey(name: 'teacher_id') int? teacherId,
+            List<HanziModel>? vocabularies)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _CourseLessonModel() when $default != null:
-        return $default(_that.id, _that.title, _that.vocabularies);
+        return $default(
+            _that.id, _that.title, _that.teacherId, _that.vocabularies);
       case _:
         return null;
     }
@@ -254,7 +282,10 @@ extension CourseLessonModelPatterns on CourseLessonModel {
 @JsonSerializable()
 class _CourseLessonModel implements CourseLessonModel {
   const _CourseLessonModel(
-      {this.id, this.title, final List<HanziModel>? vocabularies})
+      {this.id,
+      this.title,
+      @JsonKey(name: 'teacher_id') this.teacherId,
+      final List<HanziModel>? vocabularies})
       : _vocabularies = vocabularies;
   factory _CourseLessonModel.fromJson(Map<String, dynamic> json) =>
       _$CourseLessonModelFromJson(json);
@@ -263,6 +294,9 @@ class _CourseLessonModel implements CourseLessonModel {
   final int? id;
   @override
   final String? title;
+  @override
+  @JsonKey(name: 'teacher_id')
+  final int? teacherId;
   final List<HanziModel>? _vocabularies;
   @override
   List<HanziModel>? get vocabularies {
@@ -295,18 +329,20 @@ class _CourseLessonModel implements CourseLessonModel {
             other is _CourseLessonModel &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.title, title) || other.title == title) &&
+            (identical(other.teacherId, teacherId) ||
+                other.teacherId == teacherId) &&
             const DeepCollectionEquality()
                 .equals(other._vocabularies, _vocabularies));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, title,
+  int get hashCode => Object.hash(runtimeType, id, title, teacherId,
       const DeepCollectionEquality().hash(_vocabularies));
 
   @override
   String toString() {
-    return 'CourseLessonModel(id: $id, title: $title, vocabularies: $vocabularies)';
+    return 'CourseLessonModel(id: $id, title: $title, teacherId: $teacherId, vocabularies: $vocabularies)';
   }
 }
 
@@ -318,7 +354,11 @@ abstract mixin class _$CourseLessonModelCopyWith<$Res>
       __$CourseLessonModelCopyWithImpl;
   @override
   @useResult
-  $Res call({int? id, String? title, List<HanziModel>? vocabularies});
+  $Res call(
+      {int? id,
+      String? title,
+      @JsonKey(name: 'teacher_id') int? teacherId,
+      List<HanziModel>? vocabularies});
 }
 
 /// @nodoc
@@ -336,6 +376,7 @@ class __$CourseLessonModelCopyWithImpl<$Res>
   $Res call({
     Object? id = freezed,
     Object? title = freezed,
+    Object? teacherId = freezed,
     Object? vocabularies = freezed,
   }) {
     return _then(_CourseLessonModel(
@@ -347,6 +388,10 @@ class __$CourseLessonModelCopyWithImpl<$Res>
           ? _self.title
           : title // ignore: cast_nullable_to_non_nullable
               as String?,
+      teacherId: freezed == teacherId
+          ? _self.teacherId
+          : teacherId // ignore: cast_nullable_to_non_nullable
+              as int?,
       vocabularies: freezed == vocabularies
           ? _self._vocabularies
           : vocabularies // ignore: cast_nullable_to_non_nullable

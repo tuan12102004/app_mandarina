@@ -7,6 +7,7 @@ import '../repos/vocabulary_repository.dart';
 class UpdateVocabularyParams {
   final int id;
   final File? image;
+  final String? oldImage;
   final String? pinyin;
   final String? liushuCategory;
   final String? radical;
@@ -16,6 +17,7 @@ class UpdateVocabularyParams {
   UpdateVocabularyParams({
     required this.id,
     this.image,
+    this.oldImage,
     this.pinyin,
     this.liushuCategory,
     this.radical,
@@ -24,15 +26,13 @@ class UpdateVocabularyParams {
   });
 }
 
-class UpdateVocabularyUsecase
-    implements Usecase<bool, UpdateVocabularyParams> {
+class UpdateVocabularyUsecase implements Usecase<bool, UpdateVocabularyParams> {
   final VocabularyRepository vocabularyRepository;
 
   UpdateVocabularyUsecase({required this.vocabularyRepository});
 
   @override
-  Future<Either<Failure, bool>> call(
-      UpdateVocabularyParams param) async {
+  Future<Either<Failure, bool>> call(UpdateVocabularyParams param) async {
     return await vocabularyRepository.updateVocabulary(
       id: param.id,
       image: param.image,
@@ -41,6 +41,7 @@ class UpdateVocabularyUsecase
       radical: param.radical,
       strokeCount: param.strokeCount,
       meaning: param.meaning,
+      oldImage: param.oldImage,
     );
   }
 }

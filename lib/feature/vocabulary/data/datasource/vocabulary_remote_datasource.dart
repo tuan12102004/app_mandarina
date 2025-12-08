@@ -39,6 +39,7 @@ abstract interface class VocabularyRemoteDatasource {
   Future<bool> updateVocabulary({
     required int id,
     File? image,
+    String? oldImage,
     String? pinyin,
     String? liushuCategory,
     String? radical,
@@ -93,7 +94,7 @@ class VocabularyRemoteDatasourceImpl implements VocabularyRemoteDatasource {
 
       final dataParser = ApiResModel<List<HanziModel>>.fromJson(
         res.data,
-            (rawJson) => (rawJson as List<dynamic>)
+        (rawJson) => (rawJson as List<dynamic>)
             .map((e) => HanziModel.fromJson(e as Map<String, dynamic>))
             .toList(),
       );
@@ -145,7 +146,7 @@ class VocabularyRemoteDatasourceImpl implements VocabularyRemoteDatasource {
 
       final dataParser = ApiResModel<List<HanziModel>>.fromJson(
         res.data,
-            (rawJson) => (rawJson as List<dynamic>)
+        (rawJson) => (rawJson as List<dynamic>)
             .map((e) => HanziModel.fromJson(e as Map<String, dynamic>))
             .toList(),
       );
@@ -168,7 +169,7 @@ class VocabularyRemoteDatasourceImpl implements VocabularyRemoteDatasource {
 
       final dataParser = ApiResModel<HanziModel>.fromJson(
         res.data,
-            (rawJson) => HanziModel.fromJson(rawJson as Map<String, dynamic>),
+        (rawJson) => HanziModel.fromJson(rawJson as Map<String, dynamic>),
       );
 
       return dataParser.data!;
@@ -214,6 +215,7 @@ class VocabularyRemoteDatasourceImpl implements VocabularyRemoteDatasource {
     required int id,
     File? image,
     String? pinyin,
+    String? oldImage,
     String? liushuCategory,
     String? radical,
     int? strokeCount,
@@ -224,6 +226,7 @@ class VocabularyRemoteDatasourceImpl implements VocabularyRemoteDatasource {
         'id': id,
         if (image != null) 'image': await MultipartFile.fromFile(image.path),
         if (pinyin != null) 'pinyin': pinyin,
+        if (image is String) 'image': image,
         if (liushuCategory != null) 'liushu_category': liushuCategory,
         if (radical != null) 'radical': radical,
         if (strokeCount != null) 'stroke_count': strokeCount,

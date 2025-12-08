@@ -5,75 +5,107 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../profile/domain/entities/profile_entity.dart';
 
-class LessonList extends StatelessWidget {
+class LessonList extends StatefulWidget {
   final List<CourseLessonEntity> lessons;
   final VoidCallback? onAddLesson;
   final Function(CourseLessonEntity lesson, int index)? onLessonTapped;
   final bool? showIconAndButton;
   final void Function(int index)? onRemoveLesson;
-
+  final ProfileEntity? currentUser;
 
   const LessonList({
     super.key,
     required this.lessons,
+     this.currentUser,
     this.onAddLesson,
     this.showIconAndButton = true,
-    this.onLessonTapped, this.onRemoveLesson,
+    this.onLessonTapped,
+    this.onRemoveLesson,
   });
 
   @override
+  State<LessonList> createState() => _LessonListState();
+}
+
+class _LessonListState extends State<LessonList> {
+  late List<CourseLessonEntity> _lessons;
+
+  @override
+  void initState() {
+    super.initState();
+    _lessons = widget.lessons;
+  }
+
+  @override
+  void didUpdateWidget(covariant LessonList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.lessons != widget.lessons) {
+      setState(() {
+        _lessons = widget.lessons;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return lessons.isEmpty
+    return _lessons.isEmpty
         ? buildBtnAdd(context)
         : Column(
-            spacing: 16,
-            children: [
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: lessons.length,
-                itemBuilder: (context, index) {
-                  final lesson = lessons[index];
-                  return CustomAdaptiveButton(
-                    spaceBetween: true,
-                    height: 48.h,
-                    width: double.infinity,
-                    onPressed: () {
-                      if (onLessonTapped != null) {
-                        onLessonTapped!(lesson, index);
-                      }
-                      context.pushNamed(
-                        'detail-lesson',
-                        extra: {
-                          'lesson': lesson,
-                          'index': index,
-                          'showSaveButton' : showIconAndButton,
-                          'onRemoveLesson': onRemoveLesson
-                        },
-                      );
-                    },
-                    text: lesson.title,
-                    textColor: Texts.textsPrimary,
-                    backgroundColor: Backgrounds.backgroundsBrand,
-                    suffixWidget: Icon(
-                      Icons.arrow_forward_ios,
-                      size: 24.sp,
-                      color: Texts.textsPrimary,
-                    ),
-                  );
-                },
-                separatorBuilder: (context, index) => SizedBox(height: 16.h),
+      children: [
+        ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: _lessons.length,
+          itemBuilder: (context, index) {
+            final lesson = _lessons[index];
+            return CustomAdaptiveButton(
+              spaceBetween: true,
+              height: 48.h,
+              width: double.infinity,
+              onPressed: () async {
+                if (widget.onLessonTapped != null) {
+                  widget.onLessonTapped!(lesson, index);
+                }
+                final updatedLesson = await context.pushNamed<CourseLessonEntity>(
+                  'detail-lesson',
+                  extra: {
+                    'lesson': lesson,
+                    'index': index,
+                    'showSaveButton': widget.showIconAndButton,
+                    'onRemoveLesson': widget.onRemoveLesson,
+                    'currentUser': widget.currentUser,
+                  },
+                );
+                if (updatedLesson != null) {
+                  setState(() {
+                    _lessons[index] = updatedLesson;
+                  });
+                }
+              },
+              text: lesson.title ?? '', // luôn lấy title mới nhất
+              textColor: Texts.textsPrimary,
+              backgroundColor: Backgrounds.backgroundsBrand,
+              suffixWidget: Icon(
+                Icons.arrow_forward_ios,
+                size: 24.sp,
+                color: Texts.textsPrimary,
               ),
-              buildBtnAdd(context),
-            ],
-          );
+            );
+          },
+          separatorBuilder: (context, index) => SizedBox(height: 16.h),
+        ),
+        SizedBox(height: 16.h,),
+        buildBtnAdd(context),
+      ],
+    );
   }
 
   Widget buildBtnAdd(BuildContext context) {
-    if (onAddLesson == null) return const SizedBox.shrink();
+    if (widget.onAddLesson == null) return const SizedBox.shrink();
     return CustomAdaptiveTapEffect(
-      onPressed: onAddLesson!,
+      onPressed: widget.onAddLesson!,
       text: "Thêm bài học",
       preffixWidget: Icon(
         Icons.add,

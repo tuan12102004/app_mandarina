@@ -11,43 +11,43 @@ class VocabCardList extends StatelessWidget {
   final Function(HanziEntity lesson, int index) onVocabTapped;
   const VocabCardList(
       {super.key,
-      required this.vocabs,
-      required this.onAddVocab,
-      required this.onVocabTapped});
+        required this.vocabs,
+        required this.onAddVocab,
+        required this.onVocabTapped});
 
   @override
   Widget build(BuildContext context) {
     return vocabs.isEmpty
         ? buildBtnAdd(context)
         : Column(
-            spacing: 16,
-            children: [
-              buildBtnAdd(context),
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: vocabs.length,
-                itemBuilder: (context, index) {
-                  final vocab = vocabs[index];
-                  return CustomAdaptiveTapEffect(
-                    onPressed: () {
-                      onVocabTapped(vocab, index);
-                    },
-                    child: Card(
-                      margin: EdgeInsets.zero,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                          side: BorderSide(
-                              width: .5.w, color: Buttons.buttonsPrimaryFill),
-                          borderRadius: BorderRadius.circular(12.r)),
-                      child: VocabCardItem(vocabItem: vocab),
-                    ),
-                  );
-                },
-                separatorBuilder: (context, index) => SizedBox(height: 16.h),
+      spacing: 16,
+      children: [
+        buildBtnAdd(context),
+        ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: vocabs.length,
+          itemBuilder: (context, index) {
+            final vocab = vocabs[index];
+            return CustomAdaptiveTapEffect(
+              onPressed: () {
+                onVocabTapped(vocab, index);
+              },
+              child: Card(
+                margin: EdgeInsets.zero,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                    side: BorderSide(
+                        width: .5.w, color: Buttons.buttonsPrimaryFill),
+                    borderRadius: BorderRadius.circular(12.r)),
+                child: VocabCardItem(vocabItem: vocab,key: ValueKey(vocab.id),),
               ),
-            ],
-          );
+            );
+          },
+          separatorBuilder: (context, index) => SizedBox(height: 16.h),
+        ),
+      ],
+    );
   }
 
   Widget buildBtnAdd(BuildContext context) {
@@ -55,6 +55,6 @@ class VocabCardList extends StatelessWidget {
         onPressed: onAddVocab,
         text: "Thêm từ vựng",
         preffixWidget:
-            Icon(Icons.add, color: Buttons.buttonsPlainLabel, size: 20.sp));
+        Icon(Icons.add, color: Buttons.buttonsPlainLabel, size: 20.sp));
   }
 }

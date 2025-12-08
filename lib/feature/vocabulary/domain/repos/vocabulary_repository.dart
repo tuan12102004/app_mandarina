@@ -33,6 +33,7 @@ abstract interface class VocabularyRepository {
   Future<Either<Failure,bool>> updateVocabulary({
     required int id,
     required File? image,
+    required String? oldImage,
     required String? pinyin,
     required String? liushuCategory,
     required String? radical,

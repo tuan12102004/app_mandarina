@@ -25,7 +25,7 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage>  with AutomaticKeepAliveClientMixin{
   late final ProfileBloc _profileBloc;
   late final LessonBloc _lessonBloc;
   late final PaginatorBloc<LessonSessionEntity, GetAllClassTodayParams>
@@ -85,7 +85,11 @@ class _HomePageState extends State<HomePage> {
   }
 
   @override
+  bool get wantKeepAlive => true;
+  @override
   Widget build(BuildContext context) {
+
+    super.build(context);
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _profileBloc),
@@ -174,9 +178,14 @@ class _HomePageState extends State<HomePage> {
                                   maxLength: todayClass.length,
                                   todayClassesList: todayClass,
                                   onPressed: (classEntity) async {
-                                    final result = await context.push<bool>(
-                                        '/home/detail-class',
-                                        extra: {'id': classEntity.id});
+                                    final profile = _profileBloc.state.profile;
+                                    print("hjahahaha name: ${profile?.id}, avatar: ${profile?.avatar}");                                    final result = await context.push<bool>(
+                                      '/home/detail-class',
+                                      extra: {
+                                        'id': classEntity.id,
+                                        'currentUser': profile?.id,
+                                      },
+                                    );
                                     if (result == true) _onRefresh();
                                   },
                                 ),

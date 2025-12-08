@@ -10,7 +10,6 @@ import 'package:app_madarin_3081_staff/feature/vocabulary/domain/entities/hanzi_
 import 'package:go_router/go_router.dart';
 import '../../feature/course_lessons/domain/entities/course_lesson_entity.dart';
 import '../../feature/home/presentation/pages/lesson/add_list_lesson.dart';
-import '../../feature/vocabulary/domain/entities/detail_vocab_args.dart';
 
 class HomeRouters {
   HomeRouters._();
@@ -117,7 +116,16 @@ class HomeRouters {
             GoRoute(
               path: 'add-lesson',
               pageBuilder: (context, state) {
-                return buildPageWithSlideTransition(AddLesson(), state);
+                final extra = state.extra as Map<String, dynamic>? ?? {};
+                return buildPageWithSlideTransition(
+                  AddLesson(
+                    changeButton: extra['changeButton'] as bool? ?? true,
+                    lessonId: extra['lessonId'] as int?,
+                    initialTitle: extra['title'] as String?,
+                    initialVocabs: extra['vocabs'] as List<HanziEntity>?,
+                  ),
+                  state,
+                );
               },
             ),
             GoRoute(
@@ -141,11 +149,11 @@ class HomeRouters {
             GoRoute(
               path: 'detail-vocab',
               pageBuilder: (context, state) {
-                final args = state.extra as DetailVocabArgs;
+                final extra = state.extra as Map<String, dynamic>;
                 return buildPageWithSlideTransition(
                   DetailVocab(
-                    vocabItem: args.vocabItem,
-                    currentUser: args.currentUser,
+                    vocabId: extra['vocabId'] as int,
+                    currentUser: extra['currentUser'] as ProfileEntity,
                   ),
                   state,
                 );

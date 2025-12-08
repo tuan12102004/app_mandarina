@@ -740,7 +740,6 @@ class _$UpdateClassStatusCopyWithImpl<$Res>
 /// @nodoc
 mixin _$LessonState {
   bool get isLoading;
-  bool get isDashboardLoading;
   bool get updateClassSuccess;
   bool get updateClassStatusSuccess;
   bool get saveAttendanceSuccess;
@@ -763,8 +762,6 @@ mixin _$LessonState {
             other is LessonState &&
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
-            (identical(other.isDashboardLoading, isDashboardLoading) ||
-                other.isDashboardLoading == isDashboardLoading) &&
             (identical(other.updateClassSuccess, updateClassSuccess) ||
                 other.updateClassSuccess == updateClassSuccess) &&
             (identical(
@@ -784,7 +781,6 @@ mixin _$LessonState {
   int get hashCode => Object.hash(
       runtimeType,
       isLoading,
-      isDashboardLoading,
       updateClassSuccess,
       updateClassStatusSuccess,
       saveAttendanceSuccess,
@@ -795,7 +791,7 @@ mixin _$LessonState {
 
   @override
   String toString() {
-    return 'LessonState(isLoading: $isLoading, isDashboardLoading: $isDashboardLoading, updateClassSuccess: $updateClassSuccess, updateClassStatusSuccess: $updateClassStatusSuccess, saveAttendanceSuccess: $saveAttendanceSuccess, failure: $failure, lessonSessionEntity: $lessonSessionEntity, dashboardPendingEntity: $dashboardPendingEntity, student: $student)';
+    return 'LessonState(isLoading: $isLoading, updateClassSuccess: $updateClassSuccess, updateClassStatusSuccess: $updateClassStatusSuccess, saveAttendanceSuccess: $saveAttendanceSuccess, failure: $failure, lessonSessionEntity: $lessonSessionEntity, dashboardPendingEntity: $dashboardPendingEntity, student: $student)';
   }
 }
 
@@ -807,7 +803,6 @@ abstract mixin class $LessonStateCopyWith<$Res> {
   @useResult
   $Res call(
       {bool isLoading,
-      bool isDashboardLoading,
       bool updateClassSuccess,
       bool updateClassStatusSuccess,
       bool saveAttendanceSuccess,
@@ -830,7 +825,6 @@ class _$LessonStateCopyWithImpl<$Res> implements $LessonStateCopyWith<$Res> {
   @override
   $Res call({
     Object? isLoading = null,
-    Object? isDashboardLoading = null,
     Object? updateClassSuccess = null,
     Object? updateClassStatusSuccess = null,
     Object? saveAttendanceSuccess = null,
@@ -843,10 +837,6 @@ class _$LessonStateCopyWithImpl<$Res> implements $LessonStateCopyWith<$Res> {
       isLoading: null == isLoading
           ? _self.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isDashboardLoading: null == isDashboardLoading
-          ? _self.isDashboardLoading
-          : isDashboardLoading // ignore: cast_nullable_to_non_nullable
               as bool,
       updateClassSuccess: null == updateClassSuccess
           ? _self.updateClassSuccess
@@ -973,7 +963,6 @@ extension LessonStatePatterns on LessonState {
   TResult maybeWhen<TResult extends Object?>(
     TResult Function(
             bool isLoading,
-            bool isDashboardLoading,
             bool updateClassSuccess,
             bool updateClassStatusSuccess,
             bool saveAttendanceSuccess,
@@ -989,7 +978,6 @@ extension LessonStatePatterns on LessonState {
       case _LessonState() when $default != null:
         return $default(
             _that.isLoading,
-            _that.isDashboardLoading,
             _that.updateClassSuccess,
             _that.updateClassStatusSuccess,
             _that.saveAttendanceSuccess,
@@ -1019,7 +1007,6 @@ extension LessonStatePatterns on LessonState {
   TResult when<TResult extends Object?>(
     TResult Function(
             bool isLoading,
-            bool isDashboardLoading,
             bool updateClassSuccess,
             bool updateClassStatusSuccess,
             bool saveAttendanceSuccess,
@@ -1034,7 +1021,6 @@ extension LessonStatePatterns on LessonState {
       case _LessonState():
         return $default(
             _that.isLoading,
-            _that.isDashboardLoading,
             _that.updateClassSuccess,
             _that.updateClassStatusSuccess,
             _that.saveAttendanceSuccess,
@@ -1061,7 +1047,6 @@ extension LessonStatePatterns on LessonState {
   TResult? whenOrNull<TResult extends Object?>(
     TResult? Function(
             bool isLoading,
-            bool isDashboardLoading,
             bool updateClassSuccess,
             bool updateClassStatusSuccess,
             bool saveAttendanceSuccess,
@@ -1076,7 +1061,6 @@ extension LessonStatePatterns on LessonState {
       case _LessonState() when $default != null:
         return $default(
             _that.isLoading,
-            _that.isDashboardLoading,
             _that.updateClassSuccess,
             _that.updateClassStatusSuccess,
             _that.saveAttendanceSuccess,
@@ -1095,7 +1079,6 @@ extension LessonStatePatterns on LessonState {
 class _LessonState implements LessonState {
   const _LessonState(
       {this.isLoading = false,
-      this.isDashboardLoading = false,
       this.updateClassSuccess = false,
       this.updateClassStatusSuccess = false,
       this.saveAttendanceSuccess = false,
@@ -1108,9 +1091,6 @@ class _LessonState implements LessonState {
   @override
   @JsonKey()
   final bool isLoading;
-  @override
-  @JsonKey()
-  final bool isDashboardLoading;
   @override
   @JsonKey()
   final bool updateClassSuccess;
@@ -1150,8 +1130,6 @@ class _LessonState implements LessonState {
             other is _LessonState &&
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
-            (identical(other.isDashboardLoading, isDashboardLoading) ||
-                other.isDashboardLoading == isDashboardLoading) &&
             (identical(other.updateClassSuccess, updateClassSuccess) ||
                 other.updateClassSuccess == updateClassSuccess) &&
             (identical(
@@ -1171,7 +1149,6 @@ class _LessonState implements LessonState {
   int get hashCode => Object.hash(
       runtimeType,
       isLoading,
-      isDashboardLoading,
       updateClassSuccess,
       updateClassStatusSuccess,
       saveAttendanceSuccess,
@@ -1182,7 +1159,7 @@ class _LessonState implements LessonState {
 
   @override
   String toString() {
-    return 'LessonState(isLoading: $isLoading, isDashboardLoading: $isDashboardLoading, updateClassSuccess: $updateClassSuccess, updateClassStatusSuccess: $updateClassStatusSuccess, saveAttendanceSuccess: $saveAttendanceSuccess, failure: $failure, lessonSessionEntity: $lessonSessionEntity, dashboardPendingEntity: $dashboardPendingEntity, student: $student)';
+    return 'LessonState(isLoading: $isLoading, updateClassSuccess: $updateClassSuccess, updateClassStatusSuccess: $updateClassStatusSuccess, saveAttendanceSuccess: $saveAttendanceSuccess, failure: $failure, lessonSessionEntity: $lessonSessionEntity, dashboardPendingEntity: $dashboardPendingEntity, student: $student)';
   }
 }
 
@@ -1196,7 +1173,6 @@ abstract mixin class _$LessonStateCopyWith<$Res>
   @useResult
   $Res call(
       {bool isLoading,
-      bool isDashboardLoading,
       bool updateClassSuccess,
       bool updateClassStatusSuccess,
       bool saveAttendanceSuccess,
@@ -1219,7 +1195,6 @@ class __$LessonStateCopyWithImpl<$Res> implements _$LessonStateCopyWith<$Res> {
   @pragma('vm:prefer-inline')
   $Res call({
     Object? isLoading = null,
-    Object? isDashboardLoading = null,
     Object? updateClassSuccess = null,
     Object? updateClassStatusSuccess = null,
     Object? saveAttendanceSuccess = null,
@@ -1232,10 +1207,6 @@ class __$LessonStateCopyWithImpl<$Res> implements _$LessonStateCopyWith<$Res> {
       isLoading: null == isLoading
           ? _self.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isDashboardLoading: null == isDashboardLoading
-          ? _self.isDashboardLoading
-          : isDashboardLoading // ignore: cast_nullable_to_non_nullable
               as bool,
       updateClassSuccess: null == updateClassSuccess
           ? _self.updateClassSuccess

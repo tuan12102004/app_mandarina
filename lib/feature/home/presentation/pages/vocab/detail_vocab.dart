@@ -1,184 +1,186 @@
-  import 'package:flutter/material.dart';
-  import 'package:flutter_screenutil/flutter_screenutil.dart';
-  import 'package:go_router/go_router.dart';
-  import '../../../../../common/enums/snackbar_type.dart';
+import 'package:app_madarin_3081_staff/feature/vocabulary/presentation/blocs/vocabulary_bloc.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../../common/enums/snackbar_type.dart';
+import '../../../../../common/widgets/custom_adaptive_button.dart';
+import '../../../../../common/widgets/custom_cached_image.dart';
 import '../../../../../common/widgets/unfocus_widget.dart';
-  import '../../../../../core/constants/app_colors.dart';
-  import '../../../../vocabulary/domain/entities/hanzi_entity.dart';
-  import '../../../../profile/domain/entities/profile_entity.dart';
-  import '../../../../../common/widgets/custom_cached_image.dart';
-  import '../../../../../core/core_module.dart';
-  import '../../../../../common/widgets/custom_adaptive_button.dart';
+import '../../../../../core/core_module.dart';
+import '../../../../profile/domain/entities/profile_entity.dart';
 
-  class DetailVocab extends StatelessWidget {
-    final HanziEntity vocabItem;
-    final ProfileEntity currentUser;
+class DetailVocab extends StatefulWidget {
+  final ProfileEntity currentUser;
+  final int vocabId;
 
-    const DetailVocab({
-      super.key,
-      required this.vocabItem,
-      required this.currentUser,
-    });
+  const DetailVocab({
+    super.key,
+    required this.currentUser,
+    required this.vocabId,
+  });
 
-    @override
-    Widget build(BuildContext context) {
-      final bool isOwn = (vocabItem.createdBy ?? '').trim().toLowerCase() ==
-          (currentUser.fullname ?? '').trim().toLowerCase();
+  @override
+  State<DetailVocab> createState() => _DetailVocabState();
+}
 
-      return UnfocusWidget(
-        child: Scaffold(
-          appBar: AppBar(title: const Text('Chi tiết từ vựng')),
-          body: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 20.h,
-              children: [
-                Center(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24.r),
-                    child: CustomCachedImage(
-                      imagePath: vocabItem.image,
-                      width: 314.w,
-                      height: 317.h,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-                // Bính âm
-                RichText(
-                  text: TextSpan(
-                    style: Theme.of(context).textTheme.titleMedium,
-                    children: [
-                      TextSpan(
-                        text: 'Bính âm: ',
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium!
-                            .copyWith(fontWeight: FontWeight.w600),
-                      ),
-                      WidgetSpan(
-                        child: SizedBox(width: 12.w),
-                      ),
-                      TextSpan(
-                        text: vocabItem.pinyin ?? 'Chưa có',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ],
-                  ),
-                ),
-                // Lục thư
-                RichText(
-                  text: TextSpan(
-                    style: Theme.of(context).textTheme.titleMedium,
-                    children: [
-                      TextSpan(
-                        text: 'Lục thu: ',
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium!
-                            .copyWith(fontWeight: FontWeight.w600),
-                      ),
-                      WidgetSpan(
-                        child: SizedBox(width: 12.w),
-                      ),
-                      TextSpan(
-                        text: vocabItem.liushuCategory ?? 'Chưa có',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ],
-                  ),
-                ),              // Bộ + Số nét
-                // Bộ + Số nét
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: RichText(
-                        text: TextSpan(
-                          style: Theme.of(context).textTheme.titleMedium,
-                          children: [
-                            TextSpan(
-                              text: 'Bộ: ',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium!
-                                  .copyWith(fontWeight: FontWeight.w600),
-                            ),
-                            WidgetSpan(child: SizedBox(width: 8.w)),
-                            TextSpan(
-                              text: vocabItem.radical ?? 'Chưa có',
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: RichText(
-                        text: TextSpan(
-                          style: Theme.of(context).textTheme.titleMedium,
-                          children: [
-                            TextSpan(
-                              text: 'Số nét: ',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium!
-                                  .copyWith(fontWeight: FontWeight.w600),
-                            ),
-                            WidgetSpan(child: SizedBox(width: 8.w)),
-                            TextSpan(
-                              text: vocabItem.strokeCount?.toString() ?? "Chưa có",
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ) ,
-                // Nghĩa tiếng Việt
-                RichText(
-                  text: TextSpan(
-                    style: Theme.of(context).textTheme.titleMedium,
-                    children: [
-                      TextSpan(
-                        text: 'Nghĩa tiếng việt: ',
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium!
-                            .copyWith(fontWeight: FontWeight.w600),
-                      ),
-                      WidgetSpan(child: SizedBox(width: 8.w)),
-                      TextSpan(
-                        text: vocabItem.meaning ?? "Chưa có",
-                        style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                          color: Texts.textsBrand
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          bottomNavigationBar: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
-            child: CustomAdaptiveButton(
-              height: 50.h,
-              onPressed: isOwn ? () {
-                context.push('/home/detail-class/vocab', extra: vocabItem);
-              } : () {
-                showAppSnackbar(context,content: 'Không thể sửa của giáo viên khác',snackbarType: SnackbarType.error);
+class _DetailVocabState extends State<DetailVocab> {
+  late final VocabularyBloc _vocabularyBloc;
+
+  @override
+  void initState() {
+    super.initState();
+    _vocabularyBloc = sl<VocabularyBloc>();
+    _vocabularyBloc.add(
+      VocabularyEvent.getDetailVocabulary(id: widget.vocabId),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider.value(
+      value: _vocabularyBloc,
+      child: UnfocusWidget(
+        child: WillPopScope(
+          onWillPop: () async {
+            final vocabItem = _vocabularyBloc.state.detailVocabulary;
+            context.pop(vocabItem);
+            return false;
+          },
+          child: Scaffold(
+            appBar: AppBar(title: const Text('Chi tiết từ vựng')),
+            body: BlocListener<VocabularyBloc, VocabularyState>(
+              listener: (context, state) {
+                if (state.success && state.detailVocabulary != null) {
+                  Future.microtask(() {
+                    if (!mounted) return;
+                    context.pop(state.detailVocabulary);
+                  });
+                }
               },
-              width: double.infinity,
-              text: isOwn ? 'Chỉnh sửa từ vựng' : 'Không thể chỉnh sửa',
-              backgroundColor: isOwn?  AppColors.buttonsPrimaryFill : Buttons.buttonsDisabledFill,
-              textColor: isOwn ? Buttons.buttonsPrimaryLabel : Texts.textsTertiary,
-              padding: EdgeInsets.symmetric(vertical: 14.h),
+              child: BlocBuilder<VocabularyBloc, VocabularyState>(
+                builder: (context, state) {
+                  // Loading indicator
+                  if (state.isLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+          
+                  // Nếu chưa có dữ liệu
+                  final vocabItem = state.detailVocabulary;
+                  if (vocabItem == null) {
+                    return const Center(child: Text('Không có dữ liệu'));
+                  }
+                  // ✅ Khi state.detailVocabulary thay đổi, UI tự cập nhật
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Center(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(24.r),
+                            child: CustomCachedImage(
+                              imagePath: vocabItem.image,
+                              width: 314.w,
+                              height: 317.h,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 20.h),
+                        _infoRow('Bính âm', vocabItem.pinyin),
+                        _infoRow('Lục thư', vocabItem.liushuCategory),
+                        _doubleInfoRow('Bộ', vocabItem.radical, 'Số nét',
+                            vocabItem.strokeCount?.toString()),
+                        _infoRow('Nghĩa tiếng Việt', vocabItem.meaning, highlight: true),
+                        SizedBox(height: 20.h),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+            bottomNavigationBar: BlocBuilder<VocabularyBloc, VocabularyState>(
+              builder: (context, state) {
+                final vocabItem = state.detailVocabulary;
+                if (vocabItem == null) return const SizedBox.shrink();
+          
+                final isOwn = (vocabItem.createdBy ?? '').trim().toLowerCase() ==
+                    (widget.currentUser.fullname ?? '').trim().toLowerCase();
+          
+                return SafeArea(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                    child: CustomAdaptiveButton(
+                      height: 50.h,
+                      onPressed: isOwn
+                          ? () async {
+                        final result = await context.push<bool>(
+                          '/home/detail-class/vocab',
+                          extra: vocabItem,
+                        );
+                        if (!mounted) return;
+                        if (result == true) {
+                          _vocabularyBloc.add(
+                            VocabularyEvent.getDetailVocabulary(id: vocabItem.id!),
+                          );
+                        }
+                      }
+                          : () {
+                        showAppSnackbar(
+                          context,
+                          content: 'Không thể sửa của giáo viên khác',
+                          snackbarType: SnackbarType.error,
+                        );
+                      },
+                      width: double.infinity,
+                      text: isOwn ? 'Chỉnh sửa từ vựng' : 'Không thể chỉnh sửa',
+                      backgroundColor: isOwn
+                          ? AppColors.buttonsPrimaryFill
+                          : Buttons.buttonsDisabledFill,
+                      textColor: isOwn ? Buttons.buttonsPrimaryLabel : Texts.textsTertiary,
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         ),
-      );
-    }
+      ),
+    );
   }
+  
+
+  Widget _infoRow(String title, String? value, {bool highlight = false}) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 16.h),
+      child: RichText(
+        text: TextSpan(
+          style: Theme.of(context).textTheme.titleMedium,
+          children: [
+            TextSpan(
+              text: '$title: ',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            TextSpan(
+              text: value ?? 'Chưa có',
+              style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                color: highlight ? Texts.textsBrand : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _doubleInfoRow(
+      String leftTitle, String? leftValue, String rightTitle, String? rightValue) {
+    return Row(
+      children: [
+        Expanded(child: _infoRow(leftTitle, leftValue)),
+        Expanded(child: _infoRow(rightTitle, rightValue)),
+      ],
+    );
+  }
+}

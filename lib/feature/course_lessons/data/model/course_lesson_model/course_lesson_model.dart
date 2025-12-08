@@ -10,6 +10,7 @@ sealed class CourseLessonModel with _$CourseLessonModel {
   const factory CourseLessonModel({
     int? id,
     String? title,
+    @JsonKey(name: 'teacher_id') int? teacherId,
     List<HanziModel>? vocabularies,
   }) = _CourseLessonModel;
 
@@ -21,6 +22,7 @@ extension CourseLessonModelX on CourseLessonModel {
     return CourseLessonEntity(
       id: id,
       title: title,
+      teacherId: teacherId,
       vocabularies: vocabularies?.map((v) => v.toEntity).toList(),
     );
   }

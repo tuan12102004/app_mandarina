@@ -21,7 +21,6 @@ class _AddListLessonState extends State<AddListLesson> {
   late final ScrollController _scrollController;
   List<bool> selectedList = [];
   final int _limit = 10;
-
   @override
   void initState() {
     super.initState();
@@ -32,23 +31,37 @@ class _AddListLessonState extends State<AddListLesson> {
   }
 
   void _initialLoad() {
-    _paginatorBloc.add(LoadInitial(usecase: sl<GetAllCourseLessonUsecase>(), limit: _limit));
+    _paginatorBloc.add(
+      LoadInitial(usecase: sl<GetAllCourseLessonUsecase>(), limit: _limit),
+    );
   }
-  void _initSelectedList(List<CourseLessonEntity> items) {
-    if (selectedList.isNotEmpty) return;
 
+  void _syncSelectedList(List<CourseLessonEntity> items) {
+    // Tạo map từ id bài học cũ → trạng thái đã chọn
+    final Map<int, bool> oldSelectedMap = {};
+    for (int i = 0; i < selectedList.length && i < items.length; i++) {
+      oldSelectedMap[items[i].id ?? 0] = selectedList[i];
+    }
+    // Cập nhật selectedList mới theo items mới
     selectedList = List.generate(items.length, (index) {
       final lesson = items[index];
+      // Giữ trạng thái cũ nếu có
+      if (oldSelectedMap.containsKey(lesson.id)) {
+        return oldSelectedMap[lesson.id]!;
+      }
+      // Nếu bài có trong previouslySelectedLessons thì chọn
       return widget.previouslySelectedLessons.any((e) => e.id == lesson.id);
     });
   }
 
+
+
   void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 100) {
-      // Load more khi gần cuối
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 100) {
       _paginatorBloc.add(LoadMore(
-          usecase: sl<GetAllCourseLessonUsecase>(),
-          limit: _limit
+        usecase: sl<GetAllCourseLessonUsecase>(),
+        limit: _limit,
       ));
     }
   }
@@ -61,8 +74,12 @@ class _AddListLessonState extends State<AddListLesson> {
           title: const Text("Xác nhận"),
           content: const Text("Bạn có chắc muốn bỏ bài học này?"),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("Hủy")),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text("Đồng ý")),
+            TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text("Hủy")),
+            TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text("Đồng ý")),
           ],
         ),
       );
@@ -72,6 +89,13 @@ class _AddListLessonState extends State<AddListLesson> {
     setState(() {
       selectedList[index] = !selectedList[index];
     });
+  }
+
+  Future<void> _onRefresh() async {
+    _paginatorBloc.add(
+      LoadInitial(usecase: sl<GetAllCourseLessonUsecase>(), limit: _limit),
+    );
+    await Future.delayed(const Duration(milliseconds: 500)); // để UI show refresh
   }
 
   @override
@@ -88,22 +112,17 @@ class _AddListLessonState extends State<AddListLesson> {
         appBar: const CustomAppbar(title: Text('Thêm bài học')),
         body: Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-          child: BlocBuilder<PaginatorBloc<CourseLessonEntity, NoParam>, PaginatorState<CourseLessonEntity>>(
+          child: BlocBuilder<PaginatorBloc<CourseLessonEntity, NoParam>,
+              PaginatorState<CourseLessonEntity>>(
             bloc: _paginatorBloc,
             builder: (context, state) {
               final listLesson = state.items;
-              // Khởi tạo selectedList nếu chưa đúng số lượng items
+
               if (listLesson.isNotEmpty) {
-                // Khởi tạo selectedList lần đầu
-                _initSelectedList(listLesson);
-                // Nếu load thêm item mới (load more)
-                if (selectedList.length < listLesson.length) {
-                  selectedList.addAll(
-                    List.generate(listLesson.length - selectedList.length, (_) => false),
-                  );
-                }
+                _syncSelectedList(listLesson);
               }
-              if (state.isLoading) {
+
+              if (state.isLoading && listLesson.isEmpty) {
                 return const Center(child: CircularProgressIndicator());
               }
 
@@ -111,146 +130,179 @@ class _AddListLessonState extends State<AddListLesson> {
                 return const Center(child: Text("Không có bài học"));
               }
 
-              return ListView.builder(
-                controller: _scrollController,
-                physics: const BouncingScrollPhysics(),
-                itemCount: listLesson.length + (state.isLoadMore ? 1 : 0),
-                itemBuilder: (context, index) {
-                  if (index >= listLesson.length) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8.0),
-                      child: Center(child: CircularProgressIndicator()),
-                    );
-                  }
+              return RefreshIndicator(
+                onRefresh: _onRefresh,
+                child: ListView.builder(
+                  controller: _scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemCount: listLesson.length + (state.isLoadMore ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index >= listLesson.length) {
+                      return  Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8.0.h),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
 
-                  final lesson = listLesson[index];
-                  final meanings = lesson.vocabularies
-                      ?.map((e) => e.meaning ?? "")
-                      .where((e) => e.isNotEmpty)
-                      .join(", ");
+                    final lesson = listLesson[index];
+                    final meanings = lesson.vocabularies
+                        ?.map((e) => e.meaning ?? "")
+                        .where((e) => e.isNotEmpty)
+                        .join(", ");
 
-                  return Card(
-                    margin: EdgeInsets.only(bottom: 16.h),
-                    elevation: 0,
-                    color: selectedList[index] ? Backgrounds.backgroundsBrand : Backgrounds.backgroundsPrimary,
-                    shape: RoundedRectangleBorder(
-                      side: BorderSide(width: 1.w, color: Buttons.buttonsPrimaryFill),
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            lesson.title ?? "Chưa có",
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w400),
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  meanings?.isNotEmpty == true ? meanings! : "Chưa có",
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleSmall
-                                      ?.copyWith(color: Texts.textsSecondary),
+                    return Card(
+                      margin: EdgeInsets.only(bottom: 16.h),
+                      elevation: 0,
+                      color: selectedList[index]
+                          ? Backgrounds.backgroundsBrand
+                          : Backgrounds.backgroundsPrimary,
+                      shape: RoundedRectangleBorder(
+                        side: BorderSide(
+                            width: 1.w, color: Buttons.buttonsPrimaryFill),
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 16.w, vertical: 12.h),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              lesson.title ?? "Chưa có",
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w400),
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    meanings?.isNotEmpty == true
+                                        ? meanings!
+                                        : "Chưa có",
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall
+                                        ?.copyWith(color: Texts.textsSecondary),
+                                  ),
                                 ),
-                              ),
-                              CustomAdaptiveCheckbox(
-                                value: selectedList[index],
-                                onChanged: (_) => _toggleSelection(index),
-                                scale: 1,
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 8.h),
-                          CustomAdaptiveTapEffect(
-                            onPressed: () {
-                              final isSelected = selectedList[index];
-
-                              context.push(
-                                '/home/detail-class/detail-lesson',
-                                extra: {
-                                  'lesson': lesson,
-                                  'showButton': isSelected,
-                                  'changeButton': !isSelected,
-                                  'index': index,
-                                  'onAddLesson': (int idx) {
-                                    setState(() {
-                                      selectedList[idx] = true;
-                                    });
+                                CustomAdaptiveCheckbox(
+                                  value: selectedList[index],
+                                  onChanged: (_) => _toggleSelection(index),
+                                  scale: 1,
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 8.h),
+                            CustomAdaptiveTapEffect(
+                              onPressed: () {
+                                final isSelected = selectedList[index];
+                                context.push(
+                                  '/home/detail-class/detail-lesson',
+                                  extra: {
+                                    'lesson': lesson,
+                                    'showButton': isSelected,
+                                    'changeButton': !isSelected,
+                                    'index': index,
+                                    'onAddLesson': (int idx) {
+                                      setState(() {
+                                        selectedList[idx] = true;
+                                      });
+                                    },
+                                    'onRemoveLesson': (int idx) {
+                                      setState(() {
+                                        selectedList[idx] = false;
+                                      });
+                                    },
                                   },
-                                  'onRemoveLesson': (int idx) {
-                                    setState(() {
-                                      selectedList[idx] = false;
-                                    });
-                                  },
-                                },
-                              );
-                            },
-                            child: Container(
-                              height: 28.h,
-                              width: 101.w,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(40.r),
-                                color: Backgrounds.backgroundsTertiary,
-                              ),
-                              child: Center(
-                                child: Text(
-                                  'Xem chi tiết',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleSmall
-                                      ?.copyWith(
-                                    color: Buttons.buttonsTertiaryLabel,
-                                    fontSize: 15.sp,
+                                );
+                              },
+                              child: Container(
+                                height: 28.h,
+                                width: 101.w,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(40.r),
+                                  color: Backgrounds.backgroundsTertiary,
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    'Xem chi tiết',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall
+                                        ?.copyWith(
+                                      color: Buttons.buttonsTertiaryLabel,
+                                      fontSize: 15.sp,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
-                      )
-                    ),
-                  );
-                },
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
               );
             },
           ),
         ),
-        bottomNavigationBar: Container(
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: Miscellaneous.miscellaneousGeneralsBorder, width: 0.6.w)),
-          ),
-          padding: EdgeInsets.only(bottom: 16.h, left: 16.w, right: 16.w, top: 32),
-          child: BlocBuilder<PaginatorBloc<CourseLessonEntity, NoParam>, PaginatorState<CourseLessonEntity>>(
+        bottomNavigationBar: Padding(
+          padding: EdgeInsets.only(bottom: 16.h, left: 16.w, right: 16.w, top: 16.h),
+          child:BlocBuilder<PaginatorBloc<CourseLessonEntity, NoParam>,
+              PaginatorState<CourseLessonEntity>>(
             bloc: _paginatorBloc,
             builder: (context, state) {
+              // Đảm bảo selectedList cùng chiều dài với state.items
+              if (selectedList.length != state.items.length) {
+                final oldSelected = selectedList.toList();
+                selectedList = List.generate(state.items.length, (index) {
+                  if (index < oldSelected.length) return oldSelected[index];
+                  final lesson = state.items[index];
+                  return widget.previouslySelectedLessons.any((e) => e.id == lesson.id);
+                });
+              }
+
               return CustomAdaptiveButton(
                 text: 'Thêm bài học (${selectedList.where((e) => e).length})',
                 width: double.infinity,
-                onPressed: () {
+                onPressed: selectedList.any((e) => e)
+                    ? () {
                   final selectedLessons = [
                     for (int i = 0; i < state.items.length; i++)
                       if (selectedList[i]) state.items[i]
                   ];
                   Navigator.of(context).pop(selectedLessons);
-                },
+                }
+                    : null,
               );
             },
-          ),
+          )
         ),
-        floatingActionButton: GestureDetector(
-          onTap: () {
-            context.push('/home/detail-class/add-lesson');
+          floatingActionButton: GestureDetector(
+          onTap: () async {
+            final result =
+            await context.push<bool>('/home/detail-class/add-lesson');
+
+            if (!mounted) return;
+
+            if (result != null) {
+              _paginatorBloc.add(LoadInitial(
+                usecase: sl<GetAllCourseLessonUsecase>(),
+                limit: _limit,
+              ));
+
+              // Tích bài mới vừa thêm
+              setState(() {
+                selectedList.add(true);
+              });
+            }
           },
           child: Container(
             height: 50.h,

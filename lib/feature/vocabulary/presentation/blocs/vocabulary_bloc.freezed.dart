@@ -152,6 +152,7 @@ extension VocabularyEventPatterns on VocabularyEvent {
     TResult Function(
             int id,
             File? image,
+            String? oldImage,
             String? pinyin,
             String? liushuCategory,
             String? radical,
@@ -170,6 +171,7 @@ extension VocabularyEventPatterns on VocabularyEvent {
         return updateVocabulary(
             _that.id,
             _that.image,
+            _that.oldImage,
             _that.pinyin,
             _that.liushuCategory,
             _that.radical,
@@ -203,6 +205,7 @@ extension VocabularyEventPatterns on VocabularyEvent {
     required TResult Function(
             int id,
             File? image,
+            String? oldImage,
             String? pinyin,
             String? liushuCategory,
             String? radical,
@@ -220,6 +223,7 @@ extension VocabularyEventPatterns on VocabularyEvent {
         return updateVocabulary(
             _that.id,
             _that.image,
+            _that.oldImage,
             _that.pinyin,
             _that.liushuCategory,
             _that.radical,
@@ -252,6 +256,7 @@ extension VocabularyEventPatterns on VocabularyEvent {
     TResult? Function(
             int id,
             File? image,
+            String? oldImage,
             String? pinyin,
             String? liushuCategory,
             String? radical,
@@ -269,6 +274,7 @@ extension VocabularyEventPatterns on VocabularyEvent {
         return updateVocabulary(
             _that.id,
             _that.image,
+            _that.oldImage,
             _that.pinyin,
             _that.liushuCategory,
             _that.radical,
@@ -402,6 +408,7 @@ class UpdateVocabulary implements VocabularyEvent {
   const UpdateVocabulary(
       {required this.id,
       this.image,
+      this.oldImage,
       this.pinyin,
       this.liushuCategory,
       this.radical,
@@ -410,6 +417,7 @@ class UpdateVocabulary implements VocabularyEvent {
 
   final int id;
   final File? image;
+  final String? oldImage;
   final String? pinyin;
   final String? liushuCategory;
   final String? radical;
@@ -430,6 +438,8 @@ class UpdateVocabulary implements VocabularyEvent {
             other is UpdateVocabulary &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.image, image) || other.image == image) &&
+            (identical(other.oldImage, oldImage) ||
+                other.oldImage == oldImage) &&
             (identical(other.pinyin, pinyin) || other.pinyin == pinyin) &&
             (identical(other.liushuCategory, liushuCategory) ||
                 other.liushuCategory == liushuCategory) &&
@@ -440,12 +450,12 @@ class UpdateVocabulary implements VocabularyEvent {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, id, image, pinyin,
+  int get hashCode => Object.hash(runtimeType, id, image, oldImage, pinyin,
       liushuCategory, radical, strokeCount, meaning);
 
   @override
   String toString() {
-    return 'VocabularyEvent.updateVocabulary(id: $id, image: $image, pinyin: $pinyin, liushuCategory: $liushuCategory, radical: $radical, strokeCount: $strokeCount, meaning: $meaning)';
+    return 'VocabularyEvent.updateVocabulary(id: $id, image: $image, oldImage: $oldImage, pinyin: $pinyin, liushuCategory: $liushuCategory, radical: $radical, strokeCount: $strokeCount, meaning: $meaning)';
   }
 }
 
@@ -459,6 +469,7 @@ abstract mixin class $UpdateVocabularyCopyWith<$Res>
   $Res call(
       {int id,
       File? image,
+      String? oldImage,
       String? pinyin,
       String? liushuCategory,
       String? radical,
@@ -480,6 +491,7 @@ class _$UpdateVocabularyCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
     Object? image = freezed,
+    Object? oldImage = freezed,
     Object? pinyin = freezed,
     Object? liushuCategory = freezed,
     Object? radical = freezed,
@@ -495,6 +507,10 @@ class _$UpdateVocabularyCopyWithImpl<$Res>
           ? _self.image
           : image // ignore: cast_nullable_to_non_nullable
               as File?,
+      oldImage: freezed == oldImage
+          ? _self.oldImage
+          : oldImage // ignore: cast_nullable_to_non_nullable
+              as String?,
       pinyin: freezed == pinyin
           ? _self.pinyin
           : pinyin // ignore: cast_nullable_to_non_nullable
@@ -722,8 +738,6 @@ extension VocabularyStatePatterns on VocabularyState {
     switch (_that) {
       case _VocabularyState():
         return $default(_that);
-      case _:
-        throw StateError('Unexpected subclass');
     }
   }
 
@@ -805,8 +819,6 @@ extension VocabularyStatePatterns on VocabularyState {
       case _VocabularyState():
         return $default(_that.isLoading, _that.success, _that.detailVocabulary,
             _that.failure);
-      case _:
-        throw StateError('Unexpected subclass');
     }
   }
 

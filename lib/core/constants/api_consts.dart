@@ -26,7 +26,7 @@ class ApiConsts {
   static const String getAllMyScheduleLessonCompleted= '/sessions/teacher/classroom-sessions/history';
   static const String updateLesson = '/sessions/teacher/update';
   static const String getDetailAndStudentAndUpdateLessons = '/sessions/teacher/session-detail';
-  static const String getMyTeachingDays = '/sessions/teacher/dates';
+  static const String getAllDayOnMonth = '/sessions/teacher/dates';
 
   //Course_Lesson
   static const String getAllCourseLesson = '/lessons';

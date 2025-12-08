@@ -59,17 +59,17 @@ class CourseLessonBloc extends Bloc<CourseLessonEvent, CourseLessonState> {
     _handleResult<bool>(emit, result);
   }
 
-  Future<void> _onUpdateCourseLesson(
-      UpdateCourseLesson event, Emitter<CourseLessonState> emit) async {
-    emit(state.copyWith(isLoading: true, failure: null, success: false));
-    final result = await updateCourseLessonUsecase.call(
-     UpdateCourseLessonParams(
-       id: event.id,
-       title: event.title,
-       vocabularyIds: event.vocabularyIds,     )
-    );
-    _handleResult<bool>(emit, result);
-  }
+    Future<void> _onUpdateCourseLesson(
+        UpdateCourseLesson event, Emitter<CourseLessonState> emit) async {
+      emit(state.copyWith(isLoading: true, failure: null, success: false));
+      final result = await updateCourseLessonUsecase.call(
+       UpdateCourseLessonParams(
+         id: event.id,
+         title: event.title,
+         vocabularyIds: event.vocabularyIds,     )
+      );
+      _handleResult<bool>(emit, result);
+    }
 
   Future<void> _onGetDetailCourseLesson(
       GetDetailCourseLesson event, Emitter<CourseLessonState> emit) async {

@@ -72,7 +72,6 @@ class _EditDetailClassState extends State<EditDetailClass> {
             .toList(),
       },
     );
-
     if (newLessons != null) {
       setState(() {
         _lessons = newLessons
