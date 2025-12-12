@@ -53,8 +53,16 @@ class $AssetsFontsGen {
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
+  /// File path: assets/images/base_map.png
+  AssetGenImage get baseMap =>
+      const AssetGenImage('assets/images/base_map.png');
+
   /// File path: assets/images/camera.png
   AssetGenImage get camera => const AssetGenImage('assets/images/camera.png');
+
+  /// File path: assets/images/change_email.png
+  AssetGenImage get changeEmail =>
+      const AssetGenImage('assets/images/change_email.png');
 
   /// File path: assets/images/circle_img.png
   AssetGenImage get circleImg =>
@@ -101,7 +109,9 @@ class $AssetsImagesGen {
 
   /// List of all assets
   List<dynamic> get values => [
+        baseMap,
         camera,
+        changeEmail,
         circleImg,
         clipperAuth,
         clipperProfile,

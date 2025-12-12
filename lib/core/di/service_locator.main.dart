@@ -20,6 +20,7 @@ Future<void> _common() async {
     ..registerFactory(() => SelectBloc<double>())
     ..registerFactory(() => SelectBloc<int>())
     ..registerFactory(() => CountDownBloc())
+    ..registerFactory(() => PermissionBloc())
     ..registerLazySingleton(() => DialogObserverBloc());
 
   // Auth
@@ -78,10 +79,10 @@ void _lesson() {
       () => UpdateClassStatusUsecase(lessonRepository: sl<LessonRepository>()),
     )
     ..registerFactory(
-          () => GetAllClassesFromTeachingDaysUsecase(lessonRepository: sl<LessonRepository>()),
+      () => GetAllClassesFromTeachingDaysUsecase(
+          lessonRepository: sl<LessonRepository>()),
     )
-
-  ..registerFactory(
+    ..registerFactory(
       () => LessonBloc(
         saveStudentAttendanceUsecase: sl<SaveStudentAttendanceUsecase>(),
         updateLessonUsecase: sl<UpdateClassLessonUsecase>(),
@@ -91,58 +92,63 @@ void _lesson() {
         updateClassStatusUsecase: sl<UpdateClassStatusUsecase>(),
       ),
     )
-    ..registerFactory(() => PaginatorBloc<LessonSessionEntity, GetAllClassTodayParams>())
-    ..registerFactory(() => PaginatorBloc<LessonSessionEntity, GetAllClassesFromTeachingDaysParams>());
+    ..registerFactory(
+        () => PaginatorBloc<LessonSessionEntity, GetAllClassTodayParams>())
+    ..registerFactory(() => PaginatorBloc<LessonSessionEntity,
+        GetAllClassesFromTeachingDaysParams>());
 }
+
 // Vocabulary
 void _vocabulary() {
   sl
-  // Remote datasource
+    // Remote datasource
     ..registerFactory<VocabularyRemoteDatasource>(
-          () => VocabularyRemoteDatasourceImpl(dioClient: sl<DioClient>()),
+      () => VocabularyRemoteDatasourceImpl(dioClient: sl<DioClient>()),
     )
-  // Repository
+    // Repository
     ..registerFactory<VocabularyRepository>(
-          () => VocabularyRepositoryIml(
+      () => VocabularyRepositoryIml(
         vocabularyRemoteDatasource: sl<VocabularyRemoteDatasource>(),
       ),
     )
-  // Usecases
+    // Usecases
     ..registerFactory(
-          () => AddNewVocabularyUsecase(
+      () => AddNewVocabularyUsecase(
         vocabularyRepository: sl<VocabularyRepository>(),
       ),
     )
     ..registerFactory(
-          () => UpdateVocabularyUsecase(
+      () => UpdateVocabularyUsecase(
         vocabularyRepository: sl<VocabularyRepository>(),
       ),
     )
     ..registerFactory(
-          () => GetDetailVocabularyUsecase(
+      () => GetDetailVocabularyUsecase(
         vocabularyRepository: sl<VocabularyRepository>(),
       ),
     )
     ..registerFactory(
-          () => GetAllVocabularyUsecase(
+      () => GetAllVocabularyUsecase(
         vocabularyRepository: sl<VocabularyRepository>(),
       ),
     )
     ..registerFactory(
-          () => GetAllVocabularyMyTeacherUsecase(
+      () => GetAllVocabularyMyTeacherUsecase(
         vocabularyRepository: sl<VocabularyRepository>(),
       ),
     )
-  // Bloc
+    // Bloc
     ..registerFactory(
-          () => VocabularyBloc(
+      () => VocabularyBloc(
         addNewVocabularyUsecase: sl<AddNewVocabularyUsecase>(),
         updateVocabularyUsecase: sl<UpdateVocabularyUsecase>(),
         getDetailVocabularyUsecase: sl<GetDetailVocabularyUsecase>(),
       ),
     )
-    ..registerFactory(() => PaginatorBloc<HanziEntity, GetAllVocabularyParams>())
-    ..registerFactory(() => PaginatorBloc<HanziEntity, GetAllVocabularyMyTeacherParams>());
+    ..registerFactory(
+        () => PaginatorBloc<HanziEntity, GetAllVocabularyParams>())
+    ..registerFactory(
+        () => PaginatorBloc<HanziEntity, GetAllVocabularyMyTeacherParams>());
 }
 
 //Course_lesson
@@ -179,6 +185,39 @@ void _courseLesson() {
       ),
     )
     ..registerFactory(() => PaginatorBloc<CourseLessonEntity, NoParam>());
+}
+
+//Noti
+void _notification() {
+  sl
+    ..registerFactory<NotificationRemoteDatasource>(
+      () => NotificationRemoteDatasourceImpl(dioClient: sl<DioClient>()),
+    )
+    ..registerFactory<NotificationRepo>(
+      () => NotificationRepoImpl(
+          notificationRemoteDatasource: sl<NotificationRemoteDatasource>()),
+    )
+    ..registerFactory(
+      () => DeleteNotificationUsecase(notificationRepo: sl<NotificationRepo>()),
+    )
+    ..registerFactory(
+      () => DetailNotificationUsecase(notificationRepo: sl<NotificationRepo>()),
+    )
+    ..registerFactory(
+      () => GetNotificationsUsecase(notificationRepo: sl<NotificationRepo>()),
+    )
+    ..registerFactory(
+      () => UpdateReadAllNotificationUsecase(
+          notificationRepo: sl<NotificationRepo>()),
+    )
+    ..registerFactory(
+      () => NotificationBloc(
+        deleteNotification: sl<DeleteNotificationUsecase>(),
+        detailNotification: sl<DetailNotificationUsecase>(),
+        updateReadAllNotification: sl<UpdateReadAllNotificationUsecase>(),
+      ),
+    )
+    ..registerFactory(() => PaginatorBloc<NotificationEntity, NoParam>());
 }
 
 // Auth
@@ -221,25 +260,25 @@ void _home() {}
 void _calendar() {
   sl
     ..registerFactory<CalendarRemoteDatasource>(
-          () => CalendarRemoteDatasourceIml(dioClient: sl<DioClient>()),
+      () => CalendarRemoteDatasourceIml(dioClient: sl<DioClient>()),
     )
     ..registerFactory<CalendarRepository>(
-          () => CalendarRepositoryIml(calendarRemoteDatasource: sl<CalendarRemoteDatasource>()),
+      () => CalendarRepositoryIml(
+          calendarRemoteDatasource: sl<CalendarRemoteDatasource>()),
     )
-    ..registerFactory(() => GetAllScheduleOnMonthUsecase(calendarRepository: sl<CalendarRepository>()))
+    ..registerFactory(() => GetAllScheduleOnMonthUsecase(
+        calendarRepository: sl<CalendarRepository>()))
     ..registerFactory(
-          () => GetScheduleByDateUsecase(calendarRepository: sl<CalendarRepository>()),
+      () => GetScheduleByDateUsecase(
+          calendarRepository: sl<CalendarRepository>()),
     )
     ..registerFactory(
-          () => CalendarBloc(
-            getAllScheduleOnMonthUsecase: sl<GetAllScheduleOnMonthUsecase>(),
-            getScheduleByDateUsecase: sl<GetScheduleByDateUsecase>(),
+      () => CalendarBloc(
+        getAllScheduleOnMonthUsecase: sl<GetAllScheduleOnMonthUsecase>(),
+        getScheduleByDateUsecase: sl<GetScheduleByDateUsecase>(),
       ),
     );
 }
-
-// Notification
-void _notification() {}
 
 // Profile
 void _profile() {
@@ -254,7 +293,25 @@ void _profile() {
     ..registerFactory(
         () => GetProfileUsecase(profileRepository: sl<ProfileRepository>()))
     ..registerFactory(
-      () => ProfileBloc(getProfileUsecase: sl<GetProfileUsecase>()),
+        () => ChangeEmailUsecase(profileRepository: sl<ProfileRepository>()))
+    ..registerFactory(
+        () => ChangePasswordUsecase(profileRepository: sl<ProfileRepository>()))
+    ..registerFactory(
+        () => GetSettingUsecase(profileRepository: sl<ProfileRepository>()))
+    ..registerFactory(
+        () => UpdateProfileUsecase(profileRepository: sl<ProfileRepository>()))
+    ..registerFactory(() =>
+        VerifyChangeEmailOtpUsecase(profileRepository: sl<ProfileRepository>()))
+    ..registerFactory(
+      () => SettingBloc(getSettingUsecase: sl<GetSettingUsecase>()),
+    )
+    ..registerFactory(
+      () => ProfileBloc(
+          getProfileUsecase: sl<GetProfileUsecase>(),
+          changeEmailUsecase: sl<ChangeEmailUsecase>(),
+          changePasswordUsecase: sl<ChangePasswordUsecase>(),
+          updateProfileUsecase: sl<UpdateProfileUsecase>(),
+          verifyChangeEmailOtpUsecase: sl<VerifyChangeEmailOtpUsecase>()),
     );
 }
 

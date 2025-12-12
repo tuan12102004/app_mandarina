@@ -1,8 +1,7 @@
 export 'pages/lesson/add_lesson.dart';
 export 'pages/vocab/add_vocab.dart';
 export 'pages/class/complete_class.dart';
-export 'pages/class/detail_class.dart';
-export 'pages/class/home_page.dart';
+export 'pages/home/home_page.dart';
 export 'pages/lesson/lesson_page.dart';
 export 'pages/class/student_list.dart';
 export 'pages/class/today_class.dart';

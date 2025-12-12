@@ -2,13 +2,13 @@
 import 'package:app_madarin_3081_staff/common/common_module.dart';
 import 'package:app_madarin_3081_staff/core/core_module.dart';
 import 'package:app_madarin_3081_staff/feature/home/presentation/home_module.dart';
-import 'package:app_madarin_3081_staff/feature/lesson/domain/entities/lesson_session_entity.dart';
 import 'package:app_madarin_3081_staff/feature/lesson/presentation/blocs/lesson_bloc.dart';
 import 'package:app_madarin_3081_staff/gen/assets.gen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../../core/utils/util_methods.dart';
 import '../../../../course_lessons/domain/entities/course_lesson_entity.dart';
 
 class EditDetailClass extends StatefulWidget {
@@ -31,7 +31,6 @@ class _EditDetailClassState extends State<EditDetailClass> {
   final _videoLinkCon = TextEditingController();
 
   List<CourseLessonEntity> _lessons = [];
-  LessonSessionEntity? _lessonSession;
   bool _isSaving = false;
 
   late final LessonBloc _lessonBloc;
@@ -97,26 +96,24 @@ class _EditDetailClassState extends State<EditDetailClass> {
                   if (state.isLoading) {
                     return const Center(child: CircularProgressIndicator());
                   }
-                  if(_lessonSession == null){
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (state.lessonSessionEntity == null && _lessonSession == null) {
+
+                  final lessonSession = state.lessonSessionEntity;
+                  if (lessonSession == null) {
                     return const Center(child: Text("Không tìm thấy thông tin lớp"));
                   }
-                  if (state.lessonSessionEntity != null && _lessonSession == null) {
-                    _lessonSession = state.lessonSessionEntity;
 
-                    final serverLessons = _lessonSession!.lessons ?? [];
-                    _lessons = serverLessons
-                        .map((e) => CourseLessonEntity(id: e.id, title: e.title))
-                        .toList();
-
-                    _exerciseLinkCon.text = _lessonSession?.exerciseFile ?? '';
-                    _videoLinkCon.text = _lessonSession?.videoFile ?? '';
-                    _noteCon.text = _lessonSession?.note ?? '';
+                  // Cập nhật _lessons và controllers lần đầu
+                  if (_lessons.isEmpty) {
+                    _lessons = lessonSession.lessons
+                        ?.map((e) => CourseLessonEntity(id: e.id, title: e.title))
+                        .toList() ??
+                        [];
+                    _exerciseLinkCon.text = lessonSession.exerciseFile ?? '';
+                    _videoLinkCon.text = lessonSession.videoFile ?? '';
+                    _noteCon.text = lessonSession.note ?? '';
                   }
 
-                  final classroom = _lessonSession!.classroom;
+                  final classroom = lessonSession.classroom;
                   final status = classroom != null
                       ? ClassStatusExt.fromApi(classroom.status ?? 'Chưa có')
                       : ClassStatus.notStarted;
@@ -128,8 +125,7 @@ class _EditDetailClassState extends State<EditDetailClass> {
                     },
                     child: SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding:
-                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 32.h),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 32.h),
                       child: Form(
                         key: _formKey,
                         child: Column(
@@ -143,7 +139,7 @@ class _EditDetailClassState extends State<EditDetailClass> {
                                   borderRadius: BorderRadius.circular(12.r),
                                   child: classroom?.imageUrl != null
                                       ? CustomCachedImage(
-                                    imagePath: classroom!.imageUrl,
+                                    imagePath: classroom?.imageUrl!,
                                     height: 211.h,
                                     width: 361.w,
                                     fit: BoxFit.cover,
@@ -155,18 +151,18 @@ class _EditDetailClassState extends State<EditDetailClass> {
                                   ),
                                 ),
                                 Column(
+                                  spacing: 7.5.h,
                                   children: [
                                     Row(
-                                      mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      spacing: 3.5.w,
                                       children: [
                                         Text(
                                           'Mã lớp: ${classroom?.code ?? ""}',
                                           style: Theme.of(context)
                                               .textTheme
                                               .titleLarge!
-                                              .copyWith(
-                                              fontWeight: FontWeight.w600),
+                                              .copyWith(fontWeight: FontWeight.w600),
                                         ),
                                         Text(
                                           status.status,
@@ -174,21 +170,19 @@ class _EditDetailClassState extends State<EditDetailClass> {
                                               .textTheme
                                               .titleMedium!
                                               .copyWith(
-                                              fontWeight: FontWeight.w600,
-                                              color: status.statusColor),
+                                            fontWeight: FontWeight.w600,
+                                            color: status.statusColor,
+                                          ),
                                         ),
                                       ],
                                     ),
                                     Row(
                                       spacing: 8.w,
                                       children: [
-                                        Icon(Icons.people_alt_outlined,
-                                            size: 20.sp),
+                                        Icon(Icons.people_alt_outlined, size: 20.sp),
                                         Text(
-                                          '${_lessonSession!.classroom?.maxStudents} học sinh',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyLarge,
+                                          '${classroom?.maxStudents ?? "0"} học sinh',
+                                          style: Theme.of(context).textTheme.bodyLarge,
                                         ),
                                       ],
                                     ),
@@ -198,7 +192,7 @@ class _EditDetailClassState extends State<EditDetailClass> {
                             ),
 
                             // Lịch học
-                            ScheduleCard(scheduleCard: _lessonSession!),
+                            ScheduleCard(scheduleCard: lessonSession),
 
                             // Điểm danh
                             Column(
@@ -212,7 +206,7 @@ class _EditDetailClassState extends State<EditDetailClass> {
                                   onPressed: () {
                                     context.push(
                                       '/home/detail-class/student-list',
-                                      extra: {'id': _lessonSession?.id ?? 0},
+                                      extra: {'id': lessonSession.id},
                                     );
                                   },
                                   text: "Danh sách học sinh",
@@ -228,91 +222,99 @@ class _EditDetailClassState extends State<EditDetailClass> {
                             Column(
                               spacing: 16.h,
                               children: [
-                                const SectionHeader(title: "Danh sách bài học"),
-                                LessonList(
-                                  showIconAndButton: _isSaving,
-                                  lessons: _lessons,
-                                  onAddLesson: _navigateAndAddLesson,
-                                  onRemoveLesson: (index) {
-                                    setState(() {
-                                      _lessons.removeAt(index);
-                                    });
-                                  },
+                                Column(
+                                  spacing: 16.h,
+                                  children: [
+                                    const SectionHeader(title: "Danh sách bài học"),
+                                    LessonList(
+                                      showIconAndButton: _isSaving,
+                                      lessons: _lessons,
+                                      onAddLesson: _navigateAndAddLesson,
+                                      onRemoveLesson: (index) {
+                                        setState(() {
+                                          _lessons.removeAt(index);
+                                        });
+                                      },
+                                    ),
+                                  ],
+                                ),
+
+                                // Nội dung buổi học
+                                Column(
+                                  spacing: 12.h,
+                                  children: [
+                                    const SectionHeader(title: "Nội dung buổi học"),
+                                    CustomInputField(
+                                      focusNode: _exerciseLinkNode,
+                                      suffixIcon: GestureDetector(
+                                        onTap: () => openGoogleDriveHome(context),
+                                        child: Icon(Icons.link, color: Buttons.buttonsPrimaryFill, size: 24.sp,),
+                                      ),
+                                      validator: (value) {
+                                        final urlPattern = r'^(http|https):\/\/[^\s]+$';
+                                        final result = RegExp(urlPattern, caseSensitive: false)
+                                            .hasMatch(value ?? '');
+                                        return result ? null : 'Link không hợp lệ';
+                                      },
+                                      controller: _exerciseLinkCon,
+                                      textInputAction: TextInputAction.next,
+                                      keyboardType: TextInputType.url,
+                                      hintText: "Nhập link tài liệu",
+                                      maxLines: null,
+                                    ),
+                                  ],
+                                ),
+
+                                // Video
+                                Column(
+                                  spacing: 12.h,
+                                  children: [
+                                    const SectionHeader(title: "Video"),
+                                    CustomInputField(
+                                      focusNode: _videoLinkNode,
+                                      suffixIcon: GestureDetector(
+                                        onTap: () => openGoogleDriveHome(context),
+                                        child: Icon(Icons.link, color: Buttons.buttonsPrimaryFill, size: 24.sp,),
+                                      ),
+                                      validator: (value) {
+                                        final urlPattern = r'^(http|https):\/\/[^\s]+$';
+                                        final result = RegExp(urlPattern, caseSensitive: false)
+                                            .hasMatch(value ?? '');
+                                        return result ? null : 'Link không hợp lệ';
+                                      },
+                                      controller: _videoLinkCon,
+                                      textInputAction: TextInputAction.next,
+                                      keyboardType: TextInputType.url,
+                                      hintText: "Nhập link video",
+                                      maxLines: null,
+                                    ),
+                                  ],
+                                ),
+
+                                // Ghi chú
+                                Column(
+                                  spacing: 12.h,
+                                  children: [
+                                    const SectionHeader(title: "Ghi chú"),
+                                    CustomInputField(
+                                      focusNode: _noteNode,
+                                      controller: _noteCon,
+                                      validator: (value) {
+                                        if (value == null || value.trim().isEmpty) {
+                                          return 'nhận xét lớp học hôm nay';
+                                        }
+                                        return null;
+                                      },
+                                      textInputAction: TextInputAction.next,
+                                      keyboardType: TextInputType.text,
+                                      hintText: "Ghi chú ở đây",
+                                      maxLines: null,
+                                      minLines: 3,
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
-
-                            // Nội dung buổi học
-                            Column(
-                              spacing: 12.h,
-                              children: [
-                                const SectionHeader(title: "Nội dung buổi học"),
-                                CustomInputField(
-                                  focusNode: _exerciseLinkNode,
-                                  validator: (value) {
-                                    final urlPattern =
-                                        r'^(http|https):\/\/[^\s]+$';
-                                    final result =
-                                    RegExp(urlPattern, caseSensitive: false)
-                                        .hasMatch(value ?? '');
-                                    return result ? null : 'Link không hợp lệ';
-                                  },
-                                  controller: _exerciseLinkCon,
-                                  textInputAction: TextInputAction.next,
-                                  keyboardType: TextInputType.url,
-                                  hintText: "Nhập link tài liệu",
-                                  maxLines: null,
-                                ),
-                              ],
-                            ),
-
-                            // Video
-                            Column(
-                              spacing: 12.h,
-                              children: [
-                                const SectionHeader(title: "Video"),
-                                CustomInputField(
-                                  focusNode: _videoLinkNode,
-                                  validator: (value) {
-                                    final urlPattern =
-                                        r'^(http|https):\/\/[^\s]+$';
-                                    final result =
-                                    RegExp(urlPattern, caseSensitive: false)
-                                        .hasMatch(value ?? '');
-                                    return result ? null : 'Link không hợp lệ';
-                                  },
-                                  controller: _videoLinkCon,
-                                  textInputAction: TextInputAction.next,
-                                  keyboardType: TextInputType.url,
-                                  hintText: "Nhập link video",
-                                  maxLines: null,
-                                ),
-                              ],
-                            ),
-
-                            // Ghi chú
-                            Column(
-                              spacing: 12.h,
-                              children: [
-                                const SectionHeader(title: "Ghi chú"),
-                                CustomInputField(
-                                  focusNode: _noteNode,
-                                  controller: _noteCon,
-                                  validator: (value) {
-                                    if (value == null || value.trim().isEmpty) {
-                                      return 'nhận xét lớp học hôm nay';
-                                    }
-                                    return null;
-                                  },
-                                  textInputAction: TextInputAction.next,
-                                  keyboardType: TextInputType.text,
-                                  hintText: "Ghi chú ở đây",
-                                  maxLines: null,
-                                  minLines: 3,
-                                ),
-                              ],
-                            ),
-
                             // Nút lưu
                             CustomAdaptiveButton(
                               width: 361.w,
@@ -349,7 +351,7 @@ class _EditDetailClassState extends State<EditDetailClass> {
                     ),
                   );
                 },
-              ),
+              )
             ),
           ),
         ),

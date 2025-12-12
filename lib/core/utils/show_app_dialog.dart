@@ -5,7 +5,7 @@ import '../di/service_locator.dart';
 
 Future<void> showAppDialog(
   BuildContext context, {
-  required String title,
+   String? title,
   required String content,
   DialogType type = DialogType.okCancel,
   VoidCallback? onCancel,
@@ -25,7 +25,7 @@ Future<void> showAppDialog(
           child: Visibility(
             visible: type == DialogType.ok,
             replacement: CustomOkCancelDialog(
-              title: title,
+              title: title!,
               content: content,
               cancelColor: cancelColor,
               cancelText: cancelText,

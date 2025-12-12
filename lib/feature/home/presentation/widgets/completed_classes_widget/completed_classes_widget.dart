@@ -46,7 +46,7 @@ class CompletedClassesWidget extends StatelessWidget {
     return CompleteClassCardList(
       scroll: const NeverScrollableScrollPhysics(),
       completeClassesList: completedClasses,
-      maxLength: 7,
+      maxLength: 4,
       onPressed: (session) {
         context.push('/home/detail-class-completed', extra: {'id': session.id});
       },

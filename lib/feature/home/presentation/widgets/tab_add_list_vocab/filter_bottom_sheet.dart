@@ -44,7 +44,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     [5, 8],
     [9, 12],
     [13, 16],
-    [17, 100],
+    [17, 2000],
   ];
 
   @override

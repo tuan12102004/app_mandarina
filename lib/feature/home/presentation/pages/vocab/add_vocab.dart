@@ -8,7 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
+import '../../../../../common/widgets/custom_pick_image_dialog.dart';
 import '../../widgets/enums/luc_thu.dart';
 import '../../widgets/shared/input_with_label.dart';
 import '../../widgets/shared/section_header.dart';
@@ -33,8 +35,8 @@ class _AddVocabState extends State<AddVocab> {
   final _meaningNode = FocusNode();
   final _meaningCon = TextEditingController();
 
-  File? _selectedImage;
-  String? _selectedLucThu;
+  late final SelectBloc<File?> _selectedImageBloc;
+  late final SelectBloc<HanCharacterType?> _selectedCharacterBloc;
 
   bool _isSaving = false;
   late final VocabularyBloc _vocabBloc;
@@ -43,6 +45,12 @@ class _AddVocabState extends State<AddVocab> {
   void initState() {
     super.initState();
     _vocabBloc = sl<VocabularyBloc>();
+
+    _selectedImageBloc = SelectBloc<File?>();
+    _selectedImageBloc.add(SelectEvent.select(value: null));
+
+    _selectedCharacterBloc = SelectBloc<HanCharacterType?>();
+    _selectedCharacterBloc.add(SelectEvent.select(value: null));
   }
 
   @override
@@ -77,12 +85,22 @@ class _AddVocabState extends State<AddVocab> {
   void _onSaveVocab() {
     if (_isSaving) return;
 
-    if (_pinyinCon.text.isEmpty ||
+    // Lấy ảnh đã chọn
+    final state = _selectedImageBloc.state;
+    final selectedImage = state is Selected<File?> ? state.value : null;
+
+    // Lấy Lục Thư đã chọn từ SelectBloc
+    final selectedCharacter = _selectedCharacterBloc.state is Selected<HanCharacterType?>
+        ? (_selectedCharacterBloc.state as Selected<HanCharacterType?>).value
+        : null;
+
+    // Kiểm tra các trường bắt buộc
+    if (selectedImage == null ||
+        _pinyinCon.text.isEmpty ||
         _meaningCon.text.isEmpty ||
         _radicalCon.text.isEmpty ||
         _strokeCountCon.text.isEmpty ||
-        _selectedLucThu == null ||
-        _selectedImage == null) {
+        selectedCharacter == null) {
       showAppSnackbar(
         context,
         content: 'Vui lòng điền đầy đủ các trường và chọn ảnh.',
@@ -96,9 +114,9 @@ class _AddVocabState extends State<AddVocab> {
 
     _vocabBloc.add(
       VocabularyEvent.addNewVocabulary(
-        image: _selectedImage!,
+        image: selectedImage,
         pinyin: _pinyinCon.text,
-        liushuCategory: _selectedLucThu!,
+        liushuCategory: selectedCharacter.toString().split('.').last,
         radical: _radicalCon.text,
         strokeCount: int.tryParse(_strokeCountCon.text) ?? 0,
         meaning: _meaningCon.text,
@@ -179,42 +197,60 @@ class _AddVocabState extends State<AddVocab> {
                     spacing: 32.h,
                     children: [
                       // --- Image Picker ---
-                      CustomAdaptiveTapEffect(
-                        onPressed: () async {
-                          final File? pickedFile = await pickFile(context);
-                          if (pickedFile != null) {
-                            setState(() {
-                              _selectedImage = pickedFile;
-                            });
-                          }
-                        },
-                        child: SizedBox(
-                          width: 190.w,
-                          child: AspectRatio(
-                            aspectRatio: 1 / 1,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: Miscellaneous
-                                        .miscellaneousGeneralsBorder,
-                                    width: .5.w),
-                                borderRadius: BorderRadius.circular(12.r),
-                                image: DecorationImage(
-                                  image: _selectedImage == null
-                                      ? AssetImage(
-                                      'assets/images/camera.png')
-                                      : FileImage(_selectedImage!)
-                                  as ImageProvider,
-                                  fit: BoxFit.cover,
+                      BlocBuilder<SelectBloc<File?>, SelectState<File?>>(
+                        bloc: _selectedImageBloc,
+                        builder: (context, state) {
+                          final imageFile = state is Selected<File?> ? state.value : null;
+
+                          return CustomAdaptiveTapEffect(
+                            onPressed: () async {
+                              showModalBottomSheet(
+                                context: context,
+                                backgroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                                ),
+                                builder: (_) {
+                                  return CustomPickImageDialog(
+                                    onPickFromLibrary: () {
+                                      Navigator.pop(context);
+                                      _pickFromLibrary();
+                                    },
+                                    onTakenFromCamera: () {
+                                      Navigator.pop(context);
+                                      _takeFromCamera();
+                                    },
+                                  );
+                                },
+                              );
+                            },
+                            child: SizedBox(
+                              width: 190.w,
+                              child: AspectRatio(
+                                aspectRatio: 1 / 1,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                        color: Miscellaneous.miscellaneousGeneralsBorder,
+                                        width: .5.w),
+                                    borderRadius: BorderRadius.circular(12.r),
+                                    image: DecorationImage(
+                                      image: imageFile == null
+                                          ? AssetImage('assets/images/camera.png')
+                                      as ImageProvider
+                                          : FileImage(imageFile),
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
+                          );
+                        },
                       ),
-
                       InputWithLabel(
                         label: "Bính âm",
+                        spacing: 4.h,
                         focusNode: _pinyinNode,
                         controller: _pinyinCon,
                         hintText: "Điền tên bính âm",
@@ -222,17 +258,26 @@ class _AddVocabState extends State<AddVocab> {
                       ),
 
                       Column(
-                        spacing: 12.h,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 4.h,
                         children: [
                           SectionHeader(title: "Lục thư"),
-                          CustomDropdown<String>(
-                            hintText: "Chọn lục thư",
-                            items: hanCharacterItems, // dùng Map ở trên
-                            value: _selectedLucThu,
-                            onChanged: (newValue) {
-                              setState(() {
-                                _selectedLucThu = newValue;
-                              });
+                          BlocBuilder<SelectBloc<HanCharacterType?>, SelectState<HanCharacterType?>>(
+                            bloc: _selectedCharacterBloc,
+                            builder: (context, state) {
+                              final selectedValue = state is Selected<HanCharacterType?> ? state.value : null;
+
+                              return CustomDropdown<HanCharacterType>(
+                                hintText: "Chọn lục thư",
+                                items: {
+                                  for (var type in HanCharacterType.values)
+                                    type: type.displayName
+                                },
+                                value: selectedValue,
+                                onChanged: (newValue) {
+                                  _selectedCharacterBloc.add(SelectEvent.select(value: newValue));
+                                },
+                              );
                             },
                           )
                         ],
@@ -244,6 +289,7 @@ class _AddVocabState extends State<AddVocab> {
                           Expanded(
                             child: InputWithLabel(
                               label: "Bộ",
+                              spacing: 4.h,
                               focusNode: _radicalNode,
                               controller: _radicalCon,
                               textInputAction: TextInputAction.next,
@@ -252,6 +298,7 @@ class _AddVocabState extends State<AddVocab> {
                           ),
                           Expanded(
                             child: InputWithLabel(
+                              spacing: 4.h,
                               label: "Số nét",
                               focusNode: _strokeCountNode,
                               controller: _strokeCountCon,
@@ -264,6 +311,7 @@ class _AddVocabState extends State<AddVocab> {
                       ),
 
                       InputWithLabel(
+                        spacing: 4.h,
                         label: "Nghĩa tiếng việt",
                         focusNode: _meaningNode,
                         controller: _meaningCon,
@@ -287,5 +335,48 @@ class _AddVocabState extends State<AddVocab> {
         ),
       ),
     );
+  }
+  Future<void> _pickFromLibrary() async {
+    try {
+      final picker = ImagePicker();
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+      );
+
+      if (image == null) return;
+
+      _selectedImageBloc.add(SelectEvent.select(value: File(image.path)));
+    } catch (e) {
+      if (!mounted) return;
+
+      showAppSnackbar(
+        context,
+        content: "Không thể chọn ảnh",
+        snackbarType: SnackbarType.error,
+      );
+    }
+  }
+
+  Future<void> _takeFromCamera() async {
+    try {
+      final picker = ImagePicker();
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 50,
+      );
+
+      if (image == null) return;
+
+      _selectedImageBloc.add(SelectEvent.select(value: File(image.path)));
+    } catch (e) {
+      if (!mounted) return;
+
+      showAppSnackbar(
+        context,
+        content: "Không thể chụp ảnh",
+        snackbarType: SnackbarType.error,
+      );
+    }
   }
 }

@@ -7,7 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../profile/domain/entities/profile_entity.dart';
-import '../../../../profile/presentation/blocs/profile_bloc.dart';
+import '../../../../profile/presentation/blocs/profile/profile_bloc.dart';
 import '../../../../vocabulary/domain/entities/hanzi_entity.dart';
 
 class AddLesson extends StatefulWidget {

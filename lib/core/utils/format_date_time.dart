@@ -32,12 +32,19 @@ String formatLessonTime(String timeStr) {
     int.parse(parts[1]),
   ));
 }
-String removeDiacritics(String str) {
-  const withDiacritics = 'ÀÁÂÃÄÅàáâãäåĂăĄąÈÉÊËèéêëÌÍÎÏìíîïÒÓÔÕÖØòóôõöøÙÚÛÜùúûüÝýÿÑñÇç';
-  const withoutDiacritics = 'AAAAAAaaaaaaAaAaEEEEeeeeIIIIiiiiOOOOOOooooooUUUUuuuuYyyNnCc';
+/// Chuyển từ String API sang DateTime
+DateTime parseApiDateTime(String dateStr) {
+  return DateTime.parse(dateStr).toLocal(); // convert sang local time
+}
 
-  for (int i = 0; i < withDiacritics.length; i++) {
-    str = str.replaceAll(withDiacritics[i], withoutDiacritics[i]);
-  }
-  return str;
+/// 1️⃣ Chỉ thứ + giờ: "Thứ hai, 03:28"
+String formatDayAndTime(String dateStr) {
+  final dateTime = parseApiDateTime(dateStr);
+  return DateFormat('EEEE, HH:mm', 'vi').format(dateTime);
+}
+
+/// 2️⃣ Thứ + giờ + ngày: "Thứ hai, 09/12/2025 - 03:28"
+String formatFullDateTime(String dateStr) {
+  final dateTime = parseApiDateTime(dateStr);
+  return DateFormat('HH:mm EEEE, dd/MM/yyyy', 'vi').format(dateTime);
 }

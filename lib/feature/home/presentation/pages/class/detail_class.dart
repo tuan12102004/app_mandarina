@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../../core/utils/util_methods.dart';
 import '../../../../course_lessons/domain/entities/course_lesson_entity.dart';
 
 class DetailClass extends StatefulWidget {
@@ -111,9 +112,10 @@ class _DetailClassState extends State<DetailClass> {
             setState(() {
               _detailClass = state.lessonSessionEntity;
               _lessons = state.lessonSessionEntity!.lessons ?? _lessons;
-              _exerciseLinkCon.text =
-                  state.lessonSessionEntity!.exerciseFile ?? _exerciseLinkCon.text;
-              _videoLinkCon.text = state.lessonSessionEntity!.videoFile ?? _videoLinkCon.text;
+              _exerciseLinkCon.text = state.lessonSessionEntity!.exerciseFile ??
+                  _exerciseLinkCon.text;
+              _videoLinkCon.text =
+                  state.lessonSessionEntity!.videoFile ?? _videoLinkCon.text;
               _noteCon.text = state.lessonSessionEntity!.note ?? _noteCon.text;
               _updateEditModeFromData();
             });
@@ -133,8 +135,9 @@ class _DetailClassState extends State<DetailClass> {
                               '/home/detail-class/detail-class-edit',
                               extra: {'id': widget.classId},
                             );
-                            if (updatedLesson ==true) {
-                              _lessonBloc.add(LessonEvent.getDetailLesson(id: widget.classId));
+                            if (updatedLesson == true) {
+                              _lessonBloc.add(LessonEvent.getDetailLesson(
+                                  id: widget.classId));
                             }
                           },
                           child: Icon(Icons.edit),
@@ -162,7 +165,8 @@ class _DetailClassState extends State<DetailClass> {
 
                   return RefreshIndicator(
                     onRefresh: () async {
-                      _lessonBloc.add(LessonEvent.getDetailLesson(id: widget.classId));
+                      _lessonBloc
+                          .add(LessonEvent.getDetailLesson(id: widget.classId));
                       await Future.delayed(const Duration(milliseconds: 500));
                     },
                     child: SingleChildScrollView(
@@ -176,7 +180,7 @@ class _DetailClassState extends State<DetailClass> {
                             children: [
                               /// CLASS HEADER + IMAGE
                               Column(
-                                spacing: 16.h,
+                                spacing: 11.h,
                                 children: [
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(12.r),
@@ -194,6 +198,7 @@ class _DetailClassState extends State<DetailClass> {
                                           ),
                                   ),
                                   Column(
+                                    spacing: 7.5.h,
                                     children: [
                                       Row(
                                         mainAxisAlignment:
@@ -205,7 +210,8 @@ class _DetailClassState extends State<DetailClass> {
                                                 .textTheme
                                                 .titleLarge!
                                                 .copyWith(
-                                                    fontWeight: FontWeight.w600),
+                                                    fontWeight:
+                                                        FontWeight.w600),
                                           ),
                                           Text(
                                             status.status,
@@ -244,7 +250,8 @@ class _DetailClassState extends State<DetailClass> {
                               Column(
                                 spacing: 16.h,
                                 children: [
-                                  const SectionHeader(title: "Điểm danh học sinh"),
+                                  const SectionHeader(
+                                      title: "Điểm danh học sinh"),
                                   CustomAdaptiveButton(
                                     height: 48.h,
                                     width: double.infinity,
@@ -257,79 +264,93 @@ class _DetailClassState extends State<DetailClass> {
                                     },
                                     text: "Danh sách học sinh",
                                     textColor: Texts.textsPrimary,
-                                    backgroundColor: Backgrounds.backgroundsBrand,
+                                    backgroundColor:
+                                        Backgrounds.backgroundsBrand,
                                     suffixWidget: Icon(Icons.arrow_forward_ios,
                                         size: 24.sp, color: Texts.textsPrimary),
                                   )
                                 ],
                               ),
 
-                              /// Danh sách bài học
+                              /// Danh sách từ vụng
                               Column(
                                 spacing: 16.h,
                                 children: [
-                                  const SectionHeader(title: "Danh sách bài học"),
-                                  LessonList(
-                                    showIconAndButton: _isUpdatedOnce,
-                                    lessons: _lessons,
-                                    onAddLesson:
-                                        _isEditMode ? _navigateAndAddLesson : null,
-                                    onRemoveLesson: (index) {
-                                      setState(() {
-                                        _lessons.removeAt(index);
-                                      });
-                                    },
+                                  Column(
+                                    spacing: 16.h,
+                                    children: [
+                                      const SectionHeader(
+                                          title: "Danh sách từ vựng"),
+                                      LessonList(
+                                        showIconAndButton: _isUpdatedOnce,
+                                        lessons: _lessons,
+                                        onAddLesson: _isEditMode
+                                            ? _navigateAndAddLesson
+                                            : null,
+                                        onRemoveLesson: (index) {
+                                          setState(() {
+                                            _lessons.removeAt(index);
+                                          });
+                                        },
+                                      ),
+                                    ],
+                                  ),
+
+                                  /// Nội dung buổi học
+                                  Column(
+                                    spacing: 12.h,
+                                    children: [
+                                      const SectionHeader(
+                                          title: "Nội dung buổi học"),
+                                      _buildLinkField(_exerciseLinkCon,
+                                          "Nhập link tài liệu",
+                                        showDriveButton: true,
+                                      ),
+                                    ],
+                                  ),
+
+                                  /// Video
+                                  Column(
+                                    spacing: 12.h,
+                                    children: [
+                                      const SectionHeader(title: "Video"),
+                                      _buildLinkField(
+                                          _videoLinkCon, "Nhập link video",  showDriveButton: true,
+                                      ),
+                                    ],
+                                  ),
+
+                                  /// Ghi chú
+                                  Column(
+                                    spacing: 12.h,
+                                    children: [
+                                      const SectionHeader(title: "Ghi chú"),
+                                      CustomInputField(
+                                        enabled: _isEditMode,
+                                        focusNode: _noteNode,
+                                        controller: _noteCon,
+                                        validator: (value) {
+                                          if (value == null ||
+                                              value.trim().isEmpty) {
+                                            return 'nhận xét lớp học hôm nay';
+                                          }
+                                          return null;
+                                        },
+                                        textInputAction: TextInputAction.next,
+                                        keyboardType: TextInputType.text,
+                                        hintText: "Ghi chú ở đây",
+                                        maxLines: null,
+                                        minLines: 3,
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
-
-                              /// Nội dung buổi học
-                              Column(
-                                spacing: 12.h,
-                                children: [
-                                  const SectionHeader(title: "Nội dung buổi học"),
-                                  _buildLinkField(
-                                      _exerciseLinkCon, "Nhập link tài liệu"),
-                                ],
-                              ),
-
-                              /// Video
-                              Column(
-                                spacing: 12.h,
-                                children: [
-                                  const SectionHeader(title: "Video"),
-                                  _buildLinkField(_videoLinkCon, "Nhập link video"),
-                                ],
-                              ),
-
-                              /// Ghi chú
-                              Column(
-                                spacing: 12.h,
-                                children: [
-                                  const SectionHeader(title: "Ghi chú"),
-                                  CustomInputField(
-                                    enabled: _isEditMode,
-                                    focusNode: _noteNode,
-                                    controller: _noteCon,
-                                    validator: (value) {
-                                      if (value == null || value.trim().isEmpty) {
-                                        return 'nhận xét lớp học hôm nay';
-                                      }
-                                      return null;
-                                    },
-                                    textInputAction: TextInputAction.next,
-                                    keyboardType: TextInputType.text,
-                                    hintText: "Ghi chú ở đây",
-                                    maxLines: null,
-                                    minLines: 3,
-                                  ),
-                                ],
-                              ),
-
                               CustomAdaptiveButton(
                                 width: 361.w,
-                                text:
-                                    _isUpdatedOnce ? "Hoàn thành buổi học" : "Lưu",
+                                text: _isUpdatedOnce
+                                    ? "Hoàn thành buổi học"
+                                    : "Lưu",
                                 onPressed: _isUpdatedOnce
                                     ? () async {
                                         showLoading(context);
@@ -339,7 +360,8 @@ class _DetailClassState extends State<DetailClass> {
                                             status: 'completed',
                                           ),
                                         );
-                                        _lessonBloc.stream.listen((state) async {
+                                        _lessonBloc.stream
+                                            .listen((state) async {
                                           if (state.updateClassStatusSuccess) {
                                             Navigator.of(context).pop();
                                             await showAppDialog(
@@ -377,11 +399,20 @@ class _DetailClassState extends State<DetailClass> {
                                         }
                                         if (_formKey.currentState!.validate()) {
                                           showLoading(context);
-                                          _lessonBloc.add(LessonEvent.updateLesson(
+                                          _lessonBloc
+                                              .add(LessonEvent.updateLesson(
                                             lessonId: widget.classId,
-                                            exerciseFileName: _exerciseLinkCon.text.isEmpty ? null : _exerciseLinkCon.text,
-                                            videoFileName: _videoLinkCon.text.isEmpty ? null : _videoLinkCon.text,
-                                            note: _noteCon.text.isEmpty ? null : _noteCon.text,
+                                            exerciseFileName:
+                                                _exerciseLinkCon.text.isEmpty
+                                                    ? null
+                                                    : _exerciseLinkCon.text,
+                                            videoFileName:
+                                                _videoLinkCon.text.isEmpty
+                                                    ? null
+                                                    : _videoLinkCon.text,
+                                            note: _noteCon.text.isEmpty
+                                                ? null
+                                                : _noteCon.text,
                                             lessonIds: _lessons,
                                           ));
                                         }
@@ -402,7 +433,11 @@ class _DetailClassState extends State<DetailClass> {
     );
   }
 
-  Widget _buildLinkField(TextEditingController controller, String hint) {
+  Widget _buildLinkField(
+    TextEditingController controller,
+    String hint, {
+    bool showDriveButton = false,
+  }) {
     return GestureDetector(
       onTap: !_isEditMode && controller.text.isNotEmpty
           ? () {
@@ -419,12 +454,24 @@ class _DetailClassState extends State<DetailClass> {
           keyboardType: TextInputType.url,
           hintText: hint,
           maxLines: null,
-            validator: (value) {
-              if (value == null || value.isEmpty) return 'Vui lòng nhập link bài học';
-              final urlPattern = r'^(http|https):\/\/[^\s]+$';
-              final result = RegExp(urlPattern, caseSensitive: false).hasMatch(value);
-              return result ? null : 'Link không hợp lệ';
-            }
+          suffixIcon: showDriveButton && _isEditMode
+              ? GestureDetector(
+                  onTap: () => openGoogleDriveHome(context),
+                  child: Icon(
+                    Icons.link,
+                    color: Buttons.buttonsPrimaryFill,
+                    size: 24.sp,
+                  ),
+                )
+              : null,
+          validator: (value) {
+            if (value == null || value.isEmpty)
+              return 'Vui lòng nhập link bài học';
+            final urlPattern = r'^(http|https):\/\/[^\s]+$';
+            final result =
+                RegExp(urlPattern, caseSensitive: false).hasMatch(value);
+            return result ? null : 'Link không hợp lệ';
+          },
         ),
       ),
     );

@@ -1,6 +1,6 @@
-import 'package:app_madarin_3081_staff/feature/profile/presentation/ui_models/option_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'option_item.dart';
 
 class OptionsList extends StatelessWidget {
   final List<OptionItem> options;
@@ -16,12 +16,7 @@ class OptionsList extends StatelessWidget {
       itemCount: options.length,
       itemBuilder: (context, index) {
         final option = options[index];
-        return OptionItem(
-          prefixIcon: option.prefixIcon,
-          optionName: option.optionName,
-          onPressed: option.onPressed,
-          isLogout: option.isLogout,
-        );
+        return OptionItemWidget(option: option);
       },
       separatorBuilder: (context, index) => SizedBox(height: 16.h),
     );

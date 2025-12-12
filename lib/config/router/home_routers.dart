@@ -9,6 +9,7 @@ import 'package:app_madarin_3081_staff/feature/profile/domain/entities/profile_e
 import 'package:app_madarin_3081_staff/feature/vocabulary/domain/entities/hanzi_entity.dart';
 import 'package:go_router/go_router.dart';
 import '../../feature/course_lessons/domain/entities/course_lesson_entity.dart';
+import '../../feature/home/presentation/pages/class/detail_class.dart';
 import '../../feature/home/presentation/pages/lesson/add_list_lesson.dart';
 
 class HomeRouters {

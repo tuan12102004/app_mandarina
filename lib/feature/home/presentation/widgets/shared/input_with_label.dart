@@ -10,6 +10,7 @@ class InputWithLabel extends StatelessWidget {
   final String? hintText;
   final TextInputType? keyboardType;
   final bool? readOnly;
+  final double? spacing;
   final Widget? suffixIcon;
   final TextInputAction? textInputAction;
   final String? Function(String?)? validator;
@@ -24,7 +25,7 @@ class InputWithLabel extends StatelessWidget {
       this.readOnly = false,
       this.keyboardType,
       this.suffixIcon,
-      this.textInputAction})
+      this.textInputAction, this.spacing})
       : _inputNode = focusNode,
         _inputCon = controller;
 
@@ -32,7 +33,7 @@ class InputWithLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 12.h,
+      spacing: spacing ?? 12.h,
       children: [
         SectionHeader(title: label),
         CustomInputField(

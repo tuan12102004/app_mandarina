@@ -23,7 +23,7 @@ class CompleteClassCardList extends StatelessWidget {
         completeClassesList.length, maxLength ?? completeClassesList.length);
     return ListView.separated(
       separatorBuilder: (context, index) => SizedBox(
-        height: 12.h,
+        height: 16.h,
       ),
       shrinkWrap: true,
       physics: scroll,

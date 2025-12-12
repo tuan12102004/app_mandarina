@@ -5,7 +5,6 @@ import '../../../../../core/constants/app_colors.dart';
 enum ClassStatus {
   notStarted,
   completed,
-  cancelled,
 }
 
 extension ClassStatusExt on ClassStatus {
@@ -15,8 +14,6 @@ extension ClassStatusExt on ClassStatus {
         return "Sắp diễn ra";
       case ClassStatus.completed:
         return "Đã hoàn thành";
-      case ClassStatus.cancelled:
-        return "Đã hủy";
     }
   }
 
@@ -26,8 +23,6 @@ extension ClassStatusExt on ClassStatus {
         return StateColors.stateColorsSuccess;
       case ClassStatus.notStarted:
         return StateColors.stateColorsInfo;
-      case ClassStatus.cancelled:
-        return StateColors.stateColorsError;
     }
   }
 
@@ -37,8 +32,6 @@ extension ClassStatusExt on ClassStatus {
         return ClassStatus.completed;
       case "not_started":
         return ClassStatus.notStarted;
-      case "cancelled":
-        return ClassStatus.cancelled;
       default:
         return ClassStatus.notStarted;
     }

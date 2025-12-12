@@ -16,9 +16,6 @@ class ApiConsts {
 
 // Home
 
-  //Teacher/Profile
-  static const String teachers = '/teachers/profile';
-
 
   //Lesson
   static const String getWeeklyClassroomStats = '/sessions/teacher/classroom-sessions/stats/weekly';
@@ -41,11 +38,22 @@ class ApiConsts {
   static const String addNewLessonVoca = '/vocabularies/teacher/create-new-word';
   static const String updateLessonVoca = '/vocabularies/teacher/update-word';
 
-
-
 // Calendar
 
 // Notification
+  static const String notificationList = '/notifications';
+  static const String notificationDetail = '/notifications/show'; // + /{id}
+  static const String notificationDelete = '/notifications/delete'; // + /{id}
+  static const String notificationMarkAllRead = '/notifications/read-all';
 
-// Profile
+
+//Setting
+  static const String setting = '/settings';
+
+  // Profile
+  static const String changePassword = '/teachers/update-password';
+  static const String teachers = '/teachers/profile';
+  static const String teacherUpdate = '/teachers/update';
+  static const String resendChangeEmailOtp = '/teachers/otp-change-email';
+  static const String verifyChangeEmailOtp = '/teachers/verify-change-email';
 }

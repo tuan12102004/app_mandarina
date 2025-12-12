@@ -15,7 +15,7 @@ import '../../widgets/home_page/session_per_week_card.dart';
 import '../../widgets/home_page/today_class/horizontal_card_list.dart';
 import '../../widgets/home_page/total_session_card.dart';
 import '../../widgets/shared/section_header.dart';
-import '../../../../profile/presentation/blocs/profile_bloc.dart';
+import '../../../../profile/presentation/blocs/profile/profile_bloc.dart';
 import 'package:app_madarin_3081_staff/gen/assets.gen.dart';
 
 class HomePage extends StatefulWidget {
@@ -150,7 +150,7 @@ class _HomePageState extends State<HomePage>  with AutomaticKeepAliveClientMixin
                               ),
                               if (state.isLoading)
                                 SizedBox(
-                                  height: 156.h,
+                                  height: 135.h,
                                   child: ListView.separated(
                                     scrollDirection: Axis.horizontal,
                                     itemCount: 4,
@@ -159,8 +159,8 @@ class _HomePageState extends State<HomePage>  with AutomaticKeepAliveClientMixin
                                     itemBuilder: (_, __) => CustomShimmer(
                                       isLoading: true,
                                       child: Container(
-                                        width: 318.w,
-                                        height: 156.h,
+                                        width: 315.w,
+                                        height: 135.h,
                                         decoration: BoxDecoration(
                                           color: Colors.grey.shade300,
                                           borderRadius:

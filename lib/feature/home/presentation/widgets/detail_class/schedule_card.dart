@@ -34,10 +34,10 @@ class ScheduleCard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 16.h,
+          spacing: 8.h,
           children: [
             Row(
-              spacing: 12.w,
+              spacing: 11.w,
               children: [
                 Icon(Icons.calendar_month_outlined, size: 20.sp),
                 Text(
