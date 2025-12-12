@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:permission_handler/permission_handler.dart';
-
 import '../../../core/errors/failure.dart';
 
 part 'permission_state.dart';
@@ -23,9 +22,7 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionState> {
 
   void _setupLifecycleListener() {
     _lifecycleListener = AppLifecycleListener(
-      onResume: () {
-        add(CheckPermissions());
-      },
+      onResume: () => add(CheckPermissions()),
     );
   }
 
@@ -36,44 +33,30 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionState> {
   }
 
   List<Permission> get _requiredPermissions {
-    List<Permission> permissions = [Permission.camera];
-
+    final permissions = [Permission.camera];
     if (Platform.isIOS) {
       permissions.add(Permission.photos);
     } else if (Platform.isAndroid) {
       permissions.addAll([Permission.storage, Permission.photos]);
     }
-
     return permissions;
   }
 
   Future<void> _onCheckPermissions(
-    CheckPermissions event,
-    Emitter<PermissionState> emit,
-  ) async {
+      CheckPermissions event, Emitter<PermissionState> emit) async {
     try {
-      final permissions = _requiredPermissions;
       final statuses = <Permission, PermissionStatus>{};
-
-      for (var permission in permissions) {
-        statuses[permission] = await permission.status;
+      for (var p in _requiredPermissions) {
+        statuses[p] = await p.status;
       }
 
-      final cameraStatus = statuses[Permission.camera]!;
+      final allGranted = statuses.values.every((s) => s.isGranted);
+      final anyPermanentlyDenied =
+      statuses.values.any((s) => s.isPermanentlyDenied);
 
-      PermissionStatus? photoStatus;
-      if (Platform.isIOS) {
-        photoStatus = statuses[Permission.photos];
-      } else if (Platform.isAndroid) {
-        photoStatus = statuses[Permission.photos]!.isDenied
-            ? statuses[Permission.storage]
-            : statuses[Permission.photos];
-      }
-
-      if (cameraStatus.isGranted && (photoStatus?.isGranted ?? false)) {
+      if (allGranted) {
         emit(PermissionState.granted());
-      } else if ((photoStatus?.isPermanentlyDenied ?? false) ||
-          cameraStatus.isPermanentlyDenied) {
+      } else if (anyPermanentlyDenied) {
         emit(PermissionState.permanentlyDenied());
       } else {
         emit(PermissionState.denied());
@@ -84,31 +67,20 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionState> {
   }
 
   Future<void> _onRequestPermissions(
-    RequestPermissions event,
-    Emitter<PermissionState> emit,
-  ) async {
+      RequestPermissions event, Emitter<PermissionState> emit) async {
     try {
-      final permissions = _requiredPermissions;
       final statuses = <Permission, PermissionStatus>{};
-
-      for (var permission in permissions) {
-        statuses[permission] = await permission.request();
+      for (var p in _requiredPermissions) {
+        statuses[p] = await p.request();
       }
 
-      final cameraStatus = statuses[Permission.camera]!;
+      final allGranted = statuses.values.every((s) => s.isGranted);
+      final anyPermanentlyDenied =
+      statuses.values.any((s) => s.isPermanentlyDenied);
 
-      PermissionStatus? photoStatus;
-      if (Platform.isIOS) {
-        photoStatus = statuses[Permission.photos];
-      } else if (Platform.isAndroid) {
-        photoStatus =
-            statuses[Permission.photos] ?? statuses[Permission.storage];
-      }
-
-      if (cameraStatus.isGranted && (photoStatus?.isGranted ?? false)) {
+      if (allGranted) {
         emit(PermissionState.granted());
-      } else if (cameraStatus.isPermanentlyDenied ||
-          (photoStatus?.isPermanentlyDenied ?? false)) {
+      } else if (anyPermanentlyDenied) {
         emit(PermissionState.permanentlyDenied());
       } else {
         emit(PermissionState.denied());
@@ -119,18 +91,24 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionState> {
   }
 
   Future<void> _onOpenAppSettings(
-    OpenAppSettings event,
-    Emitter<PermissionState> emit,
-  ) async {
+      OpenAppSettings event, Emitter<PermissionState> emit) async {
     try {
       final opened = await openAppSettings();
       if (!opened) {
-        emit(
-          PermissionState.failure(Failure(err: "Không thể mở App Settings")),
-        );
+        emit(PermissionState.failure(
+            Failure(err: "Không thể mở App Settings")));
       }
     } catch (e) {
       emit(PermissionState.failure(Failure(err: e.toString())));
     }
+  }
+
+  /// Kiểm tra trước khi thao tác Camera / Photos
+  Future<bool> checkAllPermissions() async {
+    final statuses = <Permission, PermissionStatus>{};
+    for (var p in _requiredPermissions) {
+      statuses[p] = await p.status;
+    }
+    return statuses.values.every((s) => s.isGranted);
   }
 }

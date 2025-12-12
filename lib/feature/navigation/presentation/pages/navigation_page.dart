@@ -57,8 +57,9 @@ class _NavigationPageState extends State<NavigationPage> {
                     title: 'Cần quyền truy cập',
                     content:
                     'Ứng dụng cần quyền truy cập camera và thư viện ảnh để hoạt động. Vui lòng cấp quyền.',
-                    type: DialogType.ok,
+                    type: DialogType.okCancel,
                     confirmText: 'Cấp quyền',
+                    cancelText: 'Hủy',
                     onConfirm: () {
                       context.read<PermissionBloc>().add(RequestPermissions());
                     },
