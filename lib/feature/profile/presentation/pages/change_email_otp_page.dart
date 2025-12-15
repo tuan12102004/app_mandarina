@@ -54,8 +54,6 @@ class _ChangeEmailOtpPageState extends State<ChangeEmailOtpPage> {
     _unFocus(context);
     final code = otpCode.trim().toString();
     final email = widget.email.trim();
-    print('DEBUG: email = ${widget.email}');
-    print('DEBUG: OTP entered = $code');
     _profileBloc.add(ProfileEvent.verifyChangeEmailOtp(email: email, otp: code));
   }
 

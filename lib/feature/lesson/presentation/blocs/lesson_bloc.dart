@@ -167,7 +167,7 @@ class LessonBloc extends Bloc<LessonEvent, LessonState> {
       ) async {
     emit(state.copyWith(isLoading: true, dashboardPendingEntity: null, failure: null));
 
-    final result = await getWeeklyClassroomStatsUsecase.call(NoParam());
+    final result = await getWeeklyClassroomStatsUsecase(NoParam());
 
     result.fold(
           (failure) => emit(state.copyWith(isLoading: false, failure: failure)),

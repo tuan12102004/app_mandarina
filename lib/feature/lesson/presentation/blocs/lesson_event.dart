@@ -18,5 +18,4 @@ class LessonEvent with _$LessonEvent {
   const factory LessonEvent.getDetailLesson({required int id}) = GetDetailLesson;
   const factory LessonEvent.getWeeklyClassroomStats() = GetWeeklyClassroomStats;
   const factory LessonEvent.updateClassStatus({required int lessonId, required String status}) = UpdateClassStatus;
-
 }
