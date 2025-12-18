@@ -9,7 +9,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
 
+import '../../../../../common/blocs/permission/permission_bloc.dart';
+import '../../../../../common/enums/pending_image_action.dart';
 import '../../../../../common/widgets/custom_pick_image_dialog.dart';
 
 class VocabAdjustment extends StatefulWidget {
@@ -51,11 +54,15 @@ class _VocabAdjustmentState extends State<VocabAdjustment> {
 
   late final VocabularyBloc _vocabularyBloc;
 
+  PendingImageAction? _pendingImageAction;
+  late final PermissionBloc _permissionBloc;
+
   @override
   void initState() {
     super.initState();
 
     _vocabularyBloc = sl<VocabularyBloc>();
+    _permissionBloc = sl<PermissionBloc>();
 
     _pinyinCon = TextEditingController(text: widget.vocab.pinyin);
     _radicalCon = TextEditingController(text: widget.vocab.radical);
@@ -67,7 +74,11 @@ class _VocabAdjustmentState extends State<VocabAdjustment> {
     _selectedCharacterBloc.add(SelectEvent.select(
       value: widget.vocab.liushuCategory != null
           ? HanCharacterType.values.firstWhere(
-            (e) => e.toString().split('.').last == widget.vocab.liushuCategory,
+            (e) =>
+        e
+            .toString()
+            .split('.')
+            .last == widget.vocab.liushuCategory,
         orElse: () => HanCharacterType.pictograph,
       )
           : HanCharacterType.pictograph,
@@ -104,7 +115,8 @@ class _VocabAdjustmentState extends State<VocabAdjustment> {
         : null;
 
     // Lấy lục thư đã chọn từ SelectBloc
-    final selectedCharacter = _selectedCharacterBloc.state is Selected<HanCharacterType?>
+    final selectedCharacter = _selectedCharacterBloc.state is Selected<
+        HanCharacterType?>
         ? (_selectedCharacterBloc.state as Selected<HanCharacterType?>).value
         : null;
 
@@ -133,222 +145,255 @@ class _VocabAdjustmentState extends State<VocabAdjustment> {
         radical: _radicalCon.text,
         meaning: _meaningCon.text,
         strokeCount: int.tryParse(_strokeCountCon.text),
-        liushuCategory: selectedCharacter.toString().split('.').last,
+        liushuCategory: selectedCharacter
+            .toString()
+            .split('.')
+            .last,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: _vocabularyBloc,
-      child: BlocListener<VocabularyBloc, VocabularyState>(
-        listener: _onListenVocabularySave,
-        child: UnfocusWidget(
-          child: Scaffold(
-            appBar: CustomAppbar(
-              title: Text('Chỉnh sửa từ vựng'),
-              actions: [
-                IconButton(
-                  icon: Icon(Icons.delete,
-                      color: Miscellaneous.miscellaneousNavBarsIconFill,
-                      size: 22.sp),
-                  onPressed: () => _onDeleteVocab(context),
-                )
-              ],
-            ),
-            body: SafeArea(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
-                  child: Column(
-                    spacing: 32.h,
-                    children: [
-                      // --- Image Picker ---
-                      BlocBuilder<SelectBloc<File?>, SelectState<File?>>(
-                        bloc: _selectedImageBloc,
-                        builder: (context, state) {
-                          final imageFile =
-                          state is Selected<File?> ? state.value : null;
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(
+            value: _vocabularyBloc),
+        BlocProvider.value(
+            value: _permissionBloc),
+      ],
+      child: BlocListener<PermissionBloc, PermissionState>(
+        listener: _onPermissionChanged,
+        child: BlocListener<VocabularyBloc, VocabularyState>(
+          listener: _onListenVocabularySave,
+          child: UnfocusWidget(
+            child: Scaffold(
+              appBar: CustomAppbar(
+                title: Text('Chỉnh sửa từ vựng'),
+                actions: [
+                  IconButton(
+                    icon: Icon(Icons.delete,
+                        color: Miscellaneous.miscellaneousNavBarsIconFill,
+                        size: 22.sp),
+                    onPressed: () => _onDeleteVocab(context),
+                  )
+                ],
+              ),
+              body: SafeArea(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding:
+                    EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+                    child: Column(
+                      spacing: 32.h,
+                      children: [
+                        // --- Image Picker ---
+                        BlocBuilder<SelectBloc<File?>, SelectState<File?>>(
+                          bloc: _selectedImageBloc,
+                          builder: (context, state) {
+                            final imageFile =
+                            state is Selected<File?> ? state.value : null;
 
-                          return CustomAdaptiveTapEffect(
-                            onPressed: () async {
-                              showModalBottomSheet(
-                                context: context,
-                                backgroundColor: Colors.white,
-                                isScrollControlled: false,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.vertical(
-                                      top: Radius.circular(16)),
-                                ),
-                                builder: (_) {
-                                  return CustomPickImageDialog(
-                                    onPickFromLibrary: () {
-                                      Navigator.pop(context);
-                                      _pickFromLibrary();
-                                    },
-                                    onTakenFromCamera: () {
-                                      Navigator.pop(context);
-                                      _takeFromCamera();
-                                    },
-                                  );
-                                },
-                              );
-                            },
-                            child: SizedBox(
-                              width: 190.w,
-                              child: AspectRatio(
-                                aspectRatio: 1 / 1,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                        color: Miscellaneous
-                                            .miscellaneousGeneralsBorder,
-                                        width: .5.w),
-                                    borderRadius: BorderRadius.circular(12.r),
+                            return CustomAdaptiveTapEffect(
+                              onPressed: () async {
+                                showModalBottomSheet(
+                                  context: context,
+                                  backgroundColor: Colors.white,
+                                  isScrollControlled: false,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.vertical(
+                                        top: Radius.circular(16)),
                                   ),
-                                  clipBehavior: Clip.hardEdge,
-                                  child: imageFile != null
-                                      ? Image.file(
-                                    imageFile,
-                                    fit: BoxFit.cover,
-                                    width: double.infinity,
-                                    height: double.infinity,
-                                  )
-                                      : CustomCachedImage(
-                                    imagePath: _networkImage,
-                                    fit: BoxFit.cover,
-                                    width: double.infinity,
-                                    height: double.infinity,
+                                  builder: (_) {
+                                    return CustomPickImageDialog(
+                                      onPickFromLibrary: () async {
+                                        Navigator.pop(context);
+                                        _pendingImageAction = PendingImageAction.gallery;
+
+                                        final status = await Permission.camera.status;
+                                        if (status.isGranted) {
+                                          _pickFromLibrary();
+                                          _pendingImageAction = null;
+                                        } else {
+                                          _permissionBloc.add(RequestPermissions());
+                                        }
+                                      },
+
+                                      onTakenFromCamera: () async {
+                                        Navigator.pop(context);
+                                        _pendingImageAction = PendingImageAction.camera;
+
+                                        final status = await Permission.camera.status;
+                                        if (status.isGranted) {
+                                          _takeFromCamera();
+                                          _pendingImageAction = null;
+                                        } else {
+                                          _permissionBloc.add(RequestPermissions());
+                                        }
+                                      },
+                                    );                                  },
+                                );
+                              },
+                              child: SizedBox(
+                                width: 190.w,
+                                child: AspectRatio(
+                                  aspectRatio: 1 / 1,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                          color: Miscellaneous
+                                              .miscellaneousGeneralsBorder,
+                                          width: .5.w),
+                                      borderRadius: BorderRadius.circular(12.r),
+                                    ),
+                                    clipBehavior: Clip.hardEdge,
+                                    child: imageFile != null
+                                        ? Image.file(
+                                      imageFile,
+                                      fit: BoxFit.cover,
+                                      width: double.infinity,
+                                      height: double.infinity,
+                                    )
+                                        : CustomCachedImage(
+                                      imagePath: _networkImage,
+                                      fit: BoxFit.cover,
+                                      width: double.infinity,
+                                      height: double.infinity,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          );
-                        },
-                      ),
-                      // --- Bính âm ---
-                      InputWithLabel(
-                        label: "Bính âm",
-                        spacing: 4.h,
-                        focusNode: _pinyinNode,
-                        controller: _pinyinCon,
-                        textInputAction: TextInputAction.next,
-                        hintText: widget.vocab.pinyin ?? '',
-                        readOnly: !_isPinyinEditing,
-                        suffixIcon: _buildEditToggleIcon(
-                          isCurrentlyEditing: _isPinyinEditing,
+                            );
+                          },
+                        ),
+                        // --- Bính âm ---
+                        InputWithLabel(
+                          label: "Bính âm",
+                          spacing: 4.h,
                           focusNode: _pinyinNode,
-                          onToggle: (newValue) {
-                            setState(() {
-                              _isPinyinEditing = newValue;
-                            });
-                          },
-                        ),
-                      ),
-                      // --- Lục thư (Enum mới) ---
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 4.h,
-                        children: [
-                          SectionHeader(title: "Lục thư"),
-                          BlocBuilder<SelectBloc<HanCharacterType?>, SelectState<HanCharacterType?>>(
-                            bloc: _selectedCharacterBloc,
-                            builder: (context, state) {
-                              final selectedValue =
-                              state is Selected<HanCharacterType?> ? state.value : null;
-
-                              return CustomDropdown<HanCharacterType>(
-                                hintText: "Chọn lục thư",
-                                items: hanCharacterItems, // Map<HanCharacterType, String>
-                                value: selectedValue,
-                                onChanged: (newValue) {
-                                  _selectedCharacterBloc.add(SelectEvent.select(value: newValue));
-                                },
-                              );
+                          controller: _pinyinCon,
+                          textInputAction: TextInputAction.next,
+                          hintText: widget.vocab.pinyin ?? '',
+                          readOnly: !_isPinyinEditing,
+                          suffixIcon: _buildEditToggleIcon(
+                            isCurrentlyEditing: _isPinyinEditing,
+                            focusNode: _pinyinNode,
+                            onToggle: (newValue) {
+                              setState(() {
+                                _isPinyinEditing = newValue;
+                              });
                             },
-                          )
-                        ],
-                      ),
-                      // --- Bộ và Số nét ---
-                      Row(
-                        spacing: 16.w,
-                        children: [
-                          Expanded(
-                            child: InputWithLabel(
-                              label: "Bộ",
-                              spacing: 4.h,
-                              focusNode: _radicalNode,
-                              controller: _radicalCon,
-                              hintText: widget.vocab.radical ?? '',
-                              textInputAction: TextInputAction.next,
-                              readOnly: !_isRadicalEditing,
-                              suffixIcon: _buildEditToggleIcon(
-                                isCurrentlyEditing: _isRadicalEditing,
-                                focusNode: _radicalNode,
-                                onToggle: (newValue) {
-                                  setState(() {
-                                    _isRadicalEditing = newValue;
-                                  });
-                                },
-                              ),
-                            ),
                           ),
-                          Expanded(
-                            child: InputWithLabel(
-                              label: "Số nét",
-                              spacing: 4.h,
-                              focusNode: _strokeCountNode,
-                              controller: _strokeCountCon,
-                              keyboardType: TextInputType.number,
-                              hintText:
-                                  widget.vocab.strokeCount?.toString() ?? '',
-                              textInputAction: TextInputAction.next,
-                              readOnly: !_isStrokeCountEditing,
-                              suffixIcon: _buildEditToggleIcon(
-                                isCurrentlyEditing: _isStrokeCountEditing,
-                                focusNode: _strokeCountNode,
-                                onToggle: (newValue) {
-                                  setState(() {
-                                    _isStrokeCountEditing = newValue;
-                                  });
-                                },
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      // --- Nghĩa tiếng Việt ---
-                      InputWithLabel(
-                        label: "Nghĩa tiếng việt",
-                        spacing: 4.h,
-                        focusNode: _meaningNode,
-                        controller: _meaningCon,
-                        hintText: widget.vocab.meaning ?? '',
-                        textInputAction: TextInputAction.next,
-                        readOnly: !_isMeaningEditing,
-                        suffixIcon: _buildEditToggleIcon(
-                          isCurrentlyEditing: _isMeaningEditing,
-                          focusNode: _meaningNode,
-                          onToggle: (newValue) {
-                            setState(() {
-                              _isMeaningEditing = newValue;
-                            });
-                          },
                         ),
-                      ),
-                    ],
+                        // --- Lục thư (Enum mới) ---
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 4.h,
+                          children: [
+                            SectionHeader(title: "Lục thư"),
+                            BlocBuilder<
+                                SelectBloc<HanCharacterType?>,
+                                SelectState<HanCharacterType?>>(
+                              bloc: _selectedCharacterBloc,
+                              builder: (context, state) {
+                                final selectedValue =
+                                state is Selected<HanCharacterType?>
+                                    ? state.value
+                                    : null;
+
+                                return CustomDropdown<HanCharacterType>(
+                                  hintText: "Chọn lục thư",
+                                  items: hanCharacterItems,
+                                  // Map<HanCharacterType, String>
+                                  value: selectedValue,
+                                  onChanged: (newValue) {
+                                    _selectedCharacterBloc.add(
+                                        SelectEvent.select(value: newValue));
+                                  },
+                                );
+                              },
+                            )
+                          ],
+                        ),
+                        // --- Bộ và Số nét ---
+                        Row(
+                          spacing: 16.w,
+                          children: [
+                            Expanded(
+                              child: InputWithLabel(
+                                label: "Bộ",
+                                spacing: 4.h,
+                                focusNode: _radicalNode,
+                                controller: _radicalCon,
+                                hintText: widget.vocab.radical ?? '',
+                                textInputAction: TextInputAction.next,
+                                readOnly: !_isRadicalEditing,
+                                suffixIcon: _buildEditToggleIcon(
+                                  isCurrentlyEditing: _isRadicalEditing,
+                                  focusNode: _radicalNode,
+                                  onToggle: (newValue) {
+                                    setState(() {
+                                      _isRadicalEditing = newValue;
+                                    });
+                                  },
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: InputWithLabel(
+                                label: "Số nét",
+                                spacing: 4.h,
+                                focusNode: _strokeCountNode,
+                                controller: _strokeCountCon,
+                                keyboardType: TextInputType.number,
+                                hintText:
+                                widget.vocab.strokeCount?.toString() ?? '',
+                                textInputAction: TextInputAction.next,
+                                readOnly: !_isStrokeCountEditing,
+                                suffixIcon: _buildEditToggleIcon(
+                                  isCurrentlyEditing: _isStrokeCountEditing,
+                                  focusNode: _strokeCountNode,
+                                  onToggle: (newValue) {
+                                    setState(() {
+                                      _isStrokeCountEditing = newValue;
+                                    });
+                                  },
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        // --- Nghĩa tiếng Việt ---
+                        InputWithLabel(
+                          label: "Nghĩa tiếng việt",
+                          spacing: 4.h,
+                          focusNode: _meaningNode,
+                          controller: _meaningCon,
+                          hintText: widget.vocab.meaning ?? '',
+                          textInputAction: TextInputAction.next,
+                          readOnly: !_isMeaningEditing,
+                          suffixIcon: _buildEditToggleIcon(
+                            isCurrentlyEditing: _isMeaningEditing,
+                            focusNode: _meaningNode,
+                            onToggle: (newValue) {
+                              setState(() {
+                                _isMeaningEditing = newValue;
+                              });
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            bottomNavigationBar: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
-              child: CustomAdaptiveButton(
-                onPressed: _onSaveVocab,
-                width: double.infinity,
-                text: "Lưu",
+              bottomNavigationBar: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+                child: CustomAdaptiveButton(
+                  onPressed: _onSaveVocab,
+                  width: double.infinity,
+                  text: "Lưu",
+                ),
               ),
             ),
           ),
@@ -463,6 +508,7 @@ class _VocabAdjustmentState extends State<VocabAdjustment> {
       });
     }
   }
+
   Future<void> _pickFromLibrary() async {
     try {
       final picker = ImagePicker();
@@ -506,4 +552,35 @@ class _VocabAdjustmentState extends State<VocabAdjustment> {
       );
     }
   }
+
+  void _onPermissionChanged(BuildContext context, PermissionState state) {
+    state.whenOrNull(
+      granted: () {
+        if (_pendingImageAction == PendingImageAction.gallery) {
+          _pickFromLibrary();
+        } else if (_pendingImageAction == PendingImageAction.camera) {
+          _takeFromCamera();
+        }
+        _pendingImageAction = null;
+      },
+
+      denied: () {
+        // lúc này mới request
+        _permissionBloc.add(RequestPermissions());
+      },
+
+      permanentlyDenied: () {
+        showAppDialog(
+          context,
+          title: 'Cần cấp quyền',
+          content: 'Vui lòng vào Cài đặt để cấp quyền Camera / Ảnh',
+          type: DialogType.ok,
+          onConfirm: () {
+            _permissionBloc.add(OpenAppSettings());
+          },
+        );
+      },
+    );
+  }
+
 }

@@ -1,11 +1,12 @@
 import 'package:app_madarin_3081_staff/feature/profile/presentation/blocs/setting/setting_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:latlong2/latlong.dart' as osm;
 import '../../../../core/utils/util_methods.dart';
 import '../../../../gen/assets.gen.dart';
 import 'package:app_madarin_3081_staff/common/common_module.dart';
@@ -20,21 +21,19 @@ class ContactPage extends StatefulWidget {
 }
 
 class _ContactPageState extends State<ContactPage> {
-  LatLng? position;
+  osm.LatLng? position;
   bool hasError = false;
-  late GoogleMapController _mapController;
 
   late final SettingBloc _settingBloc;
+  bool _hasLoadedPosition = false;
+  final MapController _mapController = MapController();
 
   @override
   void initState() {
     super.initState();
     _settingBloc = sl<SettingBloc>();
-    position = LatLng(10.7769, 106.7009);
+    position = null;
     hasError = false;
-    if (_settingBloc.state.address != null) {
-      _loadPosition(_settingBloc.state.address);
-    }
     _settingBloc.add(SettingEvent.getSetting());
   }
 
@@ -45,7 +44,8 @@ class _ContactPageState extends State<ContactPage> {
       child: BlocListener<SettingBloc, SettingState>(
         listener: (context, state) {
           _onListenerWhenLoadContact(context, state);
-          if (state.address != null && position == null) {
+          if (state.address != null && !_hasLoadedPosition) {
+            _hasLoadedPosition = true;
             _loadPosition(state.address);
           }
         },
@@ -228,45 +228,67 @@ class _ContactPageState extends State<ContactPage> {
                               ),
                             ),
                             SizedBox(
-                                width: double.infinity,
-                                height: 270.h,
-                                child: hasError || position == null
-                                    ? Image.asset(Assets.images.baseMap.path,
-                                        fit: BoxFit.cover)
-                                    : ClipRRect(
-                                        borderRadius:
-                                            BorderRadius.circular(12.r),
-                                        child: SizedBox(
-                                          width: double.infinity,
-                                          height: 270.h,
-                                          child: GoogleMap(
-                                            onMapCreated: (controller) =>
-                                                _mapController = controller,
-                                            initialCameraPosition:
-                                                CameraPosition(
-                                              target: position ??
-                                                  LatLng(10.7769, 106.7009),
-                                              // fallback TP.HCM
-                                              zoom:
-                                                  12, // zoom vừa nhìn toàn TP.HCM
-                                            ),
-                                            markers: position != null
-                                                ? {
-                                                    Marker(
-                                                        markerId:
-                                                            MarkerId('address'),
-                                                        position: position!)
-                                                  }
-                                                : {},
-                                            onTap: (latLng) {
-                                              openGoogleMap(context,
-                                                  address: state.address ?? '');
-                                            },
-                                            zoomControlsEnabled: false,
-                                            myLocationButtonEnabled: false,
-                                          ),
+                              width: double.infinity,
+                              height: 270.h,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12.r),
+                                child: state.isLoading
+                                    ? CustomShimmer(
+                                        isLoading: true,
+                                        child: Container(
+                                          color: Colors.grey.shade300,
                                         ),
-                                      )),
+                                      )
+                                    : hasError || position == null
+                                        ? Image.asset(
+                                            Assets.images.baseMap.path,
+                                            fit: BoxFit.cover,
+                                          )
+                                        : FlutterMap(
+                                            mapController: _mapController,
+                                            options: MapOptions(
+                                              initialCenter: position ??
+                                                  osm.LatLng(10.7769, 106.7009),
+                                              initialZoom: 15,
+                                              interactionOptions:
+                                                  const InteractionOptions(
+                                                flags: InteractiveFlag.none,
+                                              ),
+                                              onTap: (_, __) {
+                                                final address =
+                                                    _settingBloc.state.address;
+                                                if (address != null &&
+                                                    address.isNotEmpty) {
+                                                  openGoogleMap(context,
+                                                      address: address);
+                                                }
+                                              },
+                                            ),
+                                            children: [
+                                              TileLayer(
+                                                urlTemplate:
+                                                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                                userAgentPackageName:
+                                                    'com.mandarina.staff',
+                                              ),
+                                              MarkerLayer(
+                                                markers: [
+                                                  Marker(
+                                                    point: position!,
+                                                    width: 40,
+                                                    height: 40,
+                                                    child: const Icon(
+                                                      Icons.location_pin,
+                                                      color: Colors.red,
+                                                      size: 40,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                              ),
+                            )
                           ],
                         )
                       ],
@@ -291,16 +313,12 @@ class _ContactPageState extends State<ContactPage> {
       List<Location> locations = await locationFromAddress(address);
       if (locations.isNotEmpty) {
         final newPosition =
-            LatLng(locations.first.latitude, locations.first.longitude);
+            osm.LatLng(locations.first.latitude, locations.first.longitude);
+
         setState(() {
           position = newPosition;
           hasError = false;
         });
-
-        // Animate camera
-        _mapController.animateCamera(
-          CameraUpdate.newLatLng(newPosition),
-        );
       } else {
         setState(() {
           hasError = true;

@@ -1,0 +1,1 @@
+enum PendingImageAction { gallery, camera }

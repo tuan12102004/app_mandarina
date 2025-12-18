@@ -32,31 +32,34 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionState> {
     return super.close();
   }
 
+  /// Danh sách quyền cần request
   List<Permission> get _requiredPermissions {
-    final permissions = [Permission.camera];
+    final permissions = <Permission>[Permission.camera];
+
     if (Platform.isIOS) {
       permissions.add(Permission.photos);
     } else if (Platform.isAndroid) {
-      permissions.addAll([Permission.storage, Permission.photos]);
+      if (Platform.version.contains('13') || Platform.version.compareTo('33') >= 0) {
+        // Android 13+
+        permissions.add(Permission.photos); // READ_MEDIA_IMAGES
+      } else {
+        // Android < 13
+        permissions.add(Permission.storage);
+      }
     }
+
     return permissions;
   }
 
+  /// Check trạng thái các quyền
   Future<void> _onCheckPermissions(
       CheckPermissions event, Emitter<PermissionState> emit) async {
     try {
-      final statuses = <Permission, PermissionStatus>{};
-      for (var p in _requiredPermissions) {
-        statuses[p] = await p.status;
-      }
+      final statuses = await _getPermissionsStatus();
 
-      final allGranted = statuses.values.every((s) => s.isGranted);
-      final anyPermanentlyDenied =
-      statuses.values.any((s) => s.isPermanentlyDenied);
-
-      if (allGranted) {
+      if (statuses.values.every((s) => s.isGranted)) {
         emit(PermissionState.granted());
-      } else if (anyPermanentlyDenied) {
+      } else if (statuses.values.any((s) => s.isPermanentlyDenied)) {
         emit(PermissionState.permanentlyDenied());
       } else {
         emit(PermissionState.denied());
@@ -66,6 +69,7 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionState> {
     }
   }
 
+  /// Request quyền từ người dùng
   Future<void> _onRequestPermissions(
       RequestPermissions event, Emitter<PermissionState> emit) async {
     try {
@@ -74,13 +78,9 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionState> {
         statuses[p] = await p.request();
       }
 
-      final allGranted = statuses.values.every((s) => s.isGranted);
-      final anyPermanentlyDenied =
-      statuses.values.any((s) => s.isPermanentlyDenied);
-
-      if (allGranted) {
+      if (statuses.values.every((s) => s.isGranted)) {
         emit(PermissionState.granted());
-      } else if (anyPermanentlyDenied) {
+      } else if (statuses.values.any((s) => s.isPermanentlyDenied)) {
         emit(PermissionState.permanentlyDenied());
       } else {
         emit(PermissionState.denied());
@@ -90,6 +90,7 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionState> {
     }
   }
 
+  /// Mở App Settings khi quyền bị permanently denied
   Future<void> _onOpenAppSettings(
       OpenAppSettings event, Emitter<PermissionState> emit) async {
     try {
@@ -103,12 +104,18 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionState> {
     }
   }
 
-  /// Kiểm tra trước khi thao tác Camera / Photos
+  /// Check trạng thái permission nhanh
   Future<bool> checkAllPermissions() async {
-    final statuses = <Permission, PermissionStatus>{};
-    for (var p in _requiredPermissions) {
-      statuses[p] = await p.status;
-    }
+    final statuses = await _getPermissionsStatus();
     return statuses.values.every((s) => s.isGranted);
+  }
+
+  /// Lấy status của các permission
+  Future<Map<Permission, PermissionStatus>> _getPermissionsStatus() async {
+    final map = <Permission, PermissionStatus>{};
+    for (var p in _requiredPermissions) {
+      map[p] = await p.status;
+    }
+    return map;
   }
 }

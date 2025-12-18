@@ -9,7 +9,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
 
+import '../../../../../common/blocs/permission/permission_bloc.dart';
+import '../../../../../common/enums/pending_image_action.dart';
 import '../../../../../common/widgets/custom_pick_image_dialog.dart';
 import '../../widgets/enums/luc_thu.dart';
 import '../../widgets/shared/input_with_label.dart';
@@ -40,11 +43,14 @@ class _AddVocabState extends State<AddVocab> {
 
   bool _isSaving = false;
   late final VocabularyBloc _vocabBloc;
+  PendingImageAction? _pendingImageAction;
+  late final PermissionBloc _permissionBloc;
 
   @override
   void initState() {
     super.initState();
     _vocabBloc = sl<VocabularyBloc>();
+    _permissionBloc = sl<PermissionBloc>();
 
     _selectedImageBloc = SelectBloc<File?>();
     _selectedImageBloc.add(SelectEvent.select(value: null));
@@ -66,7 +72,250 @@ class _AddVocabState extends State<AddVocab> {
     super.dispose();
   }
 
-  Future<File?> pickFile(BuildContext context) async {
+  final Map<String, String> hanCharacterItems = {
+    for (var type in HanCharacterType.values)
+      type.toString().split('.').last: type.displayName
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(
+          value: _vocabBloc,
+        ),
+        BlocProvider.value(
+          value: _permissionBloc,
+        ),
+      ],
+      child: BlocListener<PermissionBloc, PermissionState>(
+        listener: _onPermissionChanged,
+        child: BlocListener<VocabularyBloc, VocabularyState>(
+          listener: _onListenVocabularySave,
+          child: UnfocusWidget(
+            child: Scaffold(
+              appBar: const CustomAppbar(title: Text('Thêm từ vựng')),
+              body: SafeArea(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+                    child: Column(
+                      spacing: 32.h,
+                      children: [
+                        // --- Image Picker ---
+                        BlocBuilder<SelectBloc<File?>, SelectState<File?>>(
+                          bloc: _selectedImageBloc,
+                          builder: (context, state) {
+                            final imageFile =
+                                state is Selected<File?> ? state.value : null;
+
+                            return CustomAdaptiveTapEffect(
+                              onPressed: () async {
+                                showModalBottomSheet(
+                                  context: context,
+                                  backgroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.vertical(
+                                        top: Radius.circular(16)),
+                                  ),
+                                  builder: (_) {
+                                    return CustomPickImageDialog(
+                                      onPickFromLibrary: () async {
+                                        Navigator.pop(context);
+                                        _pendingImageAction = PendingImageAction.gallery;
+
+                                        final status = await Permission.camera.status;
+                                        if (status.isGranted) {
+                                          _pickFromLibrary();
+                                          _pendingImageAction = null;
+                                        } else {
+                                          _permissionBloc.add(RequestPermissions());
+                                        }
+                                      },
+
+                                      onTakenFromCamera: () async {
+                                        Navigator.pop(context);
+                                        _pendingImageAction = PendingImageAction.camera;
+
+                                        final status = await Permission.camera.status;
+                                        if (status.isGranted) {
+                                          _takeFromCamera();
+                                          _pendingImageAction = null;
+                                        } else {
+                                          _permissionBloc.add(RequestPermissions());
+                                        }
+                                      },
+                                    );
+                                  },
+                                );
+                              },
+                              child: SizedBox(
+                                width: 190.w,
+                                child: AspectRatio(
+                                  aspectRatio: 1 / 1,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                          color: Miscellaneous
+                                              .miscellaneousGeneralsBorder,
+                                          width: .5.w),
+                                      borderRadius: BorderRadius.circular(12.r),
+                                      image: DecorationImage(
+                                        image: imageFile == null
+                                            ? AssetImage(
+                                                    'assets/images/camera.png')
+                                                as ImageProvider
+                                            : FileImage(imageFile),
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        InputWithLabel(
+                          label: "Bính âm",
+                          spacing: 4.h,
+                          focusNode: _pinyinNode,
+                          controller: _pinyinCon,
+                          hintText: "Điền tên bính âm",
+                          textInputAction: TextInputAction.next,
+                        ),
+
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 4.h,
+                          children: [
+                            SectionHeader(title: "Lục thư"),
+                            BlocBuilder<SelectBloc<HanCharacterType?>,
+                                SelectState<HanCharacterType?>>(
+                              bloc: _selectedCharacterBloc,
+                              builder: (context, state) {
+                                final selectedValue =
+                                    state is Selected<HanCharacterType?>
+                                        ? state.value
+                                        : null;
+
+                                return CustomDropdown<HanCharacterType>(
+                                  hintText: "Chọn lục thư",
+                                  items: {
+                                    for (var type in HanCharacterType.values)
+                                      type: type.displayName
+                                  },
+                                  value: selectedValue,
+                                  onChanged: (newValue) {
+                                    _selectedCharacterBloc.add(
+                                        SelectEvent.select(value: newValue));
+                                  },
+                                );
+                              },
+                            )
+                          ],
+                        ),
+
+                        Row(
+                          spacing: 16.w,
+                          children: [
+                            Expanded(
+                              child: InputWithLabel(
+                                label: "Bộ",
+                                spacing: 4.h,
+                                focusNode: _radicalNode,
+                                controller: _radicalCon,
+                                textInputAction: TextInputAction.next,
+                                hintText: "Điền bộ",
+                              ),
+                            ),
+                            Expanded(
+                              child: InputWithLabel(
+                                spacing: 4.h,
+                                label: "Số nét",
+                                focusNode: _strokeCountNode,
+                                controller: _strokeCountCon,
+                                textInputAction: TextInputAction.next,
+                                keyboardType: TextInputType.number,
+                                hintText: "Số nét",
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        InputWithLabel(
+                          spacing: 4.h,
+                          label: "Nghĩa tiếng việt",
+                          focusNode: _meaningNode,
+                          controller: _meaningCon,
+                          textInputAction: TextInputAction.next,
+                          hintText: "Điền nghĩa tiếng việt",
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              bottomNavigationBar: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+                child: CustomAdaptiveButton(
+                  onPressed: _onSaveVocab,
+                  width: double.infinity,
+                  text: "Thêm từ vựng",
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickFromLibrary() async {
+    try {
+      final picker = ImagePicker();
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+      );
+
+      if (image == null) return;
+
+      _selectedImageBloc.add(SelectEvent.select(value: File(image.path)));
+    } catch (e) {
+      if (!mounted) return;
+
+      showAppSnackbar(
+        context,
+        content: "Không thể chọn ảnh",
+        snackbarType: SnackbarType.error,
+      );
+    }
+  }
+
+  Future<void> _takeFromCamera() async {
+    try {
+      final picker = ImagePicker();
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 50,
+      );
+
+      if (image == null) return;
+
+      _selectedImageBloc.add(SelectEvent.select(value: File(image.path)));
+    } catch (e) {
+      if (!mounted) return;
+
+      showAppSnackbar(
+        context,
+        content: "Không thể chụp ảnh",
+        snackbarType: SnackbarType.error,
+      );
+    }
+  }
+
+  Future<File?> _pickFile(BuildContext context) async {
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.image,
@@ -90,7 +339,8 @@ class _AddVocabState extends State<AddVocab> {
     final selectedImage = state is Selected<File?> ? state.value : null;
 
     // Lấy Lục Thư đã chọn từ SelectBloc
-    final selectedCharacter = _selectedCharacterBloc.state is Selected<HanCharacterType?>
+    final selectedCharacter = _selectedCharacterBloc.state
+            is Selected<HanCharacterType?>
         ? (_selectedCharacterBloc.state as Selected<HanCharacterType?>).value
         : null;
 
@@ -176,207 +426,37 @@ class _AddVocabState extends State<AddVocab> {
       setState(() => _isSaving = false);
     }
   }
-  final Map<String, String> hanCharacterItems = {
-    for (var type in HanCharacterType.values) type.toString().split('.').last: type.displayName
-  };
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: _vocabBloc,
-      child: BlocListener<VocabularyBloc, VocabularyState>(
-        listener: _onListenVocabularySave,
-        child: UnfocusWidget(
-          child: Scaffold(
-            appBar: const CustomAppbar(title: Text('Thêm từ vựng')),
-            body: SafeArea(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding:
-                  EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
-                  child: Column(
-                    spacing: 32.h,
-                    children: [
-                      // --- Image Picker ---
-                      BlocBuilder<SelectBloc<File?>, SelectState<File?>>(
-                        bloc: _selectedImageBloc,
-                        builder: (context, state) {
-                          final imageFile = state is Selected<File?> ? state.value : null;
 
-                          return CustomAdaptiveTapEffect(
-                            onPressed: () async {
-                              showModalBottomSheet(
-                                context: context,
-                                backgroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-                                ),
-                                builder: (_) {
-                                  return CustomPickImageDialog(
-                                    onPickFromLibrary: () {
-                                      Navigator.pop(context);
-                                      _pickFromLibrary();
-                                    },
-                                    onTakenFromCamera: () {
-                                      Navigator.pop(context);
-                                      _takeFromCamera();
-                                    },
-                                  );
-                                },
-                              );
-                            },
-                            child: SizedBox(
-                              width: 190.w,
-                              child: AspectRatio(
-                                aspectRatio: 1 / 1,
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                        color: Miscellaneous.miscellaneousGeneralsBorder,
-                                        width: .5.w),
-                                    borderRadius: BorderRadius.circular(12.r),
-                                    image: DecorationImage(
-                                      image: imageFile == null
-                                          ? AssetImage('assets/images/camera.png')
-                                      as ImageProvider
-                                          : FileImage(imageFile),
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                      InputWithLabel(
-                        label: "Bính âm",
-                        spacing: 4.h,
-                        focusNode: _pinyinNode,
-                        controller: _pinyinCon,
-                        hintText: "Điền tên bính âm",
-                        textInputAction: TextInputAction.next,
-                      ),
+  void _onPermissionChanged(BuildContext context, PermissionState state) {
+    state.whenOrNull(
+      granted: () async {
+        if (_pendingImageAction == PendingImageAction.gallery) {
+          final pickedFile = await _pickFile(context);
+          if (pickedFile != null) {
+            _selectedImageBloc.add(SelectEvent.select(value: pickedFile));
+          }
+        } else if (_pendingImageAction == PendingImageAction.camera) {
+          _takeFromCamera();
+        }
+        _pendingImageAction = null;
+      },
 
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 4.h,
-                        children: [
-                          SectionHeader(title: "Lục thư"),
-                          BlocBuilder<SelectBloc<HanCharacterType?>, SelectState<HanCharacterType?>>(
-                            bloc: _selectedCharacterBloc,
-                            builder: (context, state) {
-                              final selectedValue = state is Selected<HanCharacterType?> ? state.value : null;
+      denied: () {
+        // lúc này mới request
+        _permissionBloc.add(RequestPermissions());
+      },
 
-                              return CustomDropdown<HanCharacterType>(
-                                hintText: "Chọn lục thư",
-                                items: {
-                                  for (var type in HanCharacterType.values)
-                                    type: type.displayName
-                                },
-                                value: selectedValue,
-                                onChanged: (newValue) {
-                                  _selectedCharacterBloc.add(SelectEvent.select(value: newValue));
-                                },
-                              );
-                            },
-                          )
-                        ],
-                      ),
-
-                      Row(
-                        spacing: 16.w,
-                        children: [
-                          Expanded(
-                            child: InputWithLabel(
-                              label: "Bộ",
-                              spacing: 4.h,
-                              focusNode: _radicalNode,
-                              controller: _radicalCon,
-                              textInputAction: TextInputAction.next,
-                              hintText: "Điền bộ",
-                            ),
-                          ),
-                          Expanded(
-                            child: InputWithLabel(
-                              spacing: 4.h,
-                              label: "Số nét",
-                              focusNode: _strokeCountNode,
-                              controller: _strokeCountCon,
-                              textInputAction: TextInputAction.next,
-                              keyboardType: TextInputType.number,
-                              hintText: "Số nét",
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      InputWithLabel(
-                        spacing: 4.h,
-                        label: "Nghĩa tiếng việt",
-                        focusNode: _meaningNode,
-                        controller: _meaningCon,
-                        textInputAction: TextInputAction.next,
-                        hintText: "Điền nghĩa tiếng việt",
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            bottomNavigationBar: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
-              child: CustomAdaptiveButton(
-                onPressed: _onSaveVocab,
-                width: double.infinity,
-                text: "Thêm từ vựng",
-              ),
-            ),
-          ),
-        ),
-      ),
+      permanentlyDenied: () {
+        showAppDialog(
+          context,
+          title: 'Cần cấp quyền',
+          content: 'Vui lòng vào Cài đặt để cấp quyền Camera / Ảnh',
+          type: DialogType.ok,
+          onConfirm: () {
+            _permissionBloc.add(OpenAppSettings());
+          },
+        );
+      },
     );
-  }
-  Future<void> _pickFromLibrary() async {
-    try {
-      final picker = ImagePicker();
-      final XFile? image = await picker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 85,
-      );
-
-      if (image == null) return;
-
-      _selectedImageBloc.add(SelectEvent.select(value: File(image.path)));
-    } catch (e) {
-      if (!mounted) return;
-
-      showAppSnackbar(
-        context,
-        content: "Không thể chọn ảnh",
-        snackbarType: SnackbarType.error,
-      );
-    }
-  }
-
-  Future<void> _takeFromCamera() async {
-    try {
-      final picker = ImagePicker();
-      final XFile? image = await picker.pickImage(
-        source: ImageSource.camera,
-        imageQuality: 50,
-      );
-
-      if (image == null) return;
-
-      _selectedImageBloc.add(SelectEvent.select(value: File(image.path)));
-    } catch (e) {
-      if (!mounted) return;
-
-      showAppSnackbar(
-        context,
-        content: "Không thể chụp ảnh",
-        snackbarType: SnackbarType.error,
-      );
-    }
   }
 }

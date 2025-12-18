@@ -74,6 +74,8 @@ dependencies:
   font_awesome_flutter: ^10.12.0
   google_maps_flutter: ^2.3.0
   geocoding: ^2.1.1
+  flutter_map: ^6.1.0
+  latlong2: ^0.9.1
 
 
 
