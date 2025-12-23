@@ -55,10 +55,18 @@ class ScheduleCard extends StatelessWidget {
                   .titleMedium
                   ?.copyWith(fontWeight: FontWeight.w600),
             ),
-              Text(
+            GestureDetector(
+              onTap: () {
+                final link = scheduleCard.classroom?.linkMeet;
+                if (link != null && link.isNotEmpty) {
+                  launchURL(context, Uri.parse(link));
+                }
+              },
+              child: Text(
                 "Link: ${scheduleCard.classroom?.linkMeet ?? "Chưa có"}",
                 style: Theme.of(context).textTheme.titleMedium,
               ),
+            )
           ],
         ),
       ),

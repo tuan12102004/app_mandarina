@@ -299,12 +299,6 @@ class _EditDetailClassState extends State<EditDetailClass> {
                                     CustomInputField(
                                       focusNode: _noteNode,
                                       controller: _noteCon,
-                                      validator: (value) {
-                                        if (value == null || value.trim().isEmpty) {
-                                          return 'nhận xét lớp học hôm nay';
-                                        }
-                                        return null;
-                                      },
                                       textInputAction: TextInputAction.next,
                                       keyboardType: TextInputType.text,
                                       hintText: "Ghi chú ở đây",
@@ -320,17 +314,8 @@ class _EditDetailClassState extends State<EditDetailClass> {
                               width: 361.w,
                               text: "Lưu",
                               onPressed: () {
-                                if (_lessons.isEmpty) {
-                                  showAppSnackbar(context,
-                                      content: 'Vui lòng chọn bài học',
-                                      snackbarType: SnackbarType.error);
-                                  return;
-                                }
-
-                                if (_formKey.currentState!.validate()) {
                                   setState(() => _isSaving = true);
                                   showLoading(context);
-
                                   _lessonBloc.add(LessonEvent.updateLesson(
                                     lessonId: widget.classId,
                                     exerciseFileName: _exerciseLinkCon.text.isEmpty
@@ -342,7 +327,6 @@ class _EditDetailClassState extends State<EditDetailClass> {
                                     note: _noteCon.text.isEmpty ? null : _noteCon.text,
                                     lessonIds: _lessons,
                                   ));
-                                }
                               },
                             ),
                           ],

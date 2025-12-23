@@ -62,10 +62,25 @@
     </application>
 
     <queries>
+
+        <!-- MỞ LINK HTTP / HTTPS (BẮT BUỘC cho Android 11+) -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="http" />
+        </intent>
+
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+
+        <!-- (Giữ lại nếu bạn đang dùng PROCESS_TEXT) -->
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+
     </queries>
+
 
 </manifest>

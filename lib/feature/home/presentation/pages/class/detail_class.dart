@@ -329,13 +329,6 @@ class _DetailClassState extends State<DetailClass> {
                                         enabled: _isEditMode,
                                         focusNode: _noteNode,
                                         controller: _noteCon,
-                                        validator: (value) {
-                                          if (value == null ||
-                                              value.trim().isEmpty) {
-                                            return 'nhận xét lớp học hôm nay';
-                                          }
-                                          return null;
-                                        },
                                         textInputAction: TextInputAction.next,
                                         keyboardType: TextInputType.text,
                                         hintText: "Ghi chú ở đây",
@@ -389,15 +382,6 @@ class _DetailClassState extends State<DetailClass> {
                                         });
                                       }
                                     : () {
-                                        if (_lessons.isEmpty) {
-                                          showAppSnackbar(
-                                            context,
-                                            content: 'Vui lòng chọn bài học',
-                                            snackbarType: SnackbarType.error,
-                                          );
-                                          return;
-                                        }
-                                        if (_formKey.currentState!.validate()) {
                                           showLoading(context);
                                           _lessonBloc
                                               .add(LessonEvent.updateLesson(
@@ -415,7 +399,6 @@ class _DetailClassState extends State<DetailClass> {
                                                 : _noteCon.text,
                                             lessonIds: _lessons,
                                           ));
-                                        }
                                       },
                               )
                             ],
@@ -464,14 +447,6 @@ class _DetailClassState extends State<DetailClass> {
                   ),
                 )
               : null,
-          validator: (value) {
-            if (value == null || value.isEmpty)
-              return 'Vui lòng nhập link bài học';
-            final urlPattern = r'^(http|https):\/\/[^\s]+$';
-            final result =
-                RegExp(urlPattern, caseSensitive: false).hasMatch(value);
-            return result ? null : 'Link không hợp lệ';
-          },
         ),
       ),
     );
